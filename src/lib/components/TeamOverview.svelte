@@ -12,7 +12,8 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { createQuery } from '@tanstack/svelte-query';
+	import { createQueries, createQuery } from '@tanstack/svelte-query';
+	import { EventMatchesQuery } from '#lib/api/queries.ts';
 	import EventCard from '#lib/components/EventCard.svelte';
 	import HeroChart from '#lib/components/HeroChart.svelte';
 	import RankChart from '#lib/components/RankChart.svelte';
@@ -20,8 +21,9 @@
 	import TeamEventLive from '#lib/components/TeamEventLive.svelte';
 	import { num, place, record } from '#lib/format.ts';
 	import { acquireLiveEvent, type LiveEvent } from '#lib/live/liveEvent.svelte.ts';
+	import { oprHistory } from '#lib/model/oprHistory.ts';
 	import { rankHistory } from '#lib/model/rankHistory.ts';
-	import { normalizeStats, seasonInfo } from '#lib/seasons/index.ts';
+	import { normalizeMatch, normalizeStats, seasonInfo } from '#lib/seasons/index.ts';
 
 	let {
 		number,
@@ -84,6 +86,55 @@
 		};
 	});
 	const eventRanks = $derived(focusFeed ? rankHistory(number, focusFeed.matches, focusFeed.rankings, season) : []);
+
+	// OPR after each qualification match, across the season's events. The focus event comes from its
+	// live feed (already open for the rank chart); other events' matches are fetched once each, and
+	// finished events never change, so they are not refetched.
+	const pastEvents = $derived(played.filter((e) => e.event.code !== focusCode));
+	const pastMatches = createQueries(() => ({
+		queries: pastEvents.map((e) => ({
+			queryKey: ['eventMatches', CURRENT_SEASON, e.event.code],
+			queryFn: ({ signal }: { signal: AbortSignal }) =>
+				query(EventMatchesQuery, { season: CURRENT_SEASON, code: e.event.code }, signal),
+			staleTime: e.event.finished ? Infinity : 60_000
+		}))
+	}));
+	const oprPoints = $derived.by(() => {
+		if (pastMatches.some((r) => r.isPending) || (focusCode && !focusFeed?.info)) return null;
+		const sources = [
+			...pastEvents.map((e, i) => ({
+				code: e.event.code,
+				start: e.event.start,
+				matches: (pastMatches[i]?.data?.eventByCode?.matches ?? []).map(normalizeMatch)
+			})),
+			...(focus && focusFeed ? [{ code: focus.event.code, start: focus.event.start, matches: focusFeed.matches }] : [])
+		].sort((a, b) => a.start.localeCompare(b.start));
+		const startOf = new Map(sources.map((s) => [s.code, s.start]));
+		return oprHistory(number, sources).map((p) => ({ ...p, start: startOf.get(p.event)! }));
+	});
+	/** Falls back to one point per event while matches load (or if they fail). */
+	const oprChart = $derived.by(() => {
+		if (oprPoints && oprPoints.length >= 2) {
+			const pinned = oprPoints.flatMap((p, i) => (p.first ? [i] : []));
+			return {
+				title: 'OPR by match',
+				values: oprPoints.map((p) => p.opr),
+				labels: oprPoints.map((p) => (p.first ? shortDate(p.start) : p.label)),
+				pinned: pinned.length > 1 ? pinned : undefined,
+				label: 'OPR after each qualification match this season'
+			};
+		}
+		if (played.length >= 2) {
+			return {
+				title: 'OPR by event',
+				values: played.map((e) => e.stats!.oprNp),
+				labels: played.map((e) => shortDate(e.event.start)),
+				pinned: undefined,
+				label: 'OPR at each event this season'
+			};
+		}
+		return null;
+	});
 	const seasonRanks = $derived(
 		played.map((e) => ({ name: e.event.name, label: shortDate(e.event.start), rank: e.stats!.rank, of: null }))
 	);
@@ -108,14 +159,15 @@
 				</span>
 			{/if}
 		</div>
-		{#if played.length >= 2}
+		{#if oprChart}
 			<div class="mt-6">
-				<p class="mb-1 text-sm text-ink/80">OPR by event</p>
+				<p class="mb-1 text-sm text-ink/80">{oprChart.title}</p>
 				<HeroChart
-					values={played.map((e) => e.stats!.oprNp)}
-					labels={played.map((e) => shortDate(e.event.start))}
-					note="{num(played.at(-1)!.stats!.oprNp)} OPR"
-					label="OPR at each event this season"
+					values={oprChart.values}
+					labels={oprChart.labels}
+					pinned={oprChart.pinned}
+					note="{num(oprChart.values.at(-1))} OPR"
+					label={oprChart.label}
 				/>
 			</div>
 		{/if}

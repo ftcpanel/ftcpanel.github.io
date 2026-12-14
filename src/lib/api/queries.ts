@@ -221,6 +221,18 @@ export const LeaderboardQuery = graphql(`
 	}
 `);
 
+/** One event's matches only (team page OPR-by-match chart): far lighter than EventLive. */
+export const EventMatchesQuery = graphql(`
+	query EventMatches($season: Int!, $code: String!) {
+		eventByCode(season: $season, code: $code) {
+			code
+			matches {
+				...MatchFields
+			}
+		}
+	}
+`);
+
 /** A team's matches this season with results (head-to-head in compare). */
 export const TeamMatchesQuery = graphql(`
 	query TeamMatches($number: Int!, $season: Int!) {

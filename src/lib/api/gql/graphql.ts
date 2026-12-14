@@ -327,6 +327,25 @@ export type LeaderboardQuery = { tepRecords: { count: number, offset: number, da
           | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
          | null } }> } };
 
+export type EventMatchesQueryVariables = Exact<{
+  season: number;
+  code: string;
+}>;
+
+
+export type EventMatchesQuery = { eventByCode: { code: string, matches: Array<{ id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
+        | { __typename: 'MatchScores2019' }
+        | { __typename: 'MatchScores2020Remote' }
+        | { __typename: 'MatchScores2020Trad' }
+        | { __typename: 'MatchScores2021Remote' }
+        | { __typename: 'MatchScores2021Trad' }
+        | { __typename: 'MatchScores2022' }
+        | { __typename: 'MatchScores2023' }
+        | { __typename: 'MatchScores2024' }
+        | { __typename: 'MatchScores2025' }
+        | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
+       | null }> } | null };
+
 export type TeamMatchesQueryVariables = Exact<{
   number: number;
   season: number;
@@ -874,6 +893,66 @@ fragment TeamStats on TeamEventStats {
     }
   }
 }`) as unknown as TypedDocumentString<LeaderboardQuery, LeaderboardQueryVariables>;
+export const EventMatchesDocument = new TypedDocumentString(`
+    query EventMatches($season: Int!, $code: String!) {
+  eventByCode(season: $season, code: $code) {
+    code
+    matches {
+      ...MatchFields
+    }
+  }
+}
+    fragment Alliance2026 on MatchScores2026Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  autoLeavePoints
+  autoParkPoints
+  autoHivePoints
+  dcPoints
+  dcHivePoints
+  dcFlowerPoints
+  dcGardenPoints
+  dcParkPoints
+  swarmRp
+  pollinator1Rp
+  pollinator2Rp
+  tips
+  minorsCommitted
+  majorsCommitted
+}
+fragment MatchFields on Match {
+  id
+  tournamentLevel
+  series
+  matchNum
+  description
+  hasBeenPlayed
+  scheduledStartTime
+  actualStartTime
+  postResultTime
+  teams {
+    teamNumber
+    alliance
+    station
+    allianceRole
+    surrogate
+    noShow
+    dq
+  }
+  scores {
+    __typename
+    ... on MatchScores2026 {
+      red {
+        ...Alliance2026
+      }
+      blue {
+        ...Alliance2026
+      }
+    }
+  }
+}`) as unknown as TypedDocumentString<EventMatchesQuery, EventMatchesQueryVariables>;
 export const TeamMatchesDocument = new TypedDocumentString(`
     query TeamMatches($number: Int!, $season: Int!) {
   teamByNumber(number: $number) {
