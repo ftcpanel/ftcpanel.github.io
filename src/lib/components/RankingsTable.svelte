@@ -106,7 +106,9 @@
 	<div class="card hidden overflow-hidden p-2 md:block">
 		<div class="flex items-baseline justify-between px-4 pt-3 pb-1">
 			<h2 class="text-lg font-semibold tracking-tight">Rankings</h2>
-			<p class="text-xs text-muted">Tap a column to sort</p>
+			<p class="text-xs text-muted">
+				Tap a column to sort · <a href="/stats" class="text-accent hover:underline">What these mean</a>
+			</p>
 		</div>
 		<div class="overflow-x-auto">
 			<table class="w-full text-sm">
