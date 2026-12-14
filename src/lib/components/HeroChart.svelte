@@ -9,6 +9,7 @@
 		height = 150,
 		highlight = values.length - 1,
 		note,
+		pinned,
 		label
 	}: {
 		values: number[];
@@ -19,6 +20,8 @@
 		highlight?: number;
 		/** Text for the pill above the highlighted point. */
 		note?: string;
+		/** Indices to label instead of evenly spaced ticks (e.g. where each event starts); the highlight is always labeled. */
+		pinned?: number[];
 		/** Accessible description. */
 		label: string;
 	} = $props();
@@ -63,10 +66,12 @@
 	const ticks = $derived.by(() => {
 		const n = values.length;
 		if (n < 2) return [];
+		const toTick = (i: number) => ({ i, x: (i / (n - 1)) * W, text: labels[i] ?? '' });
+		if (pinned) return [...new Set([...pinned, highlight])].sort((a, b) => a - b).map(toTick);
 		const count = Math.min(n, 6);
 		const idx = new Set(Array.from({ length: count }, (_, k) => Math.round((k * (n - 1)) / (count - 1))));
 		idx.add(highlight);
-		return [...idx].sort((a, b) => a - b).map((i) => ({ i, x: (i / (n - 1)) * W, text: labels[i] ?? '' }));
+		return [...idx].sort((a, b) => a - b).map(toTick);
 	});
 	/** Keep the note pill inside the chart near the edges. */
 	const pillShift = $derived(!hi ? '-50%' : hi.x > 82 ? '-100%' : hi.x < 18 ? '0%' : '-50%');
