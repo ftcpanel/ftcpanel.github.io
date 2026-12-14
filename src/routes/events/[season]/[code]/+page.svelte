@@ -166,7 +166,7 @@
 
 				<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
 					<section class={tab === 'rankings' ? '' : 'hidden lg:block'} aria-label="Rankings">
-						<RankingsTable rows={feed.rankings} season={seasonInfo(season)} highlight={mine} />
+						<RankingsTable rows={feed.rankings} season={seasonInfo(season)} highlight={mine} ratings={feed.powerRatings} />
 					</section>
 					<!-- Desktop: one white panel; phones: cards straight on the page. -->
 					<section

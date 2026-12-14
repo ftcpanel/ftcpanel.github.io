@@ -14,6 +14,7 @@
 // match data. The season-wide EPA model (docs/ARCHITECTURE.md §7) will replace the prior later.
 
 import type { ComponentValues, MatchRow } from '#lib/types.ts';
+import { solveSpd } from './linalg.ts';
 
 /**
  * Ridge strength: how many matches' worth of weight the prior gets. Backtest (2026-11-22, 30 finished
@@ -79,33 +80,6 @@ export function phi(z: number): number {
 			t *
 			Math.exp(-x * x);
 	return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
-}
-
-/** Solves M x = rhs for symmetric positive-definite M (Cholesky). Columns of rhs solved together. */
-function solveSpd(M: Float64Array, n: number, rhs: Float64Array[]): Float64Array[] {
-	const L = new Float64Array(n * n);
-	for (let i = 0; i < n; i++) {
-		for (let j = 0; j <= i; j++) {
-			let s = M[i * n + j];
-			for (let k = 0; k < j; k++) s -= L[i * n + k] * L[j * n + k];
-			L[i * n + j] = i === j ? Math.sqrt(s) : s / L[j * n + j];
-		}
-	}
-	return rhs.map((b) => {
-		const y = new Float64Array(n);
-		for (let i = 0; i < n; i++) {
-			let s = b[i];
-			for (let k = 0; k < i; k++) s -= L[i * n + k] * y[k];
-			y[i] = s / L[i * n + i];
-		}
-		const x = new Float64Array(n);
-		for (let i = n - 1; i >= 0; i--) {
-			let s = y[i];
-			for (let k = i + 1; k < n; k++) s -= L[k * n + i] * x[k];
-			x[i] = s / L[i * n + i];
-		}
-		return x;
-	});
 }
 
 interface Row {
