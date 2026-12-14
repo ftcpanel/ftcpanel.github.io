@@ -5,6 +5,7 @@ import { EventLiveQuery as EventLiveDoc, NewMatchesSubscription } from '#lib/api
 import { place } from '#lib/format.ts';
 import { buildPlayoffs, type Bracket, type FinalsSeries } from '#lib/model/bracket.ts';
 import { fitEventModel, predictAll, predictMatchup, type EventModel, type MatchPrediction } from '#lib/model/matchup.ts';
+import { computePowerRatings, type PowerRatings } from '#lib/model/powerRatings.ts';
 import { liveStandings, teamRecords, type Standing } from '#lib/model/rankings.ts';
 import { compareMatches, normalizeMatch, normalizeStats, seasonInfo } from '#lib/seasons/index.ts';
 import type { ComponentValues, MatchRow, RankingRow } from '#lib/types.ts';
@@ -122,6 +123,10 @@ export class LiveEvent {
 			this.priors,
 			seasonInfo(this.season).components.map((c) => c.key)
 		)
+	);
+	/** DPR / adjusted DPR / CCWM from no-penalty scores; refit on every pushed match like `model`. */
+	powerRatings: Map<number, PowerRatings> = $derived.by(() =>
+		computePowerRatings(this.matches, this.#teamRows.map((r) => r.team))
 	);
 	/** Playoff bracket (or finals series), projected and simulated with the matchup model. */
 	playoffs: Bracket | FinalsSeries | null = $derived.by(() =>

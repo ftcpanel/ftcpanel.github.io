@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { num, pct, record } from '#lib/format.ts';
+	import type { PowerRatings } from '#lib/model/powerRatings.ts';
 	import type { SeasonInfo } from '#lib/seasons/index.ts';
 	import type { RankingRow } from '#lib/types.ts';
 	import Icon from './Icon.svelte';
@@ -7,15 +8,32 @@
 	let {
 		rows,
 		season,
-		highlight = null
-	}: { rows: RankingRow[]; season: SeasonInfo; highlight?: number | null } = $props();
+		highlight = null,
+		ratings = new Map()
+	}: {
+		rows: RankingRow[];
+		season: SeasonInfo;
+		highlight?: number | null;
+		/** DPR / adjusted DPR / CCWM per team, computed client-side (src/lib/model/powerRatings.ts). */
+		ratings?: Map<number, PowerRatings>;
+	} = $props();
 
-	type SortKey = 'rank' | 'team' | 'rs' | 'oprNp' | 'avgNp' | 'maxNp' | `opr.${string}`;
+	type RatingKey = 'dpr' | 'adjDpr' | 'ccwm';
+	type SortKey = 'rank' | 'team' | 'rs' | 'oprNp' | 'avgNp' | 'maxNp' | RatingKey | `opr.${string}`;
+	/** Keys whose best value is the smallest: the first click sorts these ascending. */
+	const LOWER_IS_BETTER = new Set<SortKey>(['rank', 'team', 'dpr', 'adjDpr']);
+
+	const ratingColumns: { key: RatingKey; label: string; title: string }[] = [
+		{ key: 'dpr', label: 'DPR', title: 'Defensive power rating: estimated opponent points allowed (no penalties). Lower is better.' },
+		{ key: 'adjDpr', label: 'Adj DPR', title: 'Opponent points allowed beyond what their OPR predicts. Negative is better.' },
+		{ key: 'ccwm', label: 'CCWM', title: 'Calculated contribution to winning margin (no penalties).' }
+	];
 	let sortKey = $state<SortKey>('rank');
 	let desc = $state(false);
 
 	function value(r: RankingRow, key: SortKey): number {
 		if (key === 'team') return r.team;
+		if (key === 'dpr' || key === 'adjDpr' || key === 'ccwm') return ratings.get(r.team)?.[key] ?? NaN;
 		const s = r.stats;
 		if (!s) return NaN;
 		if (key.startsWith('opr.')) return s.opr[key.slice(4)];
@@ -38,7 +56,7 @@
 		if (sortKey === key) desc = !desc;
 		else {
 			sortKey = key;
-			desc = key !== 'rank' && key !== 'team';
+			desc = !LOWER_IS_BETTER.has(key);
 		}
 	}
 
@@ -62,7 +80,7 @@
 			type="button"
 			{title}
 			onclick={() => sortBy(key)}
-			class="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition {align === 'right' ? 'flex-row-reverse' : ''} {sortKey === key
+			class="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition {align === 'right' ? 'flex-row-reverse' : ''} {sortKey === key
 				? 'bg-ink text-bg'
 				: 'text-muted hover:bg-surface-2 hover:text-ink'}"
 		>
@@ -98,6 +116,9 @@
 						{@render sortHeader('team', 'Team', 'Team number')}
 						<th class="px-2.5 py-2 text-xs font-medium text-muted">W-L-T</th>
 						{@render sortHeader('oprNp', 'OPR', 'Offensive power rating (no penalties)', 'right')}
+						{#each ratingColumns as col (col.key)}
+							{@render sortHeader(col.key, col.label, col.title, 'right')}
+						{/each}
 						{#each columns as col (col.key)}
 							{@render sortHeader(col.key, col.label, col.title, 'right')}
 						{/each}
@@ -119,6 +140,11 @@
 							</td>
 							<td class="px-2.5 py-3 whitespace-nowrap text-muted">{r.stats ? record(r.stats) : '–'}</td>
 							<td class="px-2 py-3">{@render oprBar(r.stats?.oprNp)}</td>
+							{#each ratingColumns as col (col.key)}
+								<td class="px-2.5 py-3 text-right whitespace-nowrap {col.key === sortKey ? 'font-semibold text-ink' : 'text-muted'}">
+									{num(value(r, col.key))}
+								</td>
+							{/each}
 							{#each columns as col (col.key)}
 								<td class="px-2.5 py-3 text-right {col.key === sortKey ? 'font-semibold text-ink' : 'text-muted'}">
 									{num(value(r, col.key), col.key === 'rs' ? 2 : col.key === 'maxNp' ? 0 : 1)}
@@ -167,6 +193,9 @@
 							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">Avg</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.avgNp)}</dd></div>
 							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">High</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.maxNp, 0)}</dd></div>
 							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">Played</dt><dd class="mt-0.5 font-display text-lg">{r.stats.played}</dd></div>
+							{#each ratingColumns as col (col.key)}
+								<div class="rounded-2xl bg-surface p-3" title={col.title}><dt class="text-xs text-muted">{col.label}</dt><dd class="mt-0.5 font-display text-lg">{num(value(r, col.key))}</dd></div>
+							{/each}
 							{#each season.rps as rp (rp.key)}
 								<div class="rounded-2xl bg-surface p-3"><dt class="text-xs break-words text-muted">{rp.label} RP</dt><dd class="mt-0.5 font-display text-lg">{pct(r.stats.rpRate[rp.key])}</dd></div>
 							{/each}

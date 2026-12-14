@@ -170,6 +170,8 @@ Cron: `*/15 * * * *` during the season. Caveats: GitHub can delay scheduled runs
 
 FTC Scout OPR is shown next to model strengths, not replaced.
 
+**DPR, adjusted DPR, CCWM** (built, `src/lib/model/powerRatings.ts`). FTC Scout's schema has no defensive stats, so the rankings table computes them in the browser from the event's played qualification matches, in no-penalty points, refit on every pushed match (`LiveEvent.powerRatings`). One row per alliance per match (no-show teams kept, as FTC Scout does); least squares through `(AᵀA + εI)x = Aᵀb` with ε = 1e-6, all right-hand sides in one Cholesky solve (`linalg.ts`, shared with the matchup model). **DPR**: b = opposing alliance score (points allowed; lower is better). **CCWM**: b = own − opposing score, so CCWM = OPR − DPR. **Adjusted DPR**: a joint fit with 2n unknowns, `o_own1 + o_own2 + d_opp1 + d_opp2 = own score`; the system is singular by one degree of freedom (shift every o up and every d down), resolved by ridge on the d block only (`ADJ_DPR_LAMBDA` λ_d = 1), so d is points allowed relative to an average defender (negative = good defense). Plain DPR also carries a schedule artifact: a team never faces itself, so strong offenses look like slightly better defenders; adjusted DPR removes it. A local OPR from the same fit matches FTC Scout's `oprNp` to 0.000 on 22 finished 2026 events when it uses quals only and keeps no-show teams in their alliance's row (adding playoffs is off by up to 24 points; dropping no-shows, up to ~9.5 points on the 6 events with one). The matchup model still drops no-shows.
+
 ## 8. Feature outline
 
 ### Matchups (built for events)
@@ -271,7 +273,7 @@ src/
   lib/
     api/          client.ts (HTTP + shared WS), queries.ts (all documents), gql/ (generated)
     seasons/      2026.ts, types.ts, index.ts (registry + match/stats normalizers)
-    model/        matchup.ts (+ spec); later epa.ts, rp.ts, sim/ (worker)
+    model/        matchup.ts, powerRatings.ts, linalg.ts (+ specs); later epa.ts, rp.ts, sim/ (worker)
     live/         liveEvent.svelte.ts (feed, subscription, polling, model)
     stores/       myTeam.svelte.ts
     charts/       echarts.ts (modular registry), theme.ts, Chart.svelte
