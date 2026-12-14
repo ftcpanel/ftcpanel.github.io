@@ -366,22 +366,33 @@ export const RegionLeagueEventsQuery = graphql(`
 	query RegionLeagueEvents($season: Int!, $region: RegionOption!) {
 		meets: eventsSearch(season: $season, region: $region, type: LeagueMeet) {
 			code
+			name
 			leagueCode
 		}
 		tournaments: eventsSearch(season: $season, region: $region, type: LeagueTournament) {
 			code
+			name
 			leagueCode
 		}
 	}
 `);
 
-/** Every team's stats at one event (league rank by OPR). */
+/** Every team's stats at one event (league leaderboard and rank by OPR). */
 export const EventTeamStatsQuery = graphql(`
 	query EventTeamStats($season: Int!, $code: String!) {
 		eventByCode(season: $season, code: $code) {
 			code
+			name
 			teams {
 				teamNumber
+				team {
+					name
+					location {
+						city
+						state
+						country
+					}
+				}
 				stats {
 					...TeamStats
 				}

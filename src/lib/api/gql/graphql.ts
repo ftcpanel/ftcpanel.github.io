@@ -415,7 +415,7 @@ export type RegionLeagueEventsQueryVariables = Exact<{
 }>;
 
 
-export type RegionLeagueEventsQuery = { meets: Array<{ code: string, leagueCode: string | null }>, tournaments: Array<{ code: string, leagueCode: string | null }> };
+export type RegionLeagueEventsQuery = { meets: Array<{ code: string, name: string, leagueCode: string | null }>, tournaments: Array<{ code: string, name: string, leagueCode: string | null }> };
 
 export type EventTeamStatsQueryVariables = Exact<{
   season: number;
@@ -423,7 +423,7 @@ export type EventTeamStatsQueryVariables = Exact<{
 }>;
 
 
-export type EventTeamStatsQuery = { eventByCode: { code: string, teams: Array<{ teamNumber: number, stats:
+export type EventTeamStatsQuery = { eventByCode: { code: string, name: string, teams: Array<{ teamNumber: number, team: { name: string, location: { city: string, state: string, country: string } }, stats:
         | { __typename: 'TeamEventStats2019' }
         | { __typename: 'TeamEventStats2020Remote' }
         | { __typename: 'TeamEventStats2020Trad' }
@@ -1181,6 +1181,7 @@ export const RegionLeagueEventsDocument = new TypedDocumentString(`
     query RegionLeagueEvents($season: Int!, $region: RegionOption!) {
   meets: eventsSearch(season: $season, region: $region, type: LeagueMeet) {
     code
+    name
     leagueCode
   }
   tournaments: eventsSearch(
@@ -1189,6 +1190,7 @@ export const RegionLeagueEventsDocument = new TypedDocumentString(`
     type: LeagueTournament
   ) {
     code
+    name
     leagueCode
   }
 }
@@ -1197,8 +1199,17 @@ export const EventTeamStatsDocument = new TypedDocumentString(`
     query EventTeamStats($season: Int!, $code: String!) {
   eventByCode(season: $season, code: $code) {
     code
+    name
     teams {
       teamNumber
+      team {
+        name
+        location {
+          city
+          state
+          country
+        }
+      }
       stats {
         ...TeamStats
       }

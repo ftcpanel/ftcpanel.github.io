@@ -2,8 +2,9 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { query } from '#lib/api/client.ts';
 	import type { RegionOption } from '#lib/api/gql/graphql.ts';
-	import { EventTeamStatsQuery, RegionLeagueEventsQuery, TeamScopeRanksQuery } from '#lib/api/queries.ts';
-	import { normalizeStats } from '#lib/seasons/index.ts';
+	import Icon from '#lib/components/Icon.svelte';
+	import { leagueBoardOptions, leagueRank as rankIn } from '#lib/api/league.ts';
+	import { TeamScopeRanksQuery } from '#lib/api/queries.ts';
 
 	let {
 		team,
@@ -43,47 +44,50 @@
 		enabled: region !== null
 	}));
 
-	// No league rankings in the API: rank by best OPR across the league's meets and tournament.
-	const leagueRank = createQuery(() => ({
-		queryKey: ['leagueRank', team, season, region, league],
-		queryFn: async ({ signal }) => {
-			const all = await query(RegionLeagueEventsQuery, { season, region: region! }, signal);
-			const codes = [...all.meets, ...all.tournaments].filter((e) => e.leagueCode === league).map((e) => e.code);
-			const best = new Map<number, number>();
-			for (const res of await Promise.all(codes.map((code) => query(EventTeamStatsQuery, { season, code }, signal)))) {
-				for (const t of res.eventByCode?.teams ?? []) {
-					const s = normalizeStats(t.stats);
-					if (!s || s.played === 0) continue;
-					best.set(t.teamNumber, Math.max(best.get(t.teamNumber) ?? -Infinity, s.oprNp));
-				}
-			}
-			const mine = best.get(team);
-			if (mine === undefined) return null;
-			return { rank: [...best.values()].filter((v) => v > mine).length + 1, count: best.size };
-		},
-		enabled: region !== null && league !== null,
-		staleTime: 10 * 60_000
-	}));
+	// No league rankings in the API: rank by best OPR across the league's meets and tournament
+	// (src/lib/api/league.ts; the Teams leaderboard's League scope shares this query).
+	const leagueBoard = createQuery(() => leagueBoardOptions(season, region, league));
 
 	interface Tile {
 		label: string;
 		sub: string;
 		value: { rank: number; count: number } | null;
 		pending: boolean;
+		/** This scope's list on the Teams leaderboard, opened on this team. */
+		href: string;
 	}
+	const board = (params: Record<string, string>) => `/teams?${new URLSearchParams({ ...params, team: String(team) })}`;
 	const fromStats = (q: { count: number; tot: { rank: number } } | null | undefined) =>
 		q ? { rank: q.tot.rank, count: q.count } : null;
 
 	const tiles = $derived.by(() => {
 		const out: Tile[] = [];
 		if (league)
-			out.push({ label: 'League', sub: `${league} · by OPR`, value: leagueRank.data ?? null, pending: leagueRank.isPending });
+			out.push({
+				label: 'League',
+				sub: `${leagueBoard.data?.league.name ?? league} · by OPR`,
+				value: leagueBoard.data ? rankIn(leagueBoard.data.rows, team) : null,
+				pending: leagueBoard.isPending,
+				href: board({ scope: 'league', region: region!, league })
+			});
 		const sameAsNation = region !== null && region === nation;
 		if (region && !sameAsNation)
-			out.push({ label: 'Region', sub: region, value: fromStats(scoped.data?.teamByNumber?.region), pending: scoped.isPending });
+			out.push({
+				label: 'Region',
+				sub: region,
+				value: fromStats(scoped.data?.teamByNumber?.region),
+				pending: scoped.isPending,
+				href: board({ scope: 'region', region })
+			});
 		if (nation)
-			out.push({ label: 'Nation', sub: country, value: fromStats(scoped.data?.teamByNumber?.nation), pending: scoped.isPending });
-		out.push({ label: 'Global', sub: 'Worldwide', value: global, pending: false });
+			out.push({
+				label: 'Nation',
+				sub: country,
+				value: fromStats(scoped.data?.teamByNumber?.nation),
+				pending: scoped.isPending,
+				href: board({ scope: 'nation', region: nation })
+			});
+		out.push({ label: 'Global', sub: 'Worldwide', value: global, pending: false, href: board({}) });
 		return out;
 	});
 </script>
@@ -96,8 +100,15 @@
 	<div class="grid grid-cols-2 gap-3 md:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style:--n={tiles.length}>
 		{#each tiles as tile (tile.label)}
 			{@const top = tile.value ? (tile.value.rank / tile.value.count) * 100 : null}
-			<div class="rounded-3xl bg-surface-2 p-4">
-				<p class="eyebrow text-muted">{tile.label}</p>
+			<a
+				href={tile.href}
+				aria-label="{tile.label} leaderboard ({tile.sub})"
+				class="group block rounded-3xl bg-surface-2 p-4 transition hover:bg-line focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+			>
+				<p class="eyebrow flex items-center justify-between gap-2 text-muted">
+					{tile.label}
+					<Icon name="arrow" class="size-3.5 shrink-0 text-accent opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+				</p>
 				<p class="text-xs break-words text-muted">{tile.sub}</p>
 				{#if tile.value}
 					<p class="mt-2 font-display text-4xl leading-none">
@@ -112,7 +123,7 @@
 				{:else}
 					<p class="mt-2 text-sm text-muted">Not ranked yet</p>
 				{/if}
-			</div>
+			</a>
 		{/each}
 	</div>
 </section>

@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { query } from '#lib/api/client.ts';
+	import { fetchLeagues, leagueBoardOptions, leagueRank } from '#lib/api/league.ts';
 	import type { LeaderboardQuery as LeaderboardData, RegionOption } from '#lib/api/gql/graphql.ts';
 	import { EventLiveQuery, LeaderboardQuery } from '#lib/api/queries.ts';
 	import Icon from '#lib/components/Icon.svelte';
@@ -23,21 +24,24 @@
 	// FIRST regions: US/Canadian subregions, and countries that are a single region (e.g. Kazakhstan).
 	const REGIONS = [...subregions(), ...NATIONS.filter((n) => n.code !== 'UnitedStates')].sort((a, b) => a.name.localeCompare(b.name));
 
-	type Scope = 'global' | 'nation' | 'region' | 'event';
+	type Scope = 'global' | 'nation' | 'region' | 'league' | 'event';
 	const scopes: { value: Scope; label: string }[] = [
 		{ value: 'global', label: 'Global' },
-		{ value: 'nation', label: 'National' },
-		{ value: 'region', label: 'Regional' },
+		{ value: 'nation', label: 'Nation' },
+		{ value: 'region', label: 'Region' },
+		{ value: 'league', label: 'League' },
 		{ value: 'event', label: 'Event' }
 	];
 
-	// Initial state from the URL: ?scope=nation&region=KZ, ?scope=event&event=KZASQ1.
+	// Initial state from the URL: ?scope=nation&region=KZ, ?scope=league&region=USWA&league=CU,
+	// ?scope=event&event=KZASQ1. ?team=N opens that team's card (links from a team's "Where you stand").
 	const params = page.url.searchParams;
 	const choice = (list: RegionChoice[], code: string | null) => list.find((c) => c.code === code)?.code ?? null;
 	const initialScope = (scopes.find((s) => s.value === params.get('scope'))?.value ?? 'global') as Scope;
 	let scope = $state<Scope>(initialScope);
 	let nationPick = $state(initialScope === 'nation' ? choice(NATIONS, params.get('region')) : null);
-	let regionPick = $state(initialScope === 'region' ? choice(REGIONS, params.get('region')) : null);
+	let regionPick = $state(initialScope === 'region' || initialScope === 'league' ? choice(REGIONS, params.get('region')) : null);
+	let leaguePick = $state(initialScope === 'league' ? params.get('league')?.trim() || null : null);
 	let eventPick = $state(initialScope === 'event' ? params.get('event')?.trim().toUpperCase() || null : null);
 
 	// Defaults come from my team: its nation, home region and latest event with results.
@@ -56,15 +60,45 @@
 	);
 	const eventCode = $derived(eventPick ?? latestEvent);
 
+	// League lists: the region's leagues, defaulting to my team's league when it's in that region.
+	const leagues = createQuery(() => ({
+		queryKey: ['leagues', CURRENT_SEASON, region],
+		queryFn: ({ signal }) => fetchLeagues(CURRENT_SEASON, region, signal),
+		enabled: scope === 'league' && !resolving,
+		staleTime: 10 * 60_000
+	}));
+	const mineLeague = $derived(mineEvents.find((e) => e.event.leagueCode && e.event.regionCode === region)?.event.leagueCode ?? null);
+	const leagueCode = $derived(
+		leaguePick && (!leagues.data || leagues.data.some((l) => l.code === leaguePick))
+			? leaguePick
+			: (leagues.data?.find((l) => l.code === mineLeague)?.code ?? leagues.data?.[0]?.code ?? null)
+	);
+	const leagueBoard = createQuery(() => leagueBoardOptions(CURRENT_SEASON, region, scope === 'league' ? leagueCode : null));
+	const leagueRows = $derived(
+		(leagueBoard.data?.rows ?? []).map(
+			(r): LeaderRow => ({
+				rank: leagueRank(leagueBoard.data!.rows, r.team)!.rank,
+				team: r.team,
+				name: r.name,
+				location: r.location,
+				stats: r.stats,
+				event: r.event,
+				eventRank: null
+			})
+		)
+	);
+
 	// Mirror the scope and picks into the URL (shareable); `reset: false` keeps scroll and focus.
 	$effect(() => {
 		if (resolving) return;
 		const url = new URL(page.url.href);
 		const p = url.searchParams;
-		for (const key of ['scope', 'region', 'event']) p.delete(key);
+		// ?team is read once on load (it opens the lookup card), then dropped.
+		for (const key of ['scope', 'region', 'league', 'event', 'team']) p.delete(key);
 		if (scope !== 'global') p.set('scope', scope);
 		if (scope === 'nation') p.set('region', nation);
-		if (scope === 'region') p.set('region', region);
+		if (scope === 'region' || scope === 'league') p.set('region', region);
+		if (scope === 'league' && leagueCode) p.set('league', leagueCode);
 		if (scope === 'event' && eventCode) p.set('event', eventCode);
 		if (url.search !== page.url.search) goto(url, { replace: true, reset: false });
 	});
@@ -95,7 +129,7 @@
 		queryFn: ({ pageParam, signal }) => fetchBoard(boardRegion, pageParam, signal),
 		initialPageParam: 0,
 		getNextPageParam: (last) => last.next ?? undefined,
-		enabled: scope !== 'event' && !resolving,
+		enabled: (scope === 'global' || scope === 'nation' || scope === 'region') && !resolving,
 		staleTime: 10 * 60_000
 	}));
 	const boardRows = $derived.by(() => {
@@ -145,18 +179,42 @@
 	});
 	const eventRanked = $derived(eventRows.filter((r) => r.rank !== null).length);
 
-	const rows = $derived(scope === 'event' ? eventRows : boardRows);
+	const rows = $derived(scope === 'event' ? eventRows : scope === 'league' ? leagueRows : boardRows);
 	const scopeName = $derived(
-		scope === 'global' ? 'World' : scope === 'nation' ? regionName(nation) : scope === 'region' ? regionName(region) : (ev?.name ?? eventCode ?? 'Event')
+		scope === 'global'
+			? 'World'
+			: scope === 'nation'
+				? regionName(nation)
+				: scope === 'region'
+					? regionName(region)
+					: scope === 'league'
+						? `${leagueBoard.data?.league.name ?? leagues.data?.find((l) => l.code === leagueCode)?.name ?? 'League'} · ${regionName(region)}`
+						: (ev?.name ?? eventCode ?? 'Event')
+	);
+	const list = $derived(
+		scope === 'event'
+			? { pending: event.isPending, error: event.error }
+			: scope === 'league'
+				? { pending: leagues.isPending || (leagueCode !== null && leagueBoard.isPending), error: leagues.error ?? leagueBoard.error }
+				: { pending: board.isPending, error: board.error }
 	);
 
 	// Team lookup card.
-	let lookup = $state<number | null>(null);
+	const linkedTeam = Number(params.get('team'));
+	let lookup = $state<number | null>(Number.isInteger(linkedTeam) && linkedTeam > 0 ? linkedTeam : null);
 	let cardEl = $state<HTMLDivElement>();
 	const lookupScope = $derived.by((): LeaderScope => {
 		if (scope === 'global') return { kind: 'global' };
 		if (scope === 'nation') return { kind: 'nation', code: nation };
 		if (scope === 'region') return { kind: 'region', code: region };
+		if (scope === 'league') {
+			const row = leagueRows.find((r) => r.team === lookup);
+			return {
+				kind: 'league',
+				name: leagueBoard.data?.league.name ?? 'This league',
+				entry: row ? { rank: row.rank, count: leagueRows.length, eventRank: null } : null
+			};
+		}
 		const row = eventRows.find((r) => r.team === lookup);
 		return {
 			kind: 'event',
@@ -242,6 +300,22 @@
 			{@render regionSelect('Nation', NATIONS, nation, (c) => (nationPick = c))}
 		{:else if scope === 'region'}
 			{@render regionSelect('Region', REGIONS, region, (c) => (regionPick = c))}
+		{:else if scope === 'league'}
+			{@render regionSelect('Region', REGIONS, region, (c) => {
+				regionPick = c;
+				leaguePick = null;
+			})}
+			{#if leagues.data?.length}
+				<label class="relative block w-full lg:w-72">
+					<span class="sr-only">League</span>
+					<select class={selectClass} value={leagueCode} onchange={(e) => (leaguePick = e.currentTarget.value)}>
+						{#each leagues.data as l (l.code)}
+							<option value={l.code}>{l.name}</option>
+						{/each}
+					</select>
+					<Icon name="chevron" class="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted" />
+				</label>
+			{/if}
 		{:else if scope === 'event'}
 			<LeaderboardEventPicker class="w-full lg:w-96" onpick={(code) => (eventPick = code)} />
 		{/if}
@@ -257,7 +331,11 @@
 			</div>
 			<div class="flex shrink-0 items-center justify-between gap-3">
 				<p class="text-xs text-muted">
-					{scope === 'event' ? 'Ranked by OPR at this event (non-penalty)' : 'Ranked by best event OPR (non-penalty)'}
+					{scope === 'event'
+						? 'Ranked by OPR at this event (non-penalty)'
+						: scope === 'league'
+							? "Ranked by best OPR at the league's meets and tournament (non-penalty)"
+							: 'Ranked by best event OPR (non-penalty)'}
 				</p>
 				{#if scope === 'event' && ev}
 					<a
@@ -273,13 +351,15 @@
 
 	{#if scope === 'event' && eventCode === null && !resolving}
 		<p class="card p-8 text-center text-sm text-muted">Search for an event to see its teams by OPR.</p>
-	{:else if scope === 'event' ? event.isError : board.isError}
+	{:else if list.error}
 		<p class="card p-5 text-sm text-red-al">
-			Couldn't load teams: {(scope === 'event' ? event.error : board.error)?.message}
+			Couldn't load teams: {list.error.message}
 		</p>
+	{:else if scope === 'league' && leagues.isSuccess && leagueCode === null}
+		<p class="card p-8 text-center text-sm text-muted">No leagues in {regionName(region)} this season.</p>
 	{:else if scope === 'event' && event.isSuccess && !ev}
 		<p class="card p-8 text-center text-sm text-muted">Event {eventCode} wasn't found this season.</p>
-	{:else if resolving || (scope === 'event' ? event.isPending : board.isPending)}
+	{:else if resolving || list.pending}
 		<div class="card space-y-2 p-4" aria-busy="true" aria-label="Loading teams">
 			{#each { length: 8 } as _, i (i)}
 				<div class="h-12 animate-pulse rounded-2xl bg-surface-2"></div>
@@ -288,7 +368,9 @@
 	{:else}
 		<LeaderboardTable {rows} {season} {head} highlight={myTeam.current?.number ?? null} mode={scope === 'event' ? 'event' : 'season'} />
 
-		{#if scope !== 'event'}
+		{#if scope === 'league'}
+			<p class="mt-4 text-center text-sm text-ink/75">{leagueRows.length} teams with results</p>
+		{:else if scope !== 'event'}
 			<div class="mt-4 flex flex-col items-center gap-2 text-ink">
 				<p class="text-sm text-ink/75">{boardRows.length.toLocaleString()} teams loaded</p>
 				{#if board.hasNextPage}
