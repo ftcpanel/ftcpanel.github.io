@@ -196,6 +196,7 @@ FTC Scout OPR is shown next to model strengths, not replaced.
 - **Rank chart** (built): rank after each of my qual matches at the current/latest event (recomputed from results, last point pinned to the live ranking), and rank at each event this season.
 - **Where you stand** (built, `ScopeRanks.svelte`): season OPR rank in league, region, nation and world. Region and nation are FTC Scout `quickStats(region:)` (region = the team's events' `regionCode`; nation = `UnitedStates` for US regions, the region itself for two-letter country regions, none for e.g. Canadian provinces). League has no API ranking: rank by best OPR among teams at the league's meets/tournament.
 - **At an event** (built, `MyTeamAtEvent.svelte`): rank, next match with win %, last result, and every match on my schedule (upcoming with my win %, played with W/L and score) plus expected wins from the matches left.
+- **Advancing** (built, `AdvancementPath.svelte`, `src/lib/model/advancement.ts`): the team's path from League Meets / League or Qualifying Tournaments through Super Qualifiers (where the region has them) and its Regional Championship to the FIRST Championship or a Premier Event, with the team's events and status at each level. Its first three entry-level events in its home region are marked eligible. A collapsible summary of advancement points and tiebreakers. Rules from the 2026-2027 Competition Manual (TU13, §4, A211). FTC Scout has no advancement data, so the home region is the most common region of the team's events, and a flow graph (Sankey on desktop, funnel bars on phones) counts who attended each level in the region, from one `AdvancementFlow` query per season (this season + last; last season cached for the session). Championship/Premier counts include only teams that came through the region's championship (others reached Premier Events another way, e.g. waitlist invitations).
 - **Upcoming opponents & partners**: a scouting card for each team in your remaining matches.
 - **Season dashboard**: EPA trend per component, percentiles vs world/region/country, strengths/weaknesses by component, consistency (dev).
 - **Watchlist**: rival teams (local), one-tap compare against your team.
@@ -275,7 +276,7 @@ src/
   lib/
     api/          client.ts (HTTP + shared WS), queries.ts (all documents), gql/ (generated)
     seasons/      2026.ts, types.ts, index.ts (registry + match/stats normalizers)
-    model/        matchup.ts, powerRatings.ts, oprHistory.ts, linalg.ts (+ specs); later epa.ts, rp.ts, sim/ (worker)
+    model/        matchup.ts, powerRatings.ts, oprHistory.ts, advancement.ts, linalg.ts (+ specs); later epa.ts, rp.ts, sim/ (worker)
     live/         liveEvent.svelte.ts (feed, subscription, polling, model)
     stores/       myTeam.svelte.ts
     charts/       echarts.ts (modular registry), theme.ts, Chart.svelte
@@ -308,4 +309,4 @@ docs/ARCHITECTURE.md
 - **Deep links on Pages**: the SPA fallback is served via `404.html` with HTTP 404 status. Browsers are fine; link previews/SEO are weaker. Option: prerender team pages from the snapshot later.
 - **Scheduled Actions**: delayed runs; auto-disabled after 60 days of inactivity.
 - **Matchup model scope**: event-local; teams with no stats this season fall back to the field mean (flagged "low confidence"). EPA (Phase 3) gives better priors.
-- **Advancement rules** per region for 2026–27: unknown; needs research.
+- **Advancement rules**: the manual's rules are built in (team page, Advancing). Per-event slot numbers are set locally and published on FTC-Events, whose API needs a private key that a static site can't keep secret, so they aren't shown.
