@@ -3,6 +3,7 @@
 	// comes in, and hides itself once the page's requests have finished (see requestLog.ts).
 	import { onDestroy, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
+	import { useQueryClient } from '@tanstack/svelte-query';
 	import { formatBytes, formatMs, requestLog, type Snapshot } from '#lib/api/requestLog.ts';
 
 	const HOST = 'api.ftcscout.org';
@@ -33,6 +34,14 @@
 		if (snap.visible && e.key === 'Escape') requestLog.dismiss();
 	}
 
+	const queryClient = useQueryClient();
+
+	/** Starts a fresh load of whatever failed on this page. */
+	function retry() {
+		requestLog.navigate(location.pathname + location.search);
+		void queryClient.refetchQueries({ type: 'active', predicate: (q) => q.state.status === 'error' });
+	}
+
 	const total = $derived(snap.lines.filter((l) => l.kind === 'send').length);
 </script>
 
@@ -44,7 +53,7 @@
 		transition:fade={{ duration: reduceMotion ? 0 : 120 }}
 	>
 		<section
-			aria-label="Loading data"
+			aria-label={snap.failed ? 'Data failed to load' : 'Loading data'}
 			aria-busy={!snap.finished}
 			class="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-[#0c0c12] font-mono text-[12px] leading-relaxed text-[#d6d6e0] shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_24px_60px_-20px_rgb(0_0_0/0.6)] sm:text-[13px]"
 		>
@@ -54,13 +63,22 @@
 					<span class="size-2.5 rounded-full bg-[#febc2e]"></span>
 					<span class="size-2.5 rounded-full bg-[#28c840]"></span>
 				</span>
-				<span class="ml-2 min-w-0 flex-1 truncate text-[#8a8a9c]">ftcpanel — loading</span>
+				<span class="ml-2 min-w-0 flex-1 truncate text-[#8a8a9c]">ftcpanel — {snap.failed ? 'failed' : 'loading'}</span>
+				{#if snap.failed}
+					<button
+						type="button"
+						onclick={retry}
+						class="-my-1 rounded-md bg-white/10 px-2 py-1 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b7cf6]"
+					>
+						Retry
+					</button>
+				{/if}
 				<button
 					type="button"
 					onclick={() => requestLog.dismiss()}
 					class="-my-1 rounded-md px-2 py-1 text-[#8a8a9c] transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b7cf6]"
 				>
-					Hide <kbd class="ml-1 hidden rounded border border-white/15 px-1 text-[10px] sm:inline">Esc</kbd>
+					{snap.failed ? 'Close' : 'Hide'} <kbd class="ml-1 hidden rounded border border-white/15 px-1 text-[10px] sm:inline">Esc</kbd>
 				</button>
 			</header>
 
@@ -109,9 +127,31 @@
 								</span>
 							</li>
 						{/if}
+					{:else if line.kind === 'retry'}
+						{@const e = snap.entries.get(line.id)}
+						{#if e}
+							<li class="flex gap-2">
+								<span class="shrink-0 text-[#febc2e]" aria-hidden="true">↻</span>
+								<span class="min-w-0 break-words">
+									<span class="text-[#ff5f57]">{line.error}</span>
+									<span class="text-white">{e.op}</span>
+									<span class="text-[#febc2e]">retrying in {formatMs(line.delay)}</span>
+								</span>
+							</li>
+						{/if}
+					{:else if line.failed}
+						<li class="mt-1 text-[#ff5f57]">
+							✗ {line.failed} of {line.count} request{line.count === 1 ? '' : 's'} failed
+						</li>
+						{#each snap.hints as hint (hint)}
+							<li class="mt-1 flex gap-2 text-[#febc2e]">
+								<span class="shrink-0" aria-hidden="true">!</span>
+								<span class="min-w-0 break-words">{hint}</span>
+							</li>
+						{/each}
 					{:else}
-						<li class="mt-1 {line.failed ? 'text-[#febc2e]' : 'text-[#28c840]'}">
-							✓ {line.count} request{line.count === 1 ? '' : 's'} in {formatMs(line.ms)}{#if line.failed}, {line.failed} failed{/if}
+						<li class="mt-1 text-[#28c840]">
+							✓ {line.count} request{line.count === 1 ? '' : 's'} in {formatMs(line.ms)}
 						</li>
 					{/if}
 				{/each}
@@ -122,9 +162,13 @@
 				{/if}
 			</ol>
 
-			<p role="status" class="sr-only">
-				{snap.finished ? 'Loaded.' : `Loading data: ${total - snap.pending} of ${total} requests done.`}
-			</p>
+			{#if snap.failed}
+				<p role="alert" class="sr-only">Some data failed to load. {snap.hints.join(' ')}</p>
+			{:else}
+				<p role="status" class="sr-only">
+					{snap.finished ? 'Loaded.' : `Loading data: ${total - snap.pending} of ${total} requests done.`}
+				</p>
+			{/if}
 		</section>
 	</div>
 {/if}

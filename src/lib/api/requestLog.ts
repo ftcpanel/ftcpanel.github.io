@@ -22,20 +22,28 @@ export interface RequestEntry {
 	status: number | null;
 	/** Response body size in bytes, when known. */
 	bytes: number | null;
-	/** Error message for `error`. */
+	/** Short error label for `error`. */
 	error: string | null;
+	/** What the person can do about the error. */
+	hint: string | null;
 }
 
 export type Line =
 	| { kind: 'cmd'; text: string }
 	| { kind: 'send'; id: number }
 	| { kind: 'recv'; id: number }
+	/** A failed attempt that `query()` will try again after `delay` ms. */
+	| { kind: 'retry'; id: number; status: number | null; error: string; delay: number }
 	| { kind: 'done'; count: number; failed: number; ms: number };
 
 export interface Snapshot {
 	visible: boolean;
 	/** True between the last response and hiding, while the summary line is shown. */
 	finished: boolean;
+	/** True when the load finished with failed requests: the screen stays up until dismissed. */
+	failed: boolean;
+	/** Distinct hints of the failed requests. */
+	hints: string[];
 	lines: Line[];
 	entries: ReadonlyMap<number, RequestEntry>;
 	pending: number;
@@ -55,7 +63,7 @@ export interface Timing {
 
 export const DEFAULT_TIMING: Timing = { showDelay: 250, armWindow: 800, settle: 300, linger: 250 };
 
-type Phase = 'idle' | 'armed' | 'loading' | 'settling' | 'lingering';
+type Phase = 'idle' | 'armed' | 'loading' | 'settling' | 'lingering' | 'failed';
 
 export class RequestLog {
 	#phase: Phase = 'idle';
@@ -79,7 +87,8 @@ export class RequestLog {
 	navigate(label: string): void {
 		const path = (l: string) => l.split('?')[0];
 		const head = this.#lines[0];
-		if (this.#phase !== 'idle' && head?.kind === 'cmd' && path(head.text) === path(label)) {
+		const loading = this.#phase === 'armed' || this.#phase === 'loading' || this.#phase === 'settling';
+		if (loading && head?.kind === 'cmd' && path(head.text) === path(label)) {
 			// Same page, new query string (a page syncing its filters into the URL): keep loading.
 			this.#lines[0] = { kind: 'cmd', text: label };
 			this.#emit();
@@ -101,7 +110,7 @@ export class RequestLog {
 	/** Records a request being sent; returns its id for `finish`. */
 	begin(op: string, args: string): number {
 		const id = this.#nextId++;
-		const entry: RequestEntry = { id, op, args, start: this.clock(), end: null, outcome: 'pending', status: null, bytes: null, error: null };
+		const entry: RequestEntry = { id, op, args, start: this.clock(), end: null, outcome: 'pending', status: null, bytes: null, error: null, hint: null };
 		this.#entries.set(id, entry);
 		if (this.#phase === 'armed' || this.#phase === 'loading' || this.#phase === 'settling') {
 			if (!this.#visible && !this.#showQueued) {
@@ -124,20 +133,30 @@ export class RequestLog {
 		return id;
 	}
 
+	/** Records a failed attempt of request `id` that will be retried after `delay` ms. */
+	retrying(id: number, attempt: { status: number | null; error: string; delay: number }): void {
+		if (!this.#session.has(id) || this.#entries.get(id)?.outcome !== 'pending') return;
+		this.#lines.push({ kind: 'retry', id, ...attempt });
+		this.#emit();
+	}
+
 	/** Records the response (or failure) of request `id`. */
-	finish(id: number, result: { status?: number; bytes?: number; error?: string; aborted?: boolean }): void {
+	finish(id: number, result: { status?: number; bytes?: number; error?: string; hint?: string; aborted?: boolean }): void {
 		const entry = this.#entries.get(id);
 		if (!entry || entry.outcome !== 'pending') return;
 		entry.end = this.clock();
 		entry.status = result.status ?? null;
 		entry.bytes = result.bytes ?? null;
 		entry.error = result.error ?? null;
+		entry.hint = result.hint ?? null;
 		entry.outcome = result.aborted ? 'aborted' : result.error ? 'error' : 'ok';
 		if (!this.#session.has(id)) {
 			this.#entries.delete(id);
 			return;
 		}
 		this.#lines.push({ kind: 'recv', id });
+		// A failure brings the screen back, even if it was hidden or the load was too quick to show it.
+		if (entry.outcome === 'error') this.#visible = true;
 		if (this.#phase === 'loading' && this.pending === 0) {
 			this.#phase = 'settling';
 			this.#later(this.timing.settle, () => {
@@ -149,6 +168,10 @@ export class RequestLog {
 
 	/** Hides the screen until the next navigation (Esc / Hide button). */
 	dismiss(): void {
+		if (this.#phase === 'failed') {
+			this.#finishSession();
+			return;
+		}
 		this.#dismissed = true;
 		this.#visible = false;
 		this.#emit();
@@ -164,7 +187,9 @@ export class RequestLog {
 	snapshot(): Snapshot {
 		return {
 			visible: this.#visible,
-			finished: this.#phase === 'lingering',
+			finished: this.#phase === 'lingering' || this.#phase === 'failed',
+			failed: this.#phase === 'failed',
+			hints: [...new Set([...this.#session].map((id) => this.#entries.get(id)?.hint).filter((h): h is string => !!h))],
 			lines: [...this.#lines],
 			// Copies, so the screen sees each change (entries are updated in place here).
 			entries: new Map([...this.#entries].map(([id, e]) => [id, { ...e }])),
@@ -189,6 +214,13 @@ export class RequestLog {
 		const failed = ids.filter((id) => this.#entries.get(id)?.outcome === 'error').length;
 		const lastEnd = Math.max(...ids.map((id) => this.#entries.get(id)?.end ?? 0));
 		this.#lines.push({ kind: 'done', count: ids.length, failed, ms: lastEnd - this.#sessionStart });
+		if (failed > 0) {
+			// Stay up with the explanation until dismissed, retried or navigated away from.
+			this.#phase = 'failed';
+			this.#visible = true;
+			this.#emit();
+			return;
+		}
 		this.#phase = 'lingering';
 		this.#emit();
 		this.#later(this.timing.linger, () => this.#finishSession());
