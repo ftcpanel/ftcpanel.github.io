@@ -83,7 +83,8 @@
 				location: r.location,
 				stats: r.stats,
 				event: r.event,
-				eventRank: null
+				eventRank: null,
+				peak: { latest: r.bestIsLatest, latestName: r.latest.name }
 			})
 		)
 	);
@@ -327,6 +328,11 @@
 				<h2 class="text-lg font-semibold tracking-tight break-words">{scopeName}</h2>
 				{#if scope === 'event' && ev}
 					<p class="text-sm break-words text-muted">{ev.code} · {dateRange(ev.start, ev.end)} · {place(ev.location)}</p>
+				{:else if scope === 'league'}
+					<p class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
+						<span><span class="mr-1 inline-block size-1.5 rounded-full bg-live align-middle"></span>Best at their latest event</span>
+						<span><span class="mr-1 inline-block size-1.5 rounded-full bg-red-al align-middle"></span>Best came earlier</span>
+					</p>
 				{/if}
 			</div>
 			<div class="flex shrink-0 items-center justify-between gap-3">

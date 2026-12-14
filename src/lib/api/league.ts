@@ -22,6 +22,10 @@ export interface LeagueEntry {
 	/** Stats at the team's best league event (by OPR). */
 	stats: TeamEventStats;
 	event: { season: number; code: string; name: string };
+	/** The team's most recent league event with matches played (latest start date). */
+	latest: { season: number; code: string; name: string };
+	/** True when the best OPR came at that latest event (the team is at its peak now). */
+	bestIsLatest: boolean;
 }
 
 /** The leagues in a region this season, by name. */
@@ -46,13 +50,20 @@ export async function fetchLeagueBoard(
 ): Promise<{ league: LeagueInfo; rows: LeagueEntry[] }> {
 	const all = await query(RegionLeagueEventsQuery, { season, region }, signal);
 	const events = [...all.tournaments, ...all.meets].filter((e) => e.leagueCode === league);
-	const best = new Map<number, LeagueEntry>();
+	const start = new Map(events.map((e) => [e.code, String(e.start)]));
+	const best = new Map<number, Omit<LeagueEntry, 'latest' | 'bestIsLatest'>>();
+	const latest = new Map<number, { season: number; code: string; name: string; start: string }>();
 	for (const res of await Promise.all(events.map((e) => query(EventTeamStatsQuery, { season, code: e.code }, signal)))) {
 		const ev = res.eventByCode;
 		if (!ev) continue;
+		const evStart = start.get(ev.code) ?? '';
 		for (const t of ev.teams) {
 			const stats = normalizeStats(t.stats);
 			if (!stats || stats.played === 0 || Number.isNaN(stats.oprNp)) continue;
+			const last = latest.get(t.teamNumber);
+			// ISO dates compare as strings; same-day ties fall back to the event code so the pick is stable.
+			if (!last || evStart > last.start || (evStart === last.start && ev.code > last.code))
+				latest.set(t.teamNumber, { season, code: ev.code, name: ev.name, start: evStart });
 			const prev = best.get(t.teamNumber);
 			if (prev && prev.stats.oprNp >= stats.oprNp) continue;
 			best.set(t.teamNumber, {
@@ -64,9 +75,13 @@ export async function fetchLeagueBoard(
 			});
 		}
 	}
+	const rows = [...best.values()].map((r): LeagueEntry => {
+		const { start: _, ...last } = latest.get(r.team)!;
+		return { ...r, latest: last, bestIsLatest: last.code === r.event.code };
+	});
 	return {
 		league: { code: league, name: leagueName(league, events.map((e) => e.name)) },
-		rows: [...best.values()].sort((a, b) => b.stats.oprNp - a.stats.oprNp || a.team - b.team)
+		rows: rows.sort((a, b) => b.stats.oprNp - a.stats.oprNp || a.team - b.team)
 	};
 }
 

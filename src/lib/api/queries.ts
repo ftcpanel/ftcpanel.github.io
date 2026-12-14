@@ -368,11 +368,13 @@ export const RegionLeagueEventsQuery = graphql(`
 			code
 			name
 			leagueCode
+			start
 		}
 		tournaments: eventsSearch(season: $season, region: $region, type: LeagueTournament) {
 			code
 			name
 			leagueCode
+			start
 		}
 	}
 `);

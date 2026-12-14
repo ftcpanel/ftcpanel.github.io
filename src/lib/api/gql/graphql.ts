@@ -415,7 +415,7 @@ export type RegionLeagueEventsQueryVariables = Exact<{
 }>;
 
 
-export type RegionLeagueEventsQuery = { meets: Array<{ code: string, name: string, leagueCode: string | null }>, tournaments: Array<{ code: string, name: string, leagueCode: string | null }> };
+export type RegionLeagueEventsQuery = { meets: Array<{ code: string, name: string, leagueCode: string | null, start: string }>, tournaments: Array<{ code: string, name: string, leagueCode: string | null, start: string }> };
 
 export type EventTeamStatsQueryVariables = Exact<{
   season: number;
@@ -1183,6 +1183,7 @@ export const RegionLeagueEventsDocument = new TypedDocumentString(`
     code
     name
     leagueCode
+    start
   }
   tournaments: eventsSearch(
     season: $season
@@ -1192,6 +1193,7 @@ export const RegionLeagueEventsDocument = new TypedDocumentString(`
     code
     name
     leagueCode
+    start
   }
 }
     `) as unknown as TypedDocumentString<RegionLeagueEventsQuery, RegionLeagueEventsQueryVariables>;
