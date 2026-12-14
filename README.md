@@ -1,4 +1,4 @@
-# FTCPanel
+# [ftcpanel.github.io](https://ftcpanel.github.io/)
 
 Live FTC dashboard: event rankings, matches, and matchup predictions, powered by [FTC Scout](https://ftcscout.org). Static SvelteKit app on GitHub Pages; all data is fetched in the browser.
 
