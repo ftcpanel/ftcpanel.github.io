@@ -1,15 +1,23 @@
 <script lang="ts">
 	import './layout.css';
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { requestLog } from '#lib/api/requestLog.ts';
 	import favicon from '#lib/assets/favicon.svg';
 	import BuildInfo from '#lib/components/BuildInfo.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
+	import LoadingTerminal from '#lib/components/LoadingTerminal.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	// Each client-side navigation starts a new loading-screen session (the first page load already has one).
+	onNavigate(({ to }) => {
+		if (to) requestLog.navigate(to.url.pathname + to.url.search);
+	});
 
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: true } }
@@ -119,4 +127,5 @@
 			{/each}
 		</nav>
 	</div>
+	<LoadingTerminal />
 </QueryClientProvider>

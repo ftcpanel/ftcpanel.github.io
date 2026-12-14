@@ -1,5 +1,6 @@
 import { createClient, type Client } from 'graphql-ws';
 import type { TypedDocumentString } from './gql/graphql.ts';
+import { formatArgs, operationName, requestLog } from './requestLog.ts';
 
 // GraphQL is the only FTC Scout API used by the client: it is served with `Cache-Control: no-store`,
 // whereas the REST API sits behind a 120 s CDN cache.
@@ -13,14 +14,36 @@ export async function query<R, V>(
 	variables: V,
 	signal?: AbortSignal
 ): Promise<R> {
-	const res = await fetch(GRAPHQL_HTTP, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify({ query: doc.toString(), variables }),
-		signal
-	});
-	if (!res.ok) throw new ApiError(`FTC Scout returned HTTP ${res.status}`);
-	const body = (await res.json()) as { data?: R; errors?: { message: string }[] };
+	const source = doc.toString();
+	const id = requestLog.begin(operationName(source), formatArgs(variables));
+	let res: Response;
+	let text: string;
+	try {
+		res = await fetch(GRAPHQL_HTTP, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ query: source, variables }),
+			signal
+		});
+		text = await res.text();
+	} catch (err) {
+		requestLog.finish(id, signal?.aborted ? { aborted: true } : { error: err instanceof Error ? err.message : String(err) });
+		throw err;
+	}
+	const bytes = new TextEncoder().encode(text).length;
+	if (!res.ok) {
+		requestLog.finish(id, { status: res.status, bytes, error: `HTTP ${res.status}` });
+		throw new ApiError(`FTC Scout returned HTTP ${res.status}`);
+	}
+	let body: { data?: R; errors?: { message: string }[] };
+	try {
+		body = JSON.parse(text);
+	} catch {
+		requestLog.finish(id, { status: res.status, bytes, error: 'invalid JSON' });
+		throw new ApiError('FTC Scout returned invalid JSON');
+	}
+	const error = body.errors?.length ? body.errors[0].message : !body.data ? 'no data' : null;
+	requestLog.finish(id, { status: res.status, bytes, error: error ?? undefined });
 	if (body.errors?.length) throw new ApiError(body.errors[0].message);
 	if (!body.data) throw new ApiError('FTC Scout returned no data');
 	return body.data;
