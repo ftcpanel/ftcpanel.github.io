@@ -3,6 +3,7 @@
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { ApiError } from '#lib/api/client.ts';
 	import { requestLog } from '#lib/api/requestLog.ts';
 	import favicon from '#lib/assets/favicon.svg';
 	import BuildInfo from '#lib/components/BuildInfo.svelte';
@@ -20,7 +21,15 @@
 	});
 
 	const queryClient = new QueryClient({
-		defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: true } }
+		defaultOptions: {
+			queries: {
+				staleTime: 60_000,
+				// query() already retries rate limits and dropped connections itself; retrying those again
+				// here would only add to the burst that caused them.
+				retry: (failures, err) => failures < 1 && !(err instanceof ApiError && err.retried),
+				refetchOnWindowFocus: true
+			}
+		}
 	});
 
 	const nav: { href: string; label: string; icon: IconName; match: (path: string) => boolean }[] = [

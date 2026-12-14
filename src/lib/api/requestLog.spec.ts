@@ -70,24 +70,66 @@ describe('RequestLog', () => {
 		expect(log.snapshot().entries.size).toBe(0);
 	});
 
-	it('counts errors and stays hidden after dismiss until the next navigation', () => {
+	it('stays hidden after dismiss until the next navigation', () => {
 		log.navigate('/events');
 		const a = log.begin('SeasonEvents', '');
 		vi.advanceTimersByTime(300);
 		log.dismiss();
+		vi.advanceTimersByTime(300);
 		expect(log.snapshot().visible).toBe(false);
-		log.finish(a, { status: 500, error: 'HTTP 500' });
+		log.finish(a, { status: 200 });
 		vi.advanceTimersByTime(1000);
-
 		log.navigate('/teams');
-		const b = log.begin('Leaderboard', '');
-		const c = log.begin('Leaderboard', 'skip=50');
+		log.begin('Leaderboard', '');
 		vi.advanceTimersByTime(300);
 		expect(log.snapshot().visible).toBe(true);
-		log.finish(b, { status: 500, error: 'HTTP 500' });
+	});
+
+	it('comes back on a failure and stays up with the hints until dismissed', () => {
+		log.navigate('/teams');
+		const a = log.begin('Leaderboard', '');
+		const b = log.begin('Leaderboard', 'skip=50');
+		const c = log.begin('Leaderboard', 'skip=100');
+		log.finish(a, { status: 200 });
+		// Fails fast, before the show delay: shown anyway.
+		log.retrying(b, { status: null, error: 'no response', delay: 2000 });
+		log.finish(b, { error: 'no response', hint: 'Wait about a minute, then press Retry.' });
+		expect(log.snapshot().visible).toBe(true);
 		log.finish(c, { aborted: true });
+		vi.advanceTimersByTime(timing.settle + timing.linger + 5000);
+		const s = log.snapshot();
+		expect(s.visible).toBe(true);
+		expect(s.failed).toBe(true);
+		expect(s.hints).toEqual(['Wait about a minute, then press Retry.']);
+		expect(s.lines.map((l) => l.kind)).toEqual(['cmd', 'send', 'send', 'send', 'recv', 'retry', 'recv', 'recv', 'done']);
+		expect(s.lines.at(-1)).toMatchObject({ kind: 'done', count: 3, failed: 1 });
+
+		// Requests while the failure is shown (e.g. background refetches) don't join it.
+		log.begin('TeamSearch', '');
+		expect(log.snapshot().lines).toHaveLength(9);
+
+		log.dismiss();
+		expect(log.snapshot().visible).toBe(false);
+		expect(log.snapshot().failed).toBe(false);
+	});
+
+	it('Retry on the same page starts a fresh load', () => {
+		log.navigate('/teams?scope=league');
+		const a = log.begin('EventTeamStats', '');
+		log.finish(a, { error: 'no response', hint: 'Wait.' });
 		vi.advanceTimersByTime(timing.settle);
-		expect(log.snapshot().lines.at(-1)).toMatchObject({ kind: 'done', count: 2, failed: 1 });
+		expect(log.snapshot().failed).toBe(true);
+		log.navigate('/teams?scope=league');
+		expect(log.snapshot().failed).toBe(false);
+		expect(log.snapshot().lines).toEqual([{ kind: 'cmd', text: '/teams?scope=league' }]);
+	});
+
+	it('does not pop up for failures outside a page load', () => {
+		log.navigate('/');
+		vi.advanceTimersByTime(timing.armWindow);
+		const id = log.begin('EventLive', '');
+		log.finish(id, { error: 'no response' });
+		expect(log.snapshot().visible).toBe(false);
 	});
 
 	it('keeps loading when the same page only changes its query string', () => {

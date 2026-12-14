@@ -1,5 +1,6 @@
 import { createClient, type Client } from 'graphql-ws';
 import type { TypedDocumentString } from './gql/graphql.ts';
+import { describeFailure, parseRetryAfter, retryDelay, type Failure } from './errors.ts';
 import { formatArgs, operationName, requestLog } from './requestLog.ts';
 
 // GraphQL is the only FTC Scout API used by the client: it is served with `Cache-Control: no-store`,
@@ -7,7 +8,15 @@ import { formatArgs, operationName, requestLog } from './requestLog.ts';
 export const GRAPHQL_HTTP = 'https://api.ftcscout.org/graphql';
 export const GRAPHQL_WS = 'wss://api.ftcscout.org/graphql';
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+	constructor(
+		message: string,
+		/** Set when `query()` already retried it automatically, so callers shouldn't retry again. */
+		readonly retried = false
+	) {
+		super(message);
+	}
+}
 
 export async function query<R, V>(
 	doc: TypedDocumentString<R, V>,
@@ -16,37 +25,75 @@ export async function query<R, V>(
 ): Promise<R> {
 	const source = doc.toString();
 	const id = requestLog.begin(operationName(source), formatArgs(variables));
-	let res: Response;
-	let text: string;
-	try {
-		res = await fetch(GRAPHQL_HTTP, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ query: source, variables }),
-			signal
-		});
-		text = await res.text();
-	} catch (err) {
-		requestLog.finish(id, signal?.aborted ? { aborted: true } : { error: err instanceof Error ? err.message : String(err) });
-		throw err;
+	for (let attempt = 0; ; attempt++) {
+		let failure: Failure;
+		let res: Response | null = null;
+		let text = '';
+		try {
+			res = await fetch(GRAPHQL_HTTP, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ query: source, variables }),
+				signal
+			});
+			text = await res.text();
+		} catch (err) {
+			if (signal?.aborted) {
+				requestLog.finish(id, { aborted: true });
+				throw err;
+			}
+			res = null;
+		}
+		const bytes = res ? new TextEncoder().encode(text).length : undefined;
+		if (res?.ok) {
+			let body: { data?: R; errors?: { message: string }[] } | null = null;
+			try {
+				body = JSON.parse(text);
+			} catch {
+				// Handled below as a bad response.
+			}
+			if (body?.data && !body.errors?.length) {
+				requestLog.finish(id, { status: res.status, bytes });
+				return body.data;
+			}
+			const message = body?.errors?.[0]?.message ?? (body ? 'FTC Scout returned no data' : 'FTC Scout returned invalid JSON');
+			failure = describeFailure({ status: res.status, graphqlMessage: message });
+		} else {
+			failure = describeFailure({
+				status: res?.status,
+				offline: typeof navigator !== 'undefined' && navigator.onLine === false,
+				retryAfter: res ? parseRetryAfter(res.headers.get('retry-after')) : null
+			});
+		}
+		const delay = retryDelay(failure, attempt);
+		if (delay === null) {
+			requestLog.finish(id, { status: res?.status, bytes, error: failure.short, hint: failure.hint });
+			throw new ApiError(failure.message, attempt > 0);
+		}
+		requestLog.retrying(id, { status: res?.status ?? null, error: failure.short, delay });
+		try {
+			await sleep(delay, signal);
+		} catch (err) {
+			requestLog.finish(id, { aborted: true });
+			throw err;
+		}
 	}
-	const bytes = new TextEncoder().encode(text).length;
-	if (!res.ok) {
-		requestLog.finish(id, { status: res.status, bytes, error: `HTTP ${res.status}` });
-		throw new ApiError(`FTC Scout returned HTTP ${res.status}`);
-	}
-	let body: { data?: R; errors?: { message: string }[] };
-	try {
-		body = JSON.parse(text);
-	} catch {
-		requestLog.finish(id, { status: res.status, bytes, error: 'invalid JSON' });
-		throw new ApiError('FTC Scout returned invalid JSON');
-	}
-	const error = body.errors?.length ? body.errors[0].message : !body.data ? 'no data' : null;
-	requestLog.finish(id, { status: res.status, bytes, error: error ?? undefined });
-	if (body.errors?.length) throw new ApiError(body.errors[0].message);
-	if (!body.data) throw new ApiError('FTC Scout returned no data');
-	return body.data;
+}
+
+/** Resolves after `ms`, or rejects with the abort reason if `signal` aborts first. */
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+	return new Promise((resolve, reject) => {
+		if (signal?.aborted) return reject(signal.reason);
+		const t = setTimeout(() => {
+			signal?.removeEventListener('abort', onAbort);
+			resolve();
+		}, ms);
+		const onAbort = () => {
+			clearTimeout(t);
+			reject(signal!.reason);
+		};
+		signal?.addEventListener('abort', onAbort, { once: true });
+	});
 }
 
 let ws: Client | null = null;
