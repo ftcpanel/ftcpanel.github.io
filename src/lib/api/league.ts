@@ -1,0 +1,86 @@
+// League leaderboard: FTC Scout has no league rankings, so a league's teams are ranked by their best
+// no-penalty OPR across the league's meets and tournament this season. Shared by the team page's
+// "Where you stand" League card and the Teams leaderboard's League scope (same query key).
+
+import type { RegionOption } from '#lib/api/gql/graphql.ts';
+import { query } from '#lib/api/client.ts';
+import { EventTeamStatsQuery, RegionLeagueEventsQuery } from '#lib/api/queries.ts';
+import { place } from '#lib/format.ts';
+import { leagueName } from '#lib/model/advancement.ts';
+import { normalizeStats } from '#lib/seasons/index.ts';
+import type { TeamEventStats } from '#lib/types.ts';
+
+export interface LeagueInfo {
+	code: string;
+	name: string;
+}
+
+export interface LeagueEntry {
+	team: number;
+	name: string;
+	location: string;
+	/** Stats at the team's best league event (by OPR). */
+	stats: TeamEventStats;
+	event: { season: number; code: string; name: string };
+}
+
+/** The leagues in a region this season, by name. */
+export async function fetchLeagues(season: number, region: RegionOption, signal?: AbortSignal): Promise<LeagueInfo[]> {
+	const all = await query(RegionLeagueEventsQuery, { season, region }, signal);
+	const names = new Map<string, string[]>();
+	for (const e of [...all.tournaments, ...all.meets]) {
+		if (!e.leagueCode) continue;
+		names.set(e.leagueCode, [...(names.get(e.leagueCode) ?? []), e.name]);
+	}
+	return [...names]
+		.map(([code, n]) => ({ code, name: leagueName(code, n) }))
+		.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A league's teams with results, best OPR first. */
+export async function fetchLeagueBoard(
+	season: number,
+	region: RegionOption,
+	league: string,
+	signal?: AbortSignal
+): Promise<{ league: LeagueInfo; rows: LeagueEntry[] }> {
+	const all = await query(RegionLeagueEventsQuery, { season, region }, signal);
+	const events = [...all.tournaments, ...all.meets].filter((e) => e.leagueCode === league);
+	const best = new Map<number, LeagueEntry>();
+	for (const res of await Promise.all(events.map((e) => query(EventTeamStatsQuery, { season, code: e.code }, signal)))) {
+		const ev = res.eventByCode;
+		if (!ev) continue;
+		for (const t of ev.teams) {
+			const stats = normalizeStats(t.stats);
+			if (!stats || stats.played === 0 || Number.isNaN(stats.oprNp)) continue;
+			const prev = best.get(t.teamNumber);
+			if (prev && prev.stats.oprNp >= stats.oprNp) continue;
+			best.set(t.teamNumber, {
+				team: t.teamNumber,
+				name: t.team.name,
+				location: place(t.team.location),
+				stats,
+				event: { season, code: ev.code, name: ev.name }
+			});
+		}
+	}
+	return {
+		league: { code: league, name: leagueName(league, events.map((e) => e.name)) },
+		rows: [...best.values()].sort((a, b) => b.stats.oprNp - a.stats.oprNp || a.team - b.team)
+	};
+}
+
+/** Query options shared by every caller, so the league is fetched once per tab. */
+export const leagueBoardOptions = (season: number, region: RegionOption | null, league: string | null) => ({
+	queryKey: ['leagueBoard', season, region, league],
+	queryFn: ({ signal }: { signal: AbortSignal }) => fetchLeagueBoard(season, region!, league!, signal),
+	enabled: region !== null && league !== null,
+	staleTime: 10 * 60_000
+});
+
+/** Rank among the league's teams (ties share the higher rank), or null if the team has no results. */
+export function leagueRank(rows: LeagueEntry[], team: number): { rank: number; count: number } | null {
+	const mine = rows.find((r) => r.team === team);
+	if (!mine) return null;
+	return { rank: rows.filter((r) => r.stats.oprNp > mine.stats.oprNp).length + 1, count: rows.length };
+}

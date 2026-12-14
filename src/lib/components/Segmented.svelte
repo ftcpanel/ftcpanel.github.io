@@ -18,7 +18,7 @@
 			role="tab"
 			aria-selected={active}
 			onclick={() => (value = o.value)}
-			class="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition {active
+			class="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm sm:px-3 font-medium transition {active
 				? 'bg-ink text-bg'
 				: 'text-muted hover:text-ink'}"
 		>

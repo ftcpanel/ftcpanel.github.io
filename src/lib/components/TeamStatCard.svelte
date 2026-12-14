@@ -6,9 +6,9 @@
 		| { kind: 'global' }
 		| { kind: 'nation' | 'region'; code: RegionOption }
 		| {
-				kind: 'event';
+				kind: 'event' | 'league';
 				name: string;
-				/** The team's place at the event: OPR rank among teams with results, and its event rank. */
+				/** The team's place in the event/league list: OPR rank among teams with results, and (events) its event rank. */
 				entry: { rank: number | null; count: number; eventRank: number | null } | null;
 		  };
 </script>
@@ -193,7 +193,7 @@
 						{/if}
 					</li>
 				{/each}
-				{#if scope.kind === 'event'}
+				{#if scope.kind === 'event' || scope.kind === 'league'}
 					<li class="flex min-h-10 min-w-0 flex-wrap items-center gap-x-1.5 rounded-3xl bg-accent-soft px-3.5 py-1.5 text-sm text-accent">
 						<span class="min-w-0 wrap-anywhere">{scope.name}</span>
 						{#if scope.entry?.rank}
@@ -202,7 +202,7 @@
 						{:else if scope.entry}
 							<span class="shrink-0 text-xs">no results yet</span>
 						{:else}
-							<span class="shrink-0 text-xs">not at this event</span>
+							<span class="shrink-0 text-xs">{scope.kind === 'league' ? 'not in this league' : 'not at this event'}</span>
 						{/if}
 					</li>
 				{/if}
