@@ -2,7 +2,8 @@
 //
 // FTC Scout's schema only has OPR, so these are fitted in the browser from the event's played
 // matches, all in no-penalty points (AllianceScore.np). One row per alliance per played match;
-// the row's teams are that alliance's teams (no-shows skipped). With A the rows × teams 0/1 matrix,
+// the row's teams are that alliance's teams. No-show teams are kept, as in FTC Scout's OPR, so the
+// local OPR matches `oprNp` exactly. With A the rows × teams 0/1 matrix,
 // each rating is the least-squares solution of A x ≈ b through the normal equations
 //
 //   (AᵀA + εI) x = Aᵀb
@@ -61,7 +62,8 @@ interface Row {
 
 function playedRows(matches: MatchRow[], set: MatchSet): Row[] {
 	const rows: Row[] = [];
-	const present = (side: MatchRow['red']) => side.teams.filter((t) => !t.noShow).map((t) => t.number);
+	// No-shows stay in their alliance's row: FTC Scout's OPR counts them, and matching it is the point.
+	const present = (side: MatchRow['red']) => side.teams.map((t) => t.number);
 	for (const m of matches) {
 		if (!m.played || (set === 'quals' && m.level !== 'Quals')) continue;
 		const { red, blue } = m;

@@ -120,13 +120,12 @@ describe('computePowerRatings', () => {
 		expect(all.get(1)!.oprNp).toBeGreaterThan(ratings.get(1)!.oprNp);
 	});
 
-	it('skips no-show teams', () => {
+	it('keeps no-show teams in their alliance, like FTC Scout OPR', () => {
 		const m = match(1, [1, 2], [3, 4]);
 		m.red.teams[1].noShow = true;
 		const r = computePowerRatings([m], [1, 2, 3, 4]);
-		expect(r.get(1)!.matches).toBe(1);
-		expect(r.get(2)!.matches).toBe(0);
-		expect(r.get(2)!.oprNp).toBeNaN();
+		expect(r.get(2)!.matches).toBe(1);
+		expect(Number.isFinite(r.get(2)!.oprNp)).toBe(true);
 	});
 
 	it('returns NaN for every team when no match has been played', () => {
