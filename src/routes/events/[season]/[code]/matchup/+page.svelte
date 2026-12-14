@@ -48,8 +48,25 @@
 		return { red: [seeds[0], seeds[3]], blue: [seeds[1], seeds[2]] };
 	});
 
+	/**
+	 * Teams listed more than once (a shared or edited ?red/?blue link): a team can only play once per
+	 * match, and the prediction and team lists assume four distinct teams, so these get a message.
+	 */
+	const duplicates = $derived.by(() => {
+		if (!alliances) return [];
+		const all = [...alliances.red, ...alliances.blue];
+		return [...new Set(all.filter((t, i) => all.indexOf(t) !== i))];
+	});
+	function describeDuplicate(team: number): string {
+		const sides = (['red', 'blue'] as const).filter((s) => alliances?.[s].includes(team));
+		const label = names.get(team) ? `${team} ${names.get(team)}` : String(team);
+		return sides.length > 1
+			? `${label} is on both alliances.`
+			: `${label} is listed twice on ${sides[0] === 'red' ? 'Red' : 'Blue'}.`;
+	}
+
 	const prediction = $derived.by(() => {
-		if (!feed || !alliances || !info) return null;
+		if (!feed || !alliances || !info || duplicates.length) return null;
 		// Played match: predict from the matches before it, so the comparison with the result is honest.
 		let model = feed.model;
 		if (match?.played) {
@@ -139,7 +156,9 @@
 											class="h-12 w-full min-w-0 appearance-none truncate rounded-3xl bg-surface pr-8 pl-8 text-sm font-semibold text-ink"
 										>
 											{#each teamList as t (t.team)}
-												<option value={t.team}>{t.team} {t.name}</option>
+												<!-- Teams already in another slot are greyed out: a team plays once per match. -->
+												{@const taken = t.team !== team && [...alliances.red, ...alliances.blue].includes(t.team)}
+												<option value={t.team} disabled={taken}>{t.team} {t.name}{taken ? ' (already picked)' : ''}</option>
 											{/each}
 										</select>
 										<Icon name="chevron" class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
@@ -155,6 +174,16 @@
 		{#if feed.status === 'loading' && !feed.info}
 			<section class="hero relative h-80 text-ink">
 				{@render header()}
+			</section>
+		{:else if alliances && duplicates.length}
+			<section class="hero relative pb-4 text-ink">
+				{@render header()}
+				<div class="mt-8 max-w-lg" role="alert">
+					<p class="font-semibold">Each team can only be in a matchup once.</p>
+					<p class="mt-1 text-ink/85">
+						{duplicates.map(describeDuplicate).join(' ')} Pick a different team above to see the prediction.
+					</p>
+				</div>
 			</section>
 		{:else if !alliances || !prediction || !feed.model.hasData}
 			<section class="hero relative pb-4 text-ink">
