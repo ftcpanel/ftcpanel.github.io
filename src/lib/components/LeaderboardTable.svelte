@@ -12,6 +12,18 @@
 		event: { season: number; code: string; name: string } | null;
 		/** Qualification rank at the event (event lists). */
 		eventRank: number | null;
+		/**
+		 * League lists: whether the best OPR came at the team's most recent league event (green) or an
+		 * earlier one (red), and that latest event's name.
+		 */
+		peak?: { latest: boolean; latestName: string } | null;
+	}
+
+	/** Tooltip text for the best-event peak marker. */
+	export function peakNote(event: string, peak: { latest: boolean; latestName: string }): string {
+		return peak.latest
+			? `Green: ${event} was this team's best OPR and also their latest league event, so they're at their peak right now.`
+			: `Red: this team's best OPR came at ${event}, not their latest league event (${peak.latestName}), where they scored lower. They may have slipped since.`;
 	}
 </script>
 
@@ -101,7 +113,26 @@
 						<td class="hidden px-2 py-3 text-right text-muted lg:table-cell">{num(r.stats?.avgNp)}</td>
 						{#if mode === 'season'}
 							<td class="hidden max-w-0 py-3 pr-5 pl-3 lg:table-cell lg:w-[22%]">
-								{#if r.event}
+								{#if r.event && r.peak}
+									<!-- League lists: green = best OPR at the latest event, red = at an earlier one. -->
+									<span class="group relative block">
+										<a
+											href="/events/{r.event.season}/{r.event.code}"
+											aria-describedby="peak-{r.team}"
+											class="flex items-center gap-1.5 text-xs font-medium hover:underline {r.peak.latest ? 'text-live' : 'text-red-al'}"
+										>
+											<span class="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+											<span class="truncate">{r.event.name}</span>
+										</a>
+										<span
+											id="peak-{r.team}"
+											role="tooltip"
+											class="pointer-events-none invisible absolute right-0 bottom-full z-20 mb-2 w-72 rounded-2xl bg-ink px-3 py-2 text-xs leading-snug font-normal whitespace-normal text-bg opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+										>
+											{peakNote(r.event.name, r.peak)}
+										</span>
+									</span>
+								{:else if r.event}
 									<a
 										href="/events/{r.event.season}/{r.event.code}"
 										title={r.event.name}
@@ -141,7 +172,15 @@
 									{#each season.components as c, i (c.key)}{i ? ' · ' : ''}{c.short}&nbsp;<span class="text-ink">{num(r.stats.opr[c.key])}</span>{/each}
 								</span>
 							{/if}
-							{#if mode === 'season' && r.event}
+							{#if mode === 'season' && r.event && r.peak}
+								<span
+									class="line-clamp-2 text-[11px] font-medium wrap-anywhere {r.peak.latest ? 'text-live' : 'text-red-al'}"
+									title={peakNote(r.event.name, r.peak)}
+									><span class="mr-1 inline-block size-1.5 rounded-full bg-current align-middle" aria-hidden="true"></span>{r.event.name}<span
+										class="sr-only">. {peakNote(r.event.name, r.peak)}</span
+									></span
+								>
+							{:else if mode === 'season' && r.event}
 								<span class="line-clamp-2 text-[11px] text-muted wrap-anywhere">{r.event.name}</span>
 							{/if}
 						</span>

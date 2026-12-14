@@ -22,6 +22,10 @@ export interface LeagueEntry {
 	/** Stats at the team's best league event (by OPR). */
 	stats: TeamEventStats;
 	event: { season: number; code: string; name: string };
+	/** The team's most recent league event with matches played (latest start date). */
+	latest: { season: number; code: string; name: string };
+	/** True when the best OPR came at that latest event (the team is at its peak now). */
+	bestIsLatest: boolean;
 }
 
 /** The leagues in a region this season, by name. */
@@ -46,28 +50,47 @@ export async function fetchLeagueBoard(
 ): Promise<{ league: LeagueInfo; rows: LeagueEntry[] }> {
 	const all = await query(RegionLeagueEventsQuery, { season, region }, signal);
 	const events = [...all.tournaments, ...all.meets].filter((e) => e.leagueCode === league);
-	const best = new Map<number, LeagueEntry>();
+	const start = new Map(events.map((e) => [e.code, String(e.start)]));
+	const best = new Map<number, Omit<LeagueEntry, 'latest' | 'bestIsLatest'> & { start: string }>();
+	const latest = new Map<number, { season: number; code: string; name: string; start: string }>();
 	for (const res of await Promise.all(events.map((e) => query(EventTeamStatsQuery, { season, code: e.code }, signal)))) {
 		const ev = res.eventByCode;
 		if (!ev) continue;
+		const evStart = start.get(ev.code) ?? '';
 		for (const t of ev.teams) {
 			const stats = normalizeStats(t.stats);
 			if (!stats || stats.played === 0 || Number.isNaN(stats.oprNp)) continue;
+			const last = latest.get(t.teamNumber);
+			if (!last || isLater(evStart, ev.code, last.start, last.code))
+				latest.set(t.teamNumber, { season, code: ev.code, name: ev.name, start: evStart });
 			const prev = best.get(t.teamNumber);
-			if (prev && prev.stats.oprNp >= stats.oprNp) continue;
+			// On an exact OPR tie the later event wins, so a team that matched its best at its latest
+			// event counts as at its peak (green) rather than "scored lower" there (red).
+			if (prev && prev.stats.oprNp > stats.oprNp) continue;
+			if (prev && prev.stats.oprNp === stats.oprNp && !isLater(evStart, ev.code, prev.start, prev.event.code)) continue;
 			best.set(t.teamNumber, {
 				team: t.teamNumber,
 				name: t.team.name,
 				location: place(t.team.location),
 				stats,
-				event: { season, code: ev.code, name: ev.name }
+				event: { season, code: ev.code, name: ev.name },
+				start: evStart
 			});
 		}
 	}
+	const rows = [...best.values()].map(({ start: _s, ...r }): LeagueEntry => {
+		const { start: _, ...last } = latest.get(r.team)!;
+		return { ...r, latest: last, bestIsLatest: last.code === r.event.code };
+	});
 	return {
 		league: { code: league, name: leagueName(league, events.map((e) => e.name)) },
-		rows: [...best.values()].sort((a, b) => b.stats.oprNp - a.stats.oprNp || a.team - b.team)
+		rows: rows.sort((a, b) => b.stats.oprNp - a.stats.oprNp || a.team - b.team)
 	};
+}
+
+/** Whether an event comes after another. ISO dates compare as strings; same-day ties fall back to the code. */
+function isLater(start: string, code: string, otherStart: string, otherCode: string): boolean {
+	return start > otherStart || (start === otherStart && code > otherCode);
 }
 
 /** Query options shared by every caller, so the league is fetched once per tab. */
