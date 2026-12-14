@@ -23,9 +23,9 @@ import { solveSpd } from './linalg.ts';
  */
 export const LAMBDA = 1.5;
 /** σ used before enough matches exist to measure it, as a fraction of the mean alliance score. */
-const DEFAULT_SIGMA_FRACTION = 0.3;
+export const DEFAULT_SIGMA_FRACTION = 0.3;
 /** Residual SD is only trusted after this many alliance results. */
-const MIN_ROWS_FOR_SIGMA = 12;
+export const MIN_ROWS_FOR_SIGMA = 12;
 
 export type StrengthSource = 'event' | 'prior' | 'field';
 

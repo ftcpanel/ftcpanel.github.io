@@ -264,6 +264,7 @@ Offline (Phase 6): installable PWA; last-known data with a "stale since hh:mm" b
 | `/predict` | Match predictor | Baseline + live delta |
 | `/teams` | Team leaderboard (built): global / national / regional / event scope by best event OPR (`tepRecords`, deduped by `filterSkipRank`; FTC Scout only sorts by total OPR), team lookup with stats and scoped ranks | Warm |
 | `/accuracy` | Model accuracy | Baseline |
+| `/stats` | How the stats work (built): what each stat means for a team and the math behind it (no-penalty scores, rankings/RS, OPR, season OPR, DPR, CCWM, Adj DPR, predictions, playoff odds, scope ranks). Model constants are imported, so the text follows the code. Linked from the desktop rail, the foot of every page on phones, the rankings table and the matchup view | Static |
 | `/settings` | Theme (Simple default / Gradient headers) and my team (built); watchlist and data reset later | Local |
 
 ## 11. Repo layout

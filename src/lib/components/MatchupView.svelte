@@ -466,7 +466,10 @@
 		<!-- Score distribution -->
 		<section class="card p-5 sm:p-6">
 			<h2 class="text-lg font-semibold tracking-tight">Score range</h2>
-			<p class="mt-1 mb-4 text-sm text-muted">Likely scores for each alliance. More overlap means a closer match.</p>
+			<p class="mt-1 mb-4 text-sm text-muted">
+				Likely scores for each alliance. More overlap means a closer match.
+				<a href="/stats#predictions" class="whitespace-nowrap text-accent hover:underline">How predictions work</a>
+			</p>
 			<Chart
 				label="Overlapping predicted score distributions for red and blue"
 				height={250}

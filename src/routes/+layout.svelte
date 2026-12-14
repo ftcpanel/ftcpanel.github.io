@@ -32,6 +32,15 @@
 		<div class="relative min-h-dvh lg:pl-[17rem]">
 			<main class="relative isolate min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
 				{@render children()}
+				{#if !path.startsWith('/stats')}
+					<!-- Phones / tablets: the rail's stats link, at the end of every page. -->
+					<p class="px-4 pt-2 pb-6 text-center lg:hidden">
+						<a href="/stats" class="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-accent">
+							<Icon name="info" class="size-4" />
+							How the stats work
+						</a>
+					</p>
+				{/if}
 			</main>
 		</div>
 
@@ -68,6 +77,16 @@
 							<p class="truncate text-sm text-muted">{myTeam.current.name}</p>
 						</a>
 					{/if}
+					<a
+						href="/stats"
+						aria-current={path.startsWith('/stats') ? 'page' : undefined}
+						class="flex h-10 items-center gap-2.5 rounded-full px-4 text-sm font-medium transition {path.startsWith('/stats')
+							? 'bg-accent-soft text-accent'
+							: 'text-muted hover:bg-surface-2 hover:text-ink'}"
+					>
+						<Icon name="info" class="size-4" />
+						How the stats work
+					</a>
 					<p class="px-2 text-xs text-muted">
 						Data from <a class="underline underline-offset-2" href="https://ftcscout.org" target="_blank" rel="noreferrer">FTC Scout</a>
 					</p>

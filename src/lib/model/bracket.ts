@@ -146,12 +146,15 @@ function detectTemplate(bySeries: Map<number, MatchRow>, teamCount: number): Bra
 	return teamCount > 20 ? TEMPLATES[6] : TEMPLATES[4];
 }
 
+/** Monte Carlo runs over the remaining playoff matches for title odds. */
+export const BRACKET_SIMS = 4000;
+
 /** Builds the bracket (or finals series) from an event's matches; null when there are no playoffs. */
 export function buildPlayoffs(
 	matches: MatchRow[],
 	teamCount: number,
 	winProb: WinProb,
-	sims = 4000
+	sims = BRACKET_SIMS
 ): Bracket | FinalsSeries | null {
 	const de = matches.filter((m) => m.level === 'DoubleElim');
 	if (de.length) return buildDoubleElim(de, teamCount, winProb, sims);
