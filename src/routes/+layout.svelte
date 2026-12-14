@@ -3,6 +3,7 @@
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
+	import BuildInfo from '#lib/components/BuildInfo.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
@@ -41,6 +42,9 @@
 						</a>
 					</p>
 				{/if}
+				<footer class="px-4 pb-6 text-center lg:pt-2">
+					<BuildInfo />
+				</footer>
 			</main>
 		</div>
 
