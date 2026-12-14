@@ -1,6 +1,6 @@
 // Only the chart types and components FTCPanel uses. This module is dynamically imported by
 // Chart.svelte, so ECharts never lands in the initial bundle.
-import { BarChart, LineChart } from 'echarts/charts';
+import { BarChart, LineChart, SankeyChart } from 'echarts/charts';
 import {
 	GridComponent,
 	LegendComponent,
@@ -13,6 +13,7 @@ import { SVGRenderer } from 'echarts/renderers';
 echarts.use([
 	BarChart,
 	LineChart,
+	SankeyChart,
 	GridComponent,
 	LegendComponent,
 	MarkLineComponent,

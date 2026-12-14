@@ -233,6 +233,37 @@ export const EventMatchesQuery = graphql(`
 	}
 `);
 
+/**
+ * Who attended each event in a region, plus FIRST Championship and Premier Events, for one season:
+ * the team page's advancement flow (src/lib/model/advancement.ts). ~80 KB for a finished season.
+ */
+export const AdvancementFlowQuery = graphql(`
+	query AdvancementFlow($season: Int!, $region: RegionOption!) {
+		region: eventsSearch(season: $season, region: $region) {
+			code
+			name
+			type
+			leagueCode
+			start
+			teams {
+				teamNumber
+			}
+		}
+		worlds: eventsSearch(season: $season, type: FIRSTChampionship) {
+			code
+			teams {
+				teamNumber
+			}
+		}
+		premier: eventsSearch(season: $season, type: Premier) {
+			code
+			teams {
+				teamNumber
+			}
+		}
+	}
+`);
+
 /** A team's matches this season with results (head-to-head in compare). */
 export const TeamMatchesQuery = graphql(`
 	query TeamMatches($number: Int!, $season: Int!) {

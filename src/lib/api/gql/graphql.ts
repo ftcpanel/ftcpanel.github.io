@@ -346,6 +346,14 @@ export type EventMatchesQuery = { eventByCode: { code: string, matches: Array<{ 
         | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
        | null }> } | null };
 
+export type AdvancementFlowQueryVariables = Exact<{
+  season: number;
+  region: RegionOption;
+}>;
+
+
+export type AdvancementFlowQuery = { region: Array<{ code: string, name: string, type: EventType, leagueCode: string | null, start: string, teams: Array<{ teamNumber: number }> }>, worlds: Array<{ code: string, teams: Array<{ teamNumber: number }> }>, premier: Array<{ code: string, teams: Array<{ teamNumber: number }> }> };
+
 export type TeamMatchesQueryVariables = Exact<{
   number: number;
   season: number;
@@ -953,6 +961,32 @@ fragment MatchFields on Match {
     }
   }
 }`) as unknown as TypedDocumentString<EventMatchesQuery, EventMatchesQueryVariables>;
+export const AdvancementFlowDocument = new TypedDocumentString(`
+    query AdvancementFlow($season: Int!, $region: RegionOption!) {
+  region: eventsSearch(season: $season, region: $region) {
+    code
+    name
+    type
+    leagueCode
+    start
+    teams {
+      teamNumber
+    }
+  }
+  worlds: eventsSearch(season: $season, type: FIRSTChampionship) {
+    code
+    teams {
+      teamNumber
+    }
+  }
+  premier: eventsSearch(season: $season, type: Premier) {
+    code
+    teams {
+      teamNumber
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AdvancementFlowQuery, AdvancementFlowQueryVariables>;
 export const TeamMatchesDocument = new TypedDocumentString(`
     query TeamMatches($number: Int!, $season: Int!) {
   teamByNumber(number: $number) {

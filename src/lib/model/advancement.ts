@@ -1,0 +1,216 @@
+// Advancement: which events lead where, which of a team's events count, and how many teams moved
+// from one level to the next in a region.
+//
+// Rules are from the 2026-2027 Competition Manual (BIOBUZZ, version TU13), section 4 Advancement:
+// - Teams advance only from events in their HOME REGION.
+// - Entry-level events are Qualifying Tournaments (QT) and League Tournaments (LT); a team can
+//   advance from any of its first three, chronologically. League Meets don't advance anyone.
+// - QT/LT → Super Qualifying Tournament (optional) or Regional Championship (RCMP) → FIRST
+//   Championship or a FIRST Premier Event. Pilot events (new regions only) advance directly.
+// - The Program Delivery Partner sets advancement numbers up to the RCMP; FIRST HQ sets them from
+//   the RCMP to the Championship and Premier Events.
+//
+// FTC Scout has no home-region or advancement data, so the home region is the most common region
+// of the team's events (homeRegion in src/lib/regions.ts), and flows are measured from who attended
+// which events.
+
+import type { EventType } from '#lib/api/gql/graphql.ts';
+
+/** Section 4: entry-level events a team can advance from (its first three in its home region). */
+export const ELIGIBLE_ENTRY_EVENTS = 3;
+export const MANUAL_URL = 'https://ftc-resources.firstinspires.org/ftc/game/manual';
+export const MANUAL_VERSION = '2026-2027 Competition Manual, version TU13, section 4';
+
+export type Level = 'league' | 'entry' | 'sqt' | 'rcmp' | 'premier' | 'worlds';
+
+export function levelOf(type: EventType | string): Level | null {
+	switch (type) {
+		case 'LeagueMeet':
+			return 'league';
+		case 'LeagueTournament':
+		case 'Qualifier':
+			return 'entry';
+		case 'SuperQualifier':
+			return 'sqt';
+		// A Pilot event is its region's top tier and advances like a Regional Championship.
+		case 'Championship':
+		case 'Pilot':
+			return 'rcmp';
+		case 'Premier':
+			return 'premier';
+		case 'FIRSTChampionship':
+			return 'worlds';
+		default:
+			return null;
+	}
+}
+
+export interface TeamEvent {
+	code: string;
+	name: string;
+	type: EventType | string;
+	start: string;
+	regionCode?: string | null;
+}
+
+/**
+ * A team's entry-level events (QT/LT) in its home region, oldest first; the first three can
+ * advance it. Out-of-region events are listed as not eligible.
+ */
+export function entryEvents<T extends TeamEvent>(
+	events: T[],
+	region: string | null
+): { event: T; eligible: boolean; reason: 'eligible' | 'after-third' | 'out-of-region' }[] {
+	let n = 0;
+	return events
+		.filter((e) => levelOf(e.type) === 'entry')
+		.sort((a, b) => a.start.localeCompare(b.start))
+		.map((event) => {
+			if (region && event.regionCode && event.regionCode !== region) {
+				return { event, eligible: false, reason: 'out-of-region' as const };
+			}
+			n++;
+			return n <= ELIGIBLE_ENTRY_EVENTS
+				? { event, eligible: true, reason: 'eligible' as const }
+				: { event, eligible: false, reason: 'after-third' as const };
+		});
+}
+
+/** "Hawking League Tournament" / "Hawking League Meet 2" → "Hawking League"; falls back to the code. */
+export function leagueName(code: string, eventNames: string[]): string {
+	const tournament = eventNames.find((n) => /tournament/i.test(n));
+	const base = (tournament ?? eventNames[0] ?? '')
+		.replace(/\s*(league\s+)?(tournament|meet)\b.*$/i, '')
+		.trim();
+	return base ? (/league$/i.test(base) ? base : `${base} League`) : `League ${code}`;
+}
+
+export interface FlowEvent {
+	code: string;
+	name: string;
+	type: EventType | string;
+	leagueCode?: string | null;
+	start: string;
+	teams: number[];
+}
+
+export interface FlowNode {
+	id: string;
+	label: string;
+	/** Teams that reached this node. */
+	teams: number;
+	level: 'source' | 'sqt' | 'rcmp' | 'premier' | 'worlds';
+	/** Highlighted: the viewing team's league. */
+	mine?: boolean;
+}
+
+export interface FlowLink {
+	source: string;
+	target: string;
+	value: number;
+}
+
+export interface Flow {
+	nodes: FlowNode[];
+	links: FlowLink[];
+	/** Teams that played entry-level or league events in the region. */
+	entrants: number;
+	/** Per starting group (node id): how many of its teams reached each level. */
+	reached: Record<string, Record<'start' | 'sqt' | 'rcmp' | 'worlds' | 'premier', number>>;
+}
+
+/**
+ * How many of a region's teams reached each level in one season, grouped by where they started:
+ * the viewing team's league (if given), other leagues, and teams that only played Qualifiers.
+ * Championship and Premier counts include only teams that attended the region's championship
+ * (advancing from it); a team at both counts at the FIRST Championship (a team advances to only one).
+ */
+export function advancementFlow(
+	region: FlowEvent[],
+	worlds: number[],
+	premier: number[],
+	myLeague: string | null
+): Flow {
+	const atLevel = (level: Level) =>
+		new Set(region.filter((e) => levelOf(e.type) === level).flatMap((e) => e.teams));
+	const sqt = atLevel('sqt');
+	const rcmp = atLevel('rcmp');
+	const worldsSet = new Set(worlds);
+	const premierSet = new Set(premier);
+
+	// Starting group per team: its league, else Qualifiers.
+	const leagueOf = new Map<number, string>();
+	for (const e of region) {
+		if (!e.leagueCode || (levelOf(e.type) !== 'league' && levelOf(e.type) !== 'entry')) continue;
+		for (const t of e.teams) if (!leagueOf.has(t)) leagueOf.set(t, e.leagueCode);
+	}
+	const entrants = new Set(
+		region.filter((e) => levelOf(e.type) === 'league' || levelOf(e.type) === 'entry').flatMap((e) => e.teams)
+	);
+	const myLeagueEvents = region.filter((e) => e.leagueCode === myLeague).map((e) => e.name);
+	const groupOf = (t: number): FlowNode => {
+		const league = leagueOf.get(t);
+		if (!league) return { id: 'qualifiers', label: 'Qualifiers only', teams: 0, level: 'source' };
+		if (myLeague && league === myLeague) {
+			return { id: 'my-league', label: leagueName(league, myLeagueEvents), teams: 0, level: 'source', mine: true };
+		}
+		return { id: 'leagues', label: myLeague ? 'Other leagues' : 'Leagues', teams: 0, level: 'source' };
+	};
+
+	const rcmpEvents = region.filter((e) => levelOf(e.type) === 'rcmp');
+	const rcmpLabel = rcmpEvents.length === 1 ? rcmpEvents[0].name : 'Regional Championships';
+	const fixed: Record<string, FlowNode> = {
+		sqt: { id: 'sqt', label: 'Super Qualifiers', teams: 0, level: 'sqt' },
+		rcmp: { id: 'rcmp', label: rcmpLabel, teams: 0, level: 'rcmp' },
+		worlds: { id: 'worlds', label: 'FIRST Championship', teams: 0, level: 'worlds' },
+		premier: { id: 'premier', label: 'Premier Events', teams: 0, level: 'premier' }
+	};
+
+	const reached: Flow['reached'] = {};
+	const nodes = new Map<string, FlowNode>();
+	const links = new Map<string, FlowLink>();
+	const visit = (node: FlowNode) => {
+		const n = nodes.get(node.id) ?? { ...node };
+		n.teams++;
+		nodes.set(node.id, n);
+	};
+	const link = (source: string, target: string) => {
+		const key = `${source}>${target}`;
+		const l = links.get(key) ?? { source, target, value: 0 };
+		l.value++;
+		links.set(key, l);
+	};
+
+	for (const t of new Set([...entrants, ...sqt, ...rcmp])) {
+		const path: FlowNode[] = [];
+		if (entrants.has(t)) path.push(groupOf(t));
+		if (sqt.has(t)) path.push(fixed.sqt);
+		if (rcmp.has(t)) path.push(fixed.rcmp);
+		// Only teams that came through the region's championship advanced; others at a Premier Event
+		// got there another way (e.g. a waitlist invitation for unclaimed slots).
+		if (rcmp.has(t) && worldsSet.has(t)) path.push(fixed.worlds);
+		else if (rcmp.has(t) && premierSet.has(t)) path.push(fixed.premier);
+		path.forEach((node, i) => {
+			visit(node);
+			if (i > 0) link(path[i - 1].id, node.id);
+		});
+		if (path[0]?.level === 'source') {
+			const r = (reached[path[0].id] ??= { start: 0, sqt: 0, rcmp: 0, worlds: 0, premier: 0 });
+			r.start++;
+			for (const node of path.slice(1)) r[node.level as 'sqt' | 'rcmp' | 'worlds' | 'premier']++;
+		}
+	}
+
+	const order = ['my-league', 'leagues', 'qualifiers', 'sqt', 'rcmp', 'worlds', 'premier'];
+	return {
+		nodes: [...nodes.values()].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
+		links: [...links.values()],
+		entrants: entrants.size,
+		reached
+	};
+}
+
+/** "2025–26" for season 2025. */
+export function seasonLabel(season: number): string {
+	return `${season}–${String((season + 1) % 100).padStart(2, '0')}`;
+}

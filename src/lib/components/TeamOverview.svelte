@@ -14,6 +14,7 @@
 	import type { Snippet } from 'svelte';
 	import { createQueries, createQuery } from '@tanstack/svelte-query';
 	import { EventMatchesQuery } from '#lib/api/queries.ts';
+	import AdvancementPath from '#lib/components/AdvancementPath.svelte';
 	import EventCard from '#lib/components/EventCard.svelte';
 	import HeroChart from '#lib/components/HeroChart.svelte';
 	import RankChart from '#lib/components/RankChart.svelte';
@@ -213,6 +214,10 @@
 
 		{#if !team.isPending && (played.length > 0 || liveEvent)}
 			<RankChart event={eventRanks} eventName={focus?.event.name ?? null} season={seasonRanks} />
+		{/if}
+
+		{#if !team.isPending && t}
+			<AdvancementPath team={t.number} events={events.map((e) => e.event)} />
 		{/if}
 
 		<section class="pt-4">
