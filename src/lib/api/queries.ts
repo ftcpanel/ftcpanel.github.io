@@ -379,6 +379,32 @@ export const RegionLeagueEventsQuery = graphql(`
 	}
 `);
 
+/**
+ * A team's events this season with matches played, for its latest league event. A league can be split
+ * into sessions (e.g. NUAM / NUPM) and a team may play a meet in another session, so this looks
+ * across every league event the team played, not only the league being ranked.
+ */
+export const TeamSeasonEventsQuery = graphql(`
+	query TeamSeasonEvents($number: Int!, $season: Int!) {
+		teamByNumber(number: $number) {
+			events(season: $season) {
+				eventCode
+				event {
+					name
+					type
+					start
+				}
+				stats {
+					__typename
+					... on TeamEventStats2026 {
+						qualMatchesPlayed
+					}
+				}
+			}
+		}
+	}
+`);
+
 /** Every team's stats at one event (league leaderboard and rank by OPR). */
 export const EventTeamStatsQuery = graphql(`
 	query EventTeamStats($season: Int!, $code: String!) {

@@ -2,9 +2,9 @@
 // no-penalty OPR across the league's meets and tournament this season. Shared by the team page's
 // "Where you stand" League card and the Teams leaderboard's League scope (same query key).
 
-import type { RegionOption } from '#lib/api/gql/graphql.ts';
+import type { EventType, RegionOption } from '#lib/api/gql/graphql.ts';
 import { query } from '#lib/api/client.ts';
-import { EventTeamStatsQuery, RegionLeagueEventsQuery } from '#lib/api/queries.ts';
+import { EventTeamStatsQuery, RegionLeagueEventsQuery, TeamSeasonEventsQuery } from '#lib/api/queries.ts';
 import { place } from '#lib/format.ts';
 import { leagueName } from '#lib/model/advancement.ts';
 import { normalizeStats } from '#lib/seasons/index.ts';
@@ -22,7 +22,10 @@ export interface LeagueEntry {
 	/** Stats at the team's best league event (by OPR). */
 	stats: TeamEventStats;
 	event: { season: number; code: string; name: string };
-	/** The team's most recent league event with matches played (latest start date). */
+	/**
+	 * The team's most recent league event with matches played (latest start date), in any league: a
+	 * team may play a meet in a sibling session (e.g. AM instead of PM).
+	 */
 	latest: { season: number; code: string; name: string };
 	/** True when the best OPR came at that latest event (the team is at its peak now). */
 	bestIsLatest: boolean;
@@ -78,14 +81,54 @@ export async function fetchLeagueBoard(
 			});
 		}
 	}
-	const rows = [...best.values()].map(({ start: _s, ...r }): LeagueEntry => {
-		const { start: _, ...last } = latest.get(r.team)!;
-		return { ...r, latest: last, bestIsLatest: last.code === r.event.code };
+	// Each team's own event list catches meets it played in another league session. If that lookup
+	// fails, fall back to its latest event in this league.
+	const teams = [...best.values()];
+	const own = await Promise.allSettled(
+		teams.map((r) => query(TeamSeasonEventsQuery, { number: r.team, season }, signal))
+	);
+	signal?.throwIfAborted();
+	const rows = teams.map(({ start: _s, ...r }, i): LeagueEntry => {
+		const res = own[i];
+		const events =
+			res.status === 'fulfilled'
+				? (res.value.teamByNumber?.events ?? []).map((e) => ({
+						code: e.eventCode,
+						name: e.event.name,
+						type: e.event.type,
+						start: String(e.event.start),
+						played: e.stats?.__typename === 'TeamEventStats2026' ? e.stats.qualMatchesPlayed : 0
+					}))
+				: [];
+		const inLeague = latest.get(r.team)!;
+		const found = latestLeagueEvent(events);
+		const last = found && isLater(found.start, found.code, inLeague.start, inLeague.code) ? found : inLeague;
+		const lastEvent = { season, code: last.code, name: last.name };
+		return { ...r, latest: lastEvent, bestIsLatest: lastEvent.code === r.event.code };
 	});
 	return {
 		league: { code: league, name: leagueName(league, events.map((e) => e.name)) },
 		rows: rows.sort((a, b) => b.stats.oprNp - a.stats.oprNp || a.team - b.team)
 	};
+}
+
+export interface TeamEvent {
+	code: string;
+	name: string;
+	type: EventType;
+	start: string;
+	/** Qualification matches played (0 for events not played yet). */
+	played: number;
+}
+
+/** A team's most recent league meet or tournament with matches played, in any league; null if none. */
+export function latestLeagueEvent(events: TeamEvent[]): TeamEvent | null {
+	let last: TeamEvent | null = null;
+	for (const e of events) {
+		if (e.played <= 0 || (e.type !== 'LeagueMeet' && e.type !== 'LeagueTournament')) continue;
+		if (!last || isLater(e.start, e.code, last.start, last.code)) last = e;
+	}
+	return last;
 }
 
 /** Whether an event comes after another. ISO dates compare as strings; same-day ties fall back to the code. */

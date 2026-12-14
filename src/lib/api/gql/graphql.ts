@@ -417,6 +417,25 @@ export type RegionLeagueEventsQueryVariables = Exact<{
 
 export type RegionLeagueEventsQuery = { meets: Array<{ code: string, name: string, leagueCode: string | null, start: string }>, tournaments: Array<{ code: string, name: string, leagueCode: string | null, start: string }> };
 
+export type TeamSeasonEventsQueryVariables = Exact<{
+  number: number;
+  season: number;
+}>;
+
+
+export type TeamSeasonEventsQuery = { teamByNumber: { events: Array<{ eventCode: string, event: { name: string, type: EventType, start: string }, stats:
+        | { __typename: 'TeamEventStats2019' }
+        | { __typename: 'TeamEventStats2020Remote' }
+        | { __typename: 'TeamEventStats2020Trad' }
+        | { __typename: 'TeamEventStats2021Remote' }
+        | { __typename: 'TeamEventStats2021Trad' }
+        | { __typename: 'TeamEventStats2022' }
+        | { __typename: 'TeamEventStats2023' }
+        | { __typename: 'TeamEventStats2024' }
+        | { __typename: 'TeamEventStats2025' }
+        | { __typename: 'TeamEventStats2026', qualMatchesPlayed: number }
+       | null }> } | null };
+
 export type EventTeamStatsQueryVariables = Exact<{
   season: number;
   code: string;
@@ -1197,6 +1216,26 @@ export const RegionLeagueEventsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RegionLeagueEventsQuery, RegionLeagueEventsQueryVariables>;
+export const TeamSeasonEventsDocument = new TypedDocumentString(`
+    query TeamSeasonEvents($number: Int!, $season: Int!) {
+  teamByNumber(number: $number) {
+    events(season: $season) {
+      eventCode
+      event {
+        name
+        type
+        start
+      }
+      stats {
+        __typename
+        ... on TeamEventStats2026 {
+          qualMatchesPlayed
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TeamSeasonEventsQuery, TeamSeasonEventsQueryVariables>;
 export const EventTeamStatsDocument = new TypedDocumentString(`
     query EventTeamStats($season: Int!, $code: String!) {
   eventByCode(season: $season, code: $code) {
