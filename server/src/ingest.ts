@@ -1,6 +1,8 @@
 // Stats ingest: refreshes changed events from FTC Scout into SQLite, then exports precomputed JSON.
 // Runs as a oneshot (systemd timer): `--mode=quick` every 5 minutes (current season, events around
 // today), `--mode=full` nightly (every season; past seasons backfill once, then only changed events).
+// `--events=CODE,...` refreshes just those events; the query proxy (src/api.ts) starts it when FTC Scout
+// pushes a new match from a live event.
 // See server/README.md.
 
 import { existsSync, statSync } from 'node:fs';
@@ -18,6 +20,7 @@ import {
 	startRun,
 	storeEvent,
 	upsertEvents,
+	eventsByCode,
 	type DB,
 	type EventInfo
 } from './db.ts';
@@ -130,7 +133,7 @@ function dbBytes(path: string): number | null {
 async function main() {
 	const cfg = loadConfig();
 	const now = new Date();
-	const mode = cfg.exportOnly ? 'export' : cfg.mode;
+	const mode = cfg.exportOnly ? 'export' : cfg.events.length ? 'event' : cfg.mode;
 	const db = openDb(cfg.db);
 	const runId = startRun(db, mode, now.toISOString());
 	const limits = LIMITS[cfg.mode];
@@ -143,7 +146,16 @@ async function main() {
 	let ftcScout: { matchesPlayed: number; activeTeams: number } | null = null;
 	const fetchStart = performance.now();
 	const deadline = Date.now() + limits.maxFetchMs;
-	if (!cfg.exportOnly) {
+	if (!cfg.exportOnly && cfg.events.length) {
+		// A push from a live event: refetch only those events, skip the event list and season counts.
+		const season = cfg.seasons[0];
+		const todo = eventsByCode(db, season, cfg.events).filter((e) => !e.remote);
+		log.info(`event run, season ${season}: ${todo.map((e) => e.code).join(', ') || 'no known events'}`);
+		const result = await refreshEvents(api, db, season, todo, deadline);
+		refreshed += result.refreshed;
+		refreshedBySeason.set(season, result.refreshed);
+		if (result.stop) error = result.stop.message;
+	} else if (!cfg.exportOnly) {
 		for (const season of cfg.seasons) {
 			try {
 				const listed = await fetchEventList(api, cfg, season, now);
@@ -188,7 +200,10 @@ async function main() {
 	let exportedBytes = 0;
 	const stored = storedSeasons(db);
 	const toExport = stored.filter(
-		(s) => cfg.exportOnly || (refreshedBySeason.get(s) ?? 0) > 0 || !existsSync(join(cfg.out, String(s), 'summary.json')) || (s === CURRENT_SEASON && cfg.seasons.includes(s))
+		(s) =>
+			cfg.exportOnly ||
+			(refreshedBySeason.get(s) ?? 0) > 0 ||
+			(!cfg.events.length && (!existsSync(join(cfg.out, String(s), 'summary.json')) || (s === CURRENT_SEASON && cfg.seasons.includes(s))))
 	);
 	for (const season of toExport) {
 		const t = performance.now();
@@ -202,7 +217,8 @@ async function main() {
 	const matches = matchCount(db);
 	const newMatches = Math.max(0, matches - matchesBefore);
 	let snapshotBytes: number | null = null;
-	if (snapshotDue(cfg.out, { newMatches, mode })) {
+	// Event runs come every few minutes during a busy event; the next quick run rewrites the snapshot.
+	if (mode !== 'event' && snapshotDue(cfg.out, { newMatches, mode })) {
 		try {
 			snapshotBytes = writeSnapshot(db, cfg.out).bytes;
 		} catch (err) {

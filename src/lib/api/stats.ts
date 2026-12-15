@@ -13,7 +13,7 @@ export const STALE_AFTER_MS = 30 * 60_000;
 export class StatsUnavailable extends Error {}
 
 export async function fetchStats<T>(path: string, signal?: AbortSignal): Promise<T> {
-	const id = requestLog.begin('stats', path);
+	const id = requestLog.begin('stats', path, new URL(STATS_API).host);
 	let res: Response;
 	try {
 		res = await fetch(`${STATS_API}/${path}`, { signal });

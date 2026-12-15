@@ -14,6 +14,8 @@ export interface RequestEntry {
 	op: string;
 	/** Short `key=value` summary of the variables. */
 	args: string;
+	/** Where it was sent: Hunter's server, or FTC Scout directly (also after the server couldn't help). */
+	host: string;
 	/** `performance.now()`-style times in ms. */
 	start: number;
 	end: number | null;
@@ -108,9 +110,9 @@ export class RequestLog {
 	}
 
 	/** Records a request being sent; returns its id for `finish`. */
-	begin(op: string, args: string): number {
+	begin(op: string, args: string, host = 'api.ftcscout.org'): number {
 		const id = this.#nextId++;
-		const entry: RequestEntry = { id, op, args, start: this.clock(), end: null, outcome: 'pending', status: null, bytes: null, error: null, hint: null };
+		const entry: RequestEntry = { id, op, args, host, start: this.clock(), end: null, outcome: 'pending', status: null, bytes: null, error: null, hint: null };
 		this.#entries.set(id, entry);
 		if (this.#phase === 'armed' || this.#phase === 'loading' || this.#phase === 'settling') {
 			if (!this.#visible && !this.#showQueued) {
@@ -131,6 +133,14 @@ export class RequestLog {
 		}
 		// Otherwise it is not part of a page load and is forgotten once it finishes.
 		return id;
+	}
+
+	/** Request `id` moved to another host (the server couldn't help, so FTC Scout is asked directly). */
+	reroute(id: number, host: string): void {
+		const entry = this.#entries.get(id);
+		if (!entry || entry.outcome !== 'pending') return;
+		entry.host = host;
+		this.#emit();
 	}
 
 	/** Records a failed attempt of request `id` that will be retried after `delay` ms. */
@@ -257,10 +267,7 @@ export class RequestLog {
 	}
 }
 
-/** `EventTeamStats` from `query EventTeamStats($season: Int!, …) { … }`. */
-export function operationName(source: string): string {
-	return /\b(?:query|mutation|subscription)\s+(\w+)/.exec(source)?.[1] ?? 'query';
-}
+export { operationName } from './proxyProtocol.ts';
 
 /** `season=2026 code=USMIC1`: scalar variables only, long values shortened. */
 export function formatArgs(variables: unknown): string {

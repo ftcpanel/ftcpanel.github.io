@@ -6,7 +6,7 @@
 	import { useQueryClient } from '@tanstack/svelte-query';
 	import { formatBytes, formatMs, requestLog, type Snapshot } from '#lib/api/requestLog.ts';
 
-	const HOST = 'api.ftcscout.org';
+	const FTCSCOUT_HOST = 'api.ftcscout.org';
 
 	let snap = $state.raw<Snapshot>(requestLog.snapshot());
 	let now = $state(performance.now());
@@ -96,7 +96,7 @@
 							<li class="flex gap-2">
 								<span class="shrink-0 text-[#3bb8d4]" aria-hidden="true">→</span>
 								<span class="min-w-0 break-words">
-									<span class="hidden text-[#8a8a9c] sm:inline">POST {HOST}</span>
+									<span class="hidden text-[#8a8a9c] sm:inline">{e.host === FTCSCOUT_HOST ? 'POST' : 'GET'} {e.host}</span>
 									<span class="text-white">{e.op}</span>
 									{#if e.args}<span class="text-[#8a8a9c]">{e.args}</span>{/if}
 									{#if e.outcome === 'pending'}

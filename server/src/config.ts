@@ -18,6 +18,11 @@ export interface Config {
 	userAgent: string;
 	/** Run statistics from the DB and export them without calling FTC Scout. */
 	exportOnly: boolean;
+	/**
+	 * `--events=CODE,CODE`: refresh just these events (first season in `seasons`), then export that season.
+	 * The query proxy starts these runs the moment FTC Scout pushes a new match from a live event.
+	 */
+	events: string[];
 }
 
 /** Politeness limits per mode. FTC Scout publishes no rate limit, so stay well under any plausible one. */
@@ -36,8 +41,13 @@ export function loadConfig(argv: string[] = process.argv.slice(2), env = process
 	const mode = value('mode') ?? 'quick';
 	if (mode !== 'quick' && mode !== 'full') throw new Error(`--mode must be quick or full, got ${mode}`);
 
+	const events = (value('events') ?? '').split(',').filter(Boolean);
+	const badCode = events.find((c) => !/^[A-Za-z0-9_-]{1,32}$/.test(c));
+	if (badCode !== undefined) throw new Error(`--events: bad event code ${badCode}`);
+
 	return {
 		mode,
+		events,
 		all: !!flag('all'),
 		exportOnly: !!flag('export-only'),
 		seasons: seasonList(mode, value('season') ?? env.FTCPANEL_SEASON),

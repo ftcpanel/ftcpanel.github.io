@@ -161,6 +161,54 @@ export function upsertEvents(db: DB, events: EventInfo[]) {
 	})();
 }
 
+interface EventRow {
+	season: number;
+	code: string;
+	name: string;
+	type: string;
+	region_code: string | null;
+	league_code: string | null;
+	remote: number;
+	start: string;
+	end: string;
+	ongoing: number;
+	finished: number;
+	has_matches: number;
+	updated_at: string;
+}
+
+function eventInfo(r: EventRow): EventInfo {
+	return {
+		season: r.season,
+		code: r.code,
+		name: r.name,
+		type: r.type,
+		regionCode: r.region_code,
+		leagueCode: r.league_code,
+		remote: !!r.remote,
+		start: r.start,
+		end: r.end,
+		ongoing: !!r.ongoing,
+		finished: !!r.finished,
+		hasMatches: !!r.has_matches,
+		updatedAt: r.updated_at
+	};
+}
+
+/** Stored events with these codes (codes the database doesn't know are left out). */
+export function eventsByCode(db: DB, season: number, codes: string[]): EventInfo[] {
+	const stmt = db.prepare('SELECT * FROM events WHERE season = ? AND code = ?');
+	return codes.flatMap((code) => {
+		const row = stmt.get(season, code) as EventRow | undefined;
+		return row ? [eventInfo(row)] : [];
+	});
+}
+
+/** Events FTC Scout called ongoing at the last ingest (in-person only: remote events have no live matches). */
+export function ongoingEvents(db: DB, season: number): EventInfo[] {
+	return (db.prepare('SELECT * FROM events WHERE season = ? AND ongoing = 1 AND remote = 0').all(season) as EventRow[]).map(eventInfo);
+}
+
 export interface EventData {
 	season: number;
 	code: string;

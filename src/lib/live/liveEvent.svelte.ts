@@ -170,7 +170,10 @@ export class LiveEvent {
 		const ac = new AbortController();
 		this.#inflight = ac;
 		try {
-			const data = await query(EventLiveDoc, { season: this.season, code: this.code }, ac.signal);
+			// While the event is live, go straight to FTC Scout: these refreshes follow its push socket, and a
+			// cache in between could only add delay. Otherwise (and on the first load) the server's cache is fine.
+			const direct = !!this.info?.ongoing;
+			const data = await query(EventLiveDoc, { season: this.season, code: this.code }, ac.signal, { direct });
 			if (!data.eventByCode) {
 				this.notFound = true;
 				this.status = 'error';

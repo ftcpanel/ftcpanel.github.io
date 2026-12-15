@@ -4,7 +4,8 @@
 # Pass --force to rebuild even when main has not moved.
 #
 # Nothing needs stopping or restarting: the ingest is a oneshot started by a timer, so the next run
-# simply uses the new build. Holding the ingest lock keeps a run from starting mid-update.
+# simply uses the new build, and the query proxy (ftcpanel-api) restarts itself when dist/api.js changes.
+# Holding the ingest lock keeps a run from starting mid-update.
 set -euo pipefail
 # Under systemd, "<3>" marks the line as an error in the journal.
 trap 'echo "<3>update failed (line $LINENO); the previous build keeps running" >&2' ERR
