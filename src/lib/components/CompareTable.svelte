@@ -31,12 +31,12 @@
 	// Season quick stats come as auto / dc / eg in the season's component order.
 	const compKeys = ['auto', 'dc', 'eg'] as const;
 	const rows: Row[] = $derived([
-		{ label: 'Season OPR', best: true, cell: (t) => seasonCell(t.season?.tot, t.season?.count) },
+		{ label: 'season OPR', best: true, cell: (t) => seasonCell(t.season?.tot, t.season?.count) },
 		...season.components.slice(0, 3).map(
 			(c, i): Row => ({ label: c.label, best: true, cell: (t) => seasonCell(t.season?.[compKeys[i]], t.season?.count) })
 		),
 		{
-			label: 'Best event OPR',
+			label: 'best event OPR',
 			best: true,
 			cell: (t) =>
 				t.bestEvent
@@ -44,13 +44,13 @@
 					: { main: '–', score: null }
 		},
 		{
-			label: 'Avg score',
+			label: 'avg score',
 			best: true,
 			cell: (t) =>
 				t.latest ? { main: num(t.latest.stats.avgNp), sub: t.latest.name, score: t.latest.stats.avgNp } : { main: '–', score: null }
 		},
 		{
-			label: 'Record',
+			label: 'record',
 			best: true,
 			cell: (t) => {
 				const played = t.record.wins + t.record.losses + t.record.ties;
@@ -58,9 +58,9 @@
 				return { main: record(t.record), sub: rate === null ? undefined : `${Math.round(rate * 100)}% wins`, score: rate };
 			}
 		},
-		{ label: 'Events played', best: false, cell: (t) => ({ main: String(t.events.length), score: null }) },
+		{ label: 'events played', best: false, cell: (t) => ({ main: String(t.events.length), score: null }) },
 		{
-			label: 'Best score',
+			label: 'best score',
 			best: true,
 			cell: (t) => ({ main: t.bestScore === null ? '–' : String(Math.round(t.bestScore)), score: t.bestScore })
 		}
@@ -76,9 +76,9 @@
 	);
 </script>
 
-<section class="card p-5 sm:p-6" aria-label="Stats">
+<section class="card p-5 sm:p-6" aria-label="stats">
 	<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-		<h2 class="text-lg font-semibold tracking-tight">Stats</h2>
+		<h2 class="text-lg font-semibold tracking-tight">stats</h2>
 		<p class="flex items-center gap-1.5 text-xs text-muted">
 			<span class="size-1.5 rounded-full bg-accent"></span> Best in row · OPR is non-penalty
 		</p>
@@ -119,7 +119,7 @@
 		<table class="w-full border-separate border-spacing-0 text-sm {columns.length > 2 ? 'min-w-[34rem]' : ''}">
 			<thead>
 				<tr>
-					<th class="sticky left-0 z-10 w-28 bg-surface sm:w-40"><span class="sr-only">Stat</span></th>
+					<th class="sticky left-0 z-10 w-28 bg-surface sm:w-40"><span class="sr-only">stat</span></th>
 					{#each columns as c (c.number)}
 						<th class="px-2 pb-3 text-left align-bottom font-normal sm:px-3">
 							<span class="mb-2 block h-1 rounded-full" style:background={slotColor(c.slot)}></span>

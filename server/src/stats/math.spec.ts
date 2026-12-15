@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { histogram, quantile, weekStart } from './math.ts';
+import { histogram, niceWidth, quantile, weekStart } from './math.ts';
 
 describe('math', () => {
 	it('interpolates quantiles', () => {
@@ -20,5 +20,10 @@ describe('math', () => {
 		expect(weekStart('2026-12-14')).toBe('2026-12-14'); // Monday
 		expect(weekStart('2026-12-20T23:00:00Z')).toBe('2026-12-14'); // Sunday
 		expect(weekStart('2026-12-12T15:00:00Z')).toBe('2026-12-07'); // Saturday
+	});
+	it('picks round bin widths', () => {
+		expect(niceWidth(Array.from({ length: 100 }, (_, i) => i * 2))).toBe(10);
+		expect(niceWidth([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toBe(0.5);
+		expect(niceWidth([])).toBe(1);
 	});
 });

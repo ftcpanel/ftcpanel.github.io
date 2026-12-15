@@ -64,7 +64,7 @@
 		const out: Tile[] = [];
 		if (league)
 			out.push({
-				label: 'League',
+				label: 'league',
 				sub: `${leagueBoard.data?.league.name ?? league} · by OPR`,
 				value: leagueBoard.data ? rankIn(leagueBoard.data.rows, team) : null,
 				pending: leagueBoard.isPending,
@@ -73,7 +73,7 @@
 		const sameAsNation = region !== null && region === nation;
 		if (region && !sameAsNation)
 			out.push({
-				label: 'Region',
+				label: 'region',
 				sub: region,
 				value: fromStats(scoped.data?.teamByNumber?.region),
 				pending: scoped.isPending,
@@ -81,21 +81,21 @@
 			});
 		if (nation)
 			out.push({
-				label: 'Nation',
+				label: 'nation',
 				sub: country,
 				value: fromStats(scoped.data?.teamByNumber?.nation),
 				pending: scoped.isPending,
 				href: board({ scope: 'nation', region: nation })
 			});
-		out.push({ label: 'Global', sub: 'Worldwide', value: global, pending: false, href: board({}) });
+		out.push({ label: 'global', sub: 'worldwide', value: global, pending: false, href: board({}) });
 		return out;
 	});
 </script>
 
-<section class="card p-5 sm:p-6" aria-label="Season rank by area">
+<section class="card p-5 sm:p-6" aria-label="season rank by area">
 	<div class="mb-4">
-		<h2 class="text-lg font-semibold tracking-tight">Where you stand</h2>
-		<p class="text-sm text-muted">Season OPR rank, from league up to the world</p>
+		<h2 class="text-lg font-semibold tracking-tight">where you stand</h2>
+		<p class="text-sm text-muted">season OPR rank, from league up to the world</p>
 	</div>
 	<div class="grid grid-cols-2 gap-3 md:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style:--n={tiles.length}>
 		{#each tiles as tile (tile.label)}
@@ -117,11 +117,11 @@
 					<div class="mt-3 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
 						<span class="block h-full rounded-full bg-accent" style:width="{Math.max(3, 100 - top!)}%"></span>
 					</div>
-					<p class="mt-1.5 text-xs font-medium text-accent">Top {top! < 10 ? top!.toFixed(1) : Math.round(top!)}%</p>
+					<p class="mt-1.5 text-xs font-medium text-accent">top {top! < 10 ? top!.toFixed(1) : Math.round(top!)}%</p>
 				{:else if tile.pending}
 					<div class="mt-2 h-9 w-24 animate-pulse rounded-xl bg-line"></div>
 				{:else}
-					<p class="mt-2 text-sm text-muted">Not ranked yet</p>
+					<p class="mt-2 text-sm text-muted">not ranked yet</p>
 				{/if}
 			</a>
 		{/each}

@@ -46,7 +46,7 @@
 
 <div bind:this={root} class="relative text-ink {cls}">
 	<label class="relative block">
-		<span class="sr-only">Find an event</span>
+		<span class="sr-only">find an event</span>
 		<Icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
 		<input
 			bind:value={text}
@@ -56,7 +56,7 @@
 			type="search"
 			inputmode="search"
 			autocomplete="off"
-			placeholder="Find an event: name, code, city"
+			placeholder="find an event: name, code, city"
 			class="h-12 w-full rounded-full bg-surface pr-4 pl-11 text-base shadow-[var(--card-shadow)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
 		/>
 	</label>
@@ -64,7 +64,7 @@
 	{#if open && debounced}
 		<ul class="card absolute inset-x-0 top-full z-30 mt-2 overflow-hidden p-1.5">
 			{#if all.isPending}
-				<li class="px-4 py-3 text-sm text-muted">Searching…</li>
+				<li class="px-4 py-3 text-sm text-muted">searching…</li>
 			{:else if all.isError}
 				<li class="px-4 py-3 text-sm text-red-al">{all.error.message}</li>
 			{:else}
@@ -82,7 +82,7 @@
 						</button>
 					</li>
 				{:else}
-					<li class="px-4 py-3 text-sm text-muted">No events match “{debounced}”</li>
+					<li class="px-4 py-3 text-sm text-muted">no events match “{debounced}”</li>
 				{/each}
 			{/if}
 		</ul>

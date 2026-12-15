@@ -28,9 +28,9 @@
 <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 	<section class="card min-w-0 p-5 sm:p-6" aria-label="OPR by event">
 		<h2 class="text-lg font-semibold tracking-tight">OPR by event</h2>
-		<p class="mb-3 text-sm text-muted">Non-penalty OPR at each event this season</p>
+		<p class="mb-3 text-sm text-muted">non-penalty OPR at each event this season</p>
 		{#if withEvents.length === 0}
-			<p class="rounded-2xl bg-surface-2 p-6 text-center text-sm text-muted">No event results this season yet.</p>
+			<p class="rounded-2xl bg-surface-2 p-6 text-center text-sm text-muted">no event results this season yet.</p>
 		{:else}
 			{@render legend(withEvents)}
 			<Chart
@@ -74,11 +74,11 @@
 		{/if}
 	</section>
 
-	<section class="card min-w-0 p-5 sm:p-6" aria-label="Scoring breakdown">
-		<h2 class="text-lg font-semibold tracking-tight">Scoring breakdown</h2>
-		<p class="mb-3 text-sm text-muted">Season OPR by period</p>
+	<section class="card min-w-0 p-5 sm:p-6" aria-label="scoring breakdown">
+		<h2 class="text-lg font-semibold tracking-tight">scoring breakdown</h2>
+		<p class="mb-3 text-sm text-muted">season OPR by period</p>
 		{#if withSeason.length === 0}
-			<p class="rounded-2xl bg-surface-2 p-6 text-center text-sm text-muted">No matches played this season yet.</p>
+			<p class="rounded-2xl bg-surface-2 p-6 text-center text-sm text-muted">no matches played this season yet.</p>
 		{:else}
 			{@render legend(withSeason)}
 			<Chart

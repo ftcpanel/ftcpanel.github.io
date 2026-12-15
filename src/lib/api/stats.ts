@@ -22,11 +22,11 @@ export async function fetchStats<T>(path: string, signal?: AbortSignal): Promise
 		// terminal's failure screen would cover it.
 		requestLog.finish(id, { aborted: true });
 		if (signal?.aborted) throw err;
-		throw new StatsUnavailable('The stats backend did not answer');
+		throw new StatsUnavailable('the stats backend did not answer');
 	}
 	const text = await res.text();
 	requestLog.finish(id, res.ok ? { status: res.status, bytes: new TextEncoder().encode(text).length } : { aborted: true });
-	if (!res.ok) throw new StatsUnavailable(`The stats backend answered HTTP ${res.status}`);
+	if (!res.ok) throw new StatsUnavailable(`the stats backend answered HTTP ${res.status}`);
 	return JSON.parse(text) as T;
 }
 
@@ -81,13 +81,33 @@ export interface WeekRow {
 	penaltyAvg: number;
 }
 
-export interface OprDistribution {
-	minQuals: number;
+export interface OprHistogram {
 	teams: number;
 	binWidth: number;
 	bins: { from: number; count: number }[];
 	percentiles: Record<'p10' | 'p25' | 'p50' | 'p75' | 'p90' | 'p99', number>;
-	byMonth: { month: string; n: number; p10: number; p25: number; p50: number; p75: number; p90: number }[];
+	/** Missing from files written before the per-metric split. */
+	best?: { value: number; team: TeamRef; event: string; eventName: string } | null;
+}
+
+export interface OprPeriod {
+	n: number;
+	p10: number;
+	p25: number;
+	p50: number;
+	p75: number;
+	p90: number;
+	max?: number;
+	maxTeam?: TeamRef;
+}
+
+export interface OprDistribution extends OprHistogram {
+	minQuals: number;
+	/** Per-metric split (total, auto, teleop, endgame); older files only have the total fields above. */
+	metrics?: { key: string; label: string }[];
+	byMetric?: Record<string, OprHistogram>;
+	byWeek?: (OprPeriod & { week: string })[];
+	byMonth?: (OprPeriod & { month: string })[];
 }
 
 export interface Margins {
@@ -95,16 +115,46 @@ export interface Margins {
 	binWidth: number;
 	bins: { from: number; count: number }[];
 	median: number;
+	max?: number | null;
 	redWins: number;
 	blueWins: number;
 	ties: number;
 	redWinRate: number | null;
 }
 
+export interface OprLeader {
+	value: number;
+	team: TeamRef;
+	event: string;
+	eventName: string;
+	date: string;
+}
+
+export interface PenaltySide {
+	teams: TeamRef[];
+	/** Penalty points this alliance gave away. */
+	committed: number;
+	total: number;
+	np: number;
+}
+
+export interface PenaltyMatch {
+	/** Penalty points in the match, both alliances together. */
+	value: number;
+	red: PenaltySide;
+	blue: PenaltySide;
+	event: string;
+	eventName: string;
+	match: string;
+	date: string;
+}
+
 export interface Leaders {
 	minQuals: number;
 	topScores: { value: number; teams: TeamRef[]; event: string; eventName: string; match: string; date: string }[];
-	topOprs: { value: number; team: TeamRef; event: string; eventName: string; date: string }[];
+	topOprs: OprLeader[];
+	topOprsByMetric?: Record<string, OprLeader[]>;
+	topPenalties?: PenaltyMatch[];
 	biggestGains: {
 		team: TeamRef;
 		gain: number;
@@ -135,6 +185,21 @@ export interface RegionRow {
 	events: number;
 	p50: number;
 	p90: number;
+	max?: number | null;
+	maxTeam?: TeamRef | null;
+}
+
+/** Every team's best OPR per metric: [team, name, ...per metric ([opr, eventCode] or null)]. */
+export interface OprTeamsFile {
+	metrics: string[];
+	events: Record<string, string>;
+	rows: [number, string, ...([number, string] | null)[]][];
+}
+
+/** Every match: [event, match, date, redTeams, blueTeams, redTotal, blueTotal]. */
+export interface MarginMatchesFile {
+	events: Record<string, string>;
+	rows: [string, string, string, number[], number[], number, number][];
 }
 
 export interface ScopeStats {

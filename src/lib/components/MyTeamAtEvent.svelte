@@ -53,7 +53,7 @@
 {#if row}
 	<div class="space-y-3 sm:space-y-4">
 	<!-- Phones: rank + last side by side, next match full width. sm+: three across. -->
-	<section class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" aria-label="My team at this event">
+	<section class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" aria-label="my team at this event">
 		<div class="card p-5">
 			<p class="eyebrow text-muted">{team} rank</p>
 			{#if row.stats}
@@ -62,7 +62,7 @@
 				</p>
 				<p class="mt-3 text-sm text-muted">{record(row.stats)} · RS {num(row.stats.rs, 2)}</p>
 			{:else}
-				<p class="mt-2 text-lg font-medium text-muted">Not ranked yet</p>
+				<p class="mt-2 text-lg font-medium text-muted">not ranked yet</p>
 			{/if}
 		</div>
 
@@ -74,7 +74,7 @@
 			{#if next}
 				<div class="min-w-0 flex-1">
 					<p class="eyebrow text-muted">
-						Next · {next.m.label}{#if next.m.scheduledAt}&nbsp;at {clock(next.m.scheduledAt)}{/if}
+						next · {next.m.label}{#if next.m.scheduledAt}&nbsp;at {clock(next.m.scheduledAt)}{/if}
 					</p>
 					<p class="mt-3 flex items-center gap-2 text-sm">
 						<span class="size-2 rounded-full {dot[next.side]}"></span>
@@ -98,43 +98,43 @@
 				</span>
 			{:else}
 				<div>
-					<p class="eyebrow text-muted">Next match</p>
-					<p class="mt-2 text-lg font-medium text-muted">None scheduled</p>
+					<p class="eyebrow text-muted">next match</p>
+					<p class="mt-2 text-lg font-medium text-muted">none scheduled</p>
 				</div>
 			{/if}
 		</svelte:element>
 
 		<div class="card p-5">
 			{#if last && last.m[last.side].score && last.m[last.opp].score}
-				{@const outcome = last.m.winner === 'tie' ? 'Tie' : last.m.winner === last.side ? 'Win' : 'Loss'}
-				<p class="eyebrow text-muted">Last · {last.m.label}</p>
+				{@const outcome = last.m.winner === 'tie' ? 'tie' : last.m.winner === last.side ? 'win' : 'loss'}
+				<p class="eyebrow text-muted">last · {last.m.label}</p>
 				<p class="mt-2 font-display text-3xl leading-none whitespace-nowrap sm:text-4xl">
 					{last.m[last.side].score!.total}<span class="text-muted">–</span>{last.m[last.opp].score!.total}
 				</p>
 				<p class="mt-3 flex items-center gap-2 text-sm">
-					<span class="rounded-full px-2 py-0.5 text-xs font-semibold {outcome === 'Win' ? 'bg-live/15 text-live' : outcome === 'Loss' ? 'bg-red-al/15 text-red-al' : 'bg-line text-muted'}">{outcome}</span>
+					<span class="rounded-full px-2 py-0.5 text-xs font-semibold {outcome === 'win' ? 'bg-live/15 text-live' : outcome === 'loss' ? 'bg-red-al/15 text-red-al' : 'bg-line text-muted'}">{outcome}</span>
 					<span class="min-w-0 break-words text-muted">with {others(last)}</span>
 				</p>
 			{:else}
-				<p class="eyebrow text-muted">Last match</p>
+				<p class="eyebrow text-muted">last match</p>
 				<p class="mt-2 text-lg font-medium text-muted">—</p>
 			{/if}
 		</div>
 	</section>
 
 	<!-- Every match on my schedule: upcoming with my win probability, played with result. -->
-	<section class="card p-5 sm:p-6" aria-label="My matches">
+	<section class="card p-5 sm:p-6" aria-label="my matches">
 		<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 			<h2 class="text-lg font-semibold tracking-tight">{team}'s matches</h2>
 			{#if upcoming.length && predictions.size}
 				<p class="text-sm text-muted">
-					Expected <span class="font-semibold text-ink">{expectedWins.toFixed(1)}</span> wins from {upcoming.length} left
+					expected <span class="font-semibold text-ink">{expectedWins.toFixed(1)}</span> wins from {upcoming.length} left
 				</p>
 			{/if}
 		</div>
 		{#if mine.length === 0}
 			<p class="rounded-2xl bg-surface-2 p-5 text-center text-sm text-muted">
-				The match schedule isn't posted yet. Your matches and win chances appear here as soon as it is.
+				the match schedule isn't posted yet. your matches and win chances appear here as soon as it is.
 			</p>
 		{:else}
 			{@const shown = showPlayed ? mine : upcoming.length ? upcoming : mine}
@@ -177,7 +177,7 @@
 			</ul>
 			{#if upcoming.length && upcoming.length < mine.length}
 				<button type="button" class="mt-2 h-9 text-sm font-medium text-accent" onclick={() => (showPlayed = !showPlayed)}>
-					{showPlayed ? 'Hide played matches' : `Show ${mine.length - upcoming.length} played`}
+					{showPlayed ? 'hide played matches' : `Show ${mine.length - upcoming.length} played`}
 				</button>
 			{/if}
 		{/if}

@@ -53,11 +53,11 @@
 	const groups = $derived(
 		[
 			{
-				label: 'Up next',
+				label: 'up next',
 				rows: allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_PREVIEW),
 				hidden: allUpcoming ? 0 : Math.max(0, upcoming.length - UPCOMING_PREVIEW)
 			},
-			{ label: 'Results', rows: shown.filter((m) => m.played).reverse(), hidden: 0 }
+			{ label: 'results', rows: shown.filter((m) => m.played).reverse(), hidden: 0 }
 		].filter((g) => g.rows.length > 0)
 	);
 </script>
@@ -66,9 +66,9 @@
 	{#if record.decided > 0}
 		<span
 			class="inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-sm shadow-[var(--card-shadow)] lg:bg-surface-2 lg:shadow-none"
-			title="Each played match was predicted using only the matches before it."
+			title="each played match was predicted using only the matches before it."
 		>
-			<span class="font-semibold">Model called {record.called}/{record.decided}</span>
+			<span class="font-semibold">model called {record.called}/{record.decided}</span>
 			<span class="text-muted">{Math.round((record.called / record.decided) * 100)}%</span>
 		</span>
 	{/if}
@@ -89,7 +89,7 @@
 
 {#if matches.length === 0}
 	<p class="card p-8 text-center text-sm text-muted lg:bg-surface-2 lg:shadow-none">
-		No matches posted yet. This page updates automatically.
+		no matches posted yet. this page updates automatically.
 	</p>
 {:else}
 	<div class="space-y-6">

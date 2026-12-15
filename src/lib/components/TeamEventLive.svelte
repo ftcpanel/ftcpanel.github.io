@@ -30,9 +30,9 @@
 
 	type Metric = { label: string; get: (s: TeamEventStats) => number };
 	const metrics = $derived<Metric[]>([
-		{ label: 'Total OPR', get: (s) => s.oprNp },
+		{ label: 'total OPR', get: (s) => s.oprNp },
 		...seasonInfo(event.season).components.map((c) => ({ label: c.label, get: (s: TeamEventStats) => s.opr[c.key] ?? NaN })),
-		{ label: 'Avg score', get: (s) => s.avgNp }
+		{ label: 'avg score', get: (s) => s.avgNp }
 	]);
 	/** Best value of a metric over all earlier events (only meaningful with 2+). */
 	const bestBefore = (m: Metric) => {
@@ -63,11 +63,11 @@
 	<span class="block text-xs whitespace-nowrap text-muted">from {num(before)}</span>
 {/snippet}
 
-<section class="space-y-3 sm:space-y-4" aria-label="At {event.name}">
+<section class="space-y-3 sm:space-y-4" aria-label="at {event.name}">
 	<a href={eventPath} class="card group flex items-center gap-4 p-5 transition hover:-translate-y-0.5 sm:p-6">
 		<div class="min-w-0 flex-1">
-			<p class="eyebrow flex items-center gap-2 text-live"><LiveDot /> Competing now</p>
-			<h2 class="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">At {event.name}</h2>
+			<p class="eyebrow flex items-center gap-2 text-live"><LiveDot /> competing now</p>
+			<h2 class="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">at {event.name}</h2>
 			<p class="text-sm text-muted">{dateRange(event.start, event.end)} · Event page</p>
 		</div>
 		<span class="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 transition group-hover:bg-ink group-hover:text-bg">
@@ -88,24 +88,24 @@
 			<p class="card p-5 text-sm text-muted">{team} isn't on this event's team list.</p>
 		{/if}
 
-		<section class="card p-5 sm:p-6" aria-label="Compared to before">
+		<section class="card p-5 sm:p-6" aria-label="compared to before">
 			<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-				<h2 class="text-lg font-semibold tracking-tight">Compared to before</h2>
+				<h2 class="text-lg font-semibold tracking-tight">compared to before</h2>
 				{#if last}
 					<p class="text-sm text-muted">
 						vs {last.name} ({shortDate(last.start)}){#if previous.length >= 2}&nbsp;and best of {previous.length} earlier events{/if}
 					</p>
 				{:else}
-					<p class="text-sm text-muted">First event of the season</p>
+					<p class="text-sm text-muted">first event of the season</p>
 				{/if}
 			</div>
 			<table class="w-full text-sm tabular-nums">
 				<thead>
 					<tr class="eyebrow text-muted">
-						<th class="pb-2 text-left font-medium"><span class="sr-only">Stat</span></th>
-						<th class="pb-2 text-right font-medium">This event</th>
-						{#if last}<th class="pb-2 pl-3 text-right font-medium">Last event</th>{/if}
-						{#if previous.length >= 2}<th class="pb-2 pl-3 text-right font-medium">Season best</th>{/if}
+						<th class="pb-2 text-left font-medium"><span class="sr-only">stat</span></th>
+						<th class="pb-2 text-right font-medium">this event</th>
+						{#if last}<th class="pb-2 pl-3 text-right font-medium">last event</th>{/if}
+						{#if previous.length >= 2}<th class="pb-2 pl-3 text-right font-medium">season best</th>{/if}
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-line">

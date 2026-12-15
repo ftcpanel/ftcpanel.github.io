@@ -44,18 +44,18 @@
 	const field = $derived(Math.max(2, ...points.map((p) => p.of ?? p.rank + 1)));
 </script>
 
-<section class="card p-5 sm:p-6" aria-label="Rank">
+<section class="card p-5 sm:p-6" aria-label="rank">
 	<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
 		<div>
-			<h2 class="text-lg font-semibold tracking-tight">Rank</h2>
+			<h2 class="text-lg font-semibold tracking-tight">rank</h2>
 			<p class="text-sm text-muted">
 				{#if view === 'event'}
-					After each match{#if eventName}
+					after each match{#if eventName}
 						·
 						{#if eventHref}<a href={eventHref} class="hover:text-accent hover:underline">{eventName}</a>{:else}{eventName}{/if}
 					{/if}
 				{:else}
-					Qualification rank at each event this season
+					qualification rank at each event this season
 				{/if}
 			</p>
 		</div>
@@ -63,24 +63,24 @@
 			bind:value={() => view, (v) => (picked = v)}
 			class="w-56"
 			options={[
-				{ value: 'event', label: 'This event' },
-				{ value: 'season', label: 'Season' }
+				{ value: 'event', label: 'this event' },
+				{ value: 'season', label: 'season' }
 			]}
 		/>
 	</div>
 
 	{#if points.length === 0}
 		<p class="rounded-2xl bg-surface-2 p-6 text-center text-sm text-muted">
-			{view === 'event' ? 'No qualification matches played at this event yet.' : 'No ranked events this season yet.'}
+			{view === 'event' ? 'no qualification matches played at this event yet.' : 'no ranked events this season yet.'}
 		</p>
 	{:else}
 		<div class="mb-3 flex flex-wrap gap-x-8 gap-y-2">
 			<div>
-				<p class="text-xs text-muted">{view === 'event' ? 'Now' : 'Latest'}</p>
+				<p class="text-xs text-muted">{view === 'event' ? 'now' : 'latest'}</p>
 				<p class="font-display text-4xl leading-none text-accent">{latest?.rank}{#if latest?.of}<span class="text-lg text-muted">/{latest.of}</span>{/if}</p>
 			</div>
 			<div>
-				<p class="text-xs text-muted">Best</p>
+				<p class="text-xs text-muted">best</p>
 				<p class="font-display text-4xl leading-none">{best}</p>
 			</div>
 		</div>

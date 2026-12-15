@@ -79,7 +79,7 @@
 		const out: RankChip[] = [];
 		if (!qs) return out;
 		const scoped = scope.kind === 'nation' || scope.kind === 'region' ? scope.code : null;
-		out.push({ key: 'All', label: 'World', value: { rank: qs.tot.rank, count: qs.count }, pending: false, current: scope.kind === 'global' });
+		out.push({ key: 'All', label: 'world', value: { rank: qs.tot.rank, count: qs.count }, pending: false, current: scope.kind === 'global' });
 		if (nation)
 			out.push({
 				key: nation,
@@ -110,10 +110,10 @@
 	const tiles = $derived(
 		qs
 			? [
-					{ label: 'Season OPR', stat: qs.tot },
-					{ label: 'Auto', stat: qs.auto },
-					{ label: 'Teleop', stat: qs.dc },
-					{ label: 'Endgame', stat: qs.eg }
+					{ label: 'season OPR', stat: qs.tot },
+					{ label: 'auto', stat: qs.auto },
+					{ label: 'teleop', stat: qs.dc },
+					{ label: 'endgame', stat: qs.eg }
 				]
 			: []
 	);
@@ -131,13 +131,13 @@
 	const compareHref = $derived(mine !== null && mine !== number ? `/compare?teams=${mine},${number}` : `/compare?teams=${number}`);
 </script>
 
-<section class="card p-5 sm:p-6" aria-label="Team {number}">
+<section class="card p-5 sm:p-6" aria-label="team {number}">
 	<div class="flex items-start gap-4">
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
 				<p class="font-display text-4xl leading-none">{number}</p>
 				{#if mine === number}
-					<span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">Your team</span>
+					<span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">your team</span>
 				{/if}
 			</div>
 			{#if t}
@@ -150,7 +150,7 @@
 		<button
 			type="button"
 			class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-muted transition hover:text-ink"
-			aria-label="Close"
+			aria-label="close"
 			onclick={onclose}
 		>
 			<Icon name="close" class="size-4" />
@@ -158,9 +158,9 @@
 	</div>
 
 	{#if team.isError}
-		<p class="mt-4 text-sm text-red-al">Couldn't load team: {team.error.message}</p>
+		<p class="mt-4 text-sm text-red-al">couldn't load team: {team.error.message}</p>
 	{:else if team.isSuccess && !t}
-		<p class="mt-4 text-sm text-muted">Team {number} wasn't found on FTC Scout.</p>
+		<p class="mt-4 text-sm text-muted">team {number} wasn't found on FTC Scout.</p>
 	{:else if team.isPending}
 		<div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
 			{#each { length: 4 } as _, i (i)}<div class="h-24 animate-pulse rounded-3xl bg-surface-2"></div>{/each}
@@ -177,7 +177,7 @@
 				{/each}
 			</div>
 
-			<ul class="mt-4 flex flex-wrap gap-2" aria-label="Season OPR rank by area">
+			<ul class="mt-4 flex flex-wrap gap-2" aria-label="season OPR rank by area">
 				{#each chips as c (c.key)}
 					<li
 						class="flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm {c.current
@@ -214,7 +214,7 @@
 				{/if}
 			</ul>
 		{:else}
-			<p class="mt-4 text-sm text-muted">No matches played this season yet.</p>
+			<p class="mt-4 text-sm text-muted">no matches played this season yet.</p>
 		{/if}
 
 		<div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -233,14 +233,14 @@
 						class="flex h-10 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-medium transition hover:bg-line"
 						onclick={onshow}
 					>
-						Show in list <Icon name="chevron" class="size-4" />
+						show in list <Icon name="chevron" class="size-4" />
 					</button>
 				{/if}
 				<a href={compareHref} class="flex h-10 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-medium transition hover:bg-line">
-					<Icon name="swap" class="size-4" /> Compare
+					<Icon name="swap" class="size-4" /> compare
 				</a>
 				<a href="/teams/{number}" class="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-bg transition hover:opacity-90">
-					Team page <Icon name="arrow" class="size-4" />
+					team page <Icon name="arrow" class="size-4" />
 				</a>
 			</div>
 		</div>

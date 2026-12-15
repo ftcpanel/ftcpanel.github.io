@@ -53,7 +53,7 @@
 		transition:fade={{ duration: reduceMotion ? 0 : 120 }}
 	>
 		<section
-			aria-label={snap.failed ? 'Data failed to load' : 'Loading data'}
+			aria-label={snap.failed ? 'data failed to load' : 'loading data'}
 			aria-busy={!snap.finished}
 			class="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-[#0c0c12] font-mono text-[12px] leading-relaxed text-[#d6d6e0] shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_24px_60px_-20px_rgb(0_0_0/0.6)] sm:text-[13px]"
 		>
@@ -70,7 +70,7 @@
 						onclick={retry}
 						class="-my-1 rounded-md bg-white/10 px-2 py-1 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b7cf6]"
 					>
-						Retry
+						retry
 					</button>
 				{/if}
 				<button
@@ -78,7 +78,7 @@
 					onclick={() => requestLog.dismiss()}
 					class="-my-1 rounded-md px-2 py-1 text-[#8a8a9c] transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b7cf6]"
 				>
-					{snap.failed ? 'Close' : 'Hide'} <kbd class="ml-1 hidden rounded border border-white/15 px-1 text-[10px] sm:inline">Esc</kbd>
+					{snap.failed ? 'close' : 'hide'} <kbd class="ml-1 hidden rounded border border-white/15 px-1 text-[10px] sm:inline">Esc</kbd>
 				</button>
 			</header>
 
@@ -163,10 +163,10 @@
 			</ol>
 
 			{#if snap.failed}
-				<p role="alert" class="sr-only">Some data failed to load. {snap.hints.join(' ')}</p>
+				<p role="alert" class="sr-only">some data failed to load. {snap.hints.join(' ')}</p>
 			{:else}
 				<p role="status" class="sr-only">
-					{snap.finished ? 'Loaded.' : `Loading data: ${total - snap.pending} of ${total} requests done.`}
+					{snap.finished ? 'loaded.' : `Loading data: ${total - snap.pending} of ${total} requests done.`}
 				</p>
 			{/if}
 		</section>

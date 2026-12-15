@@ -42,7 +42,7 @@
 	}
 </script>
 
-<svelte:head><title>Events · FTCPanel</title></svelte:head>
+<svelte:head><title>events · FTCPanel</title></svelte:head>
 <svelte:window {onkeydown} />
 
 <div class="mx-auto max-w-screen-2xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 lg:px-10 lg:pt-10">
@@ -51,10 +51,10 @@
 			<p class="text-ink/75">
 				{seasonInfo(CURRENT_SEASON).name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}
 			</p>
-			<h1 class="mt-1 font-display text-5xl">Events</h1>
+			<h1 class="mt-1 font-display text-5xl">events</h1>
 		</div>
 		<label class="relative block sm:w-96">
-			<span class="sr-only">Search events</span>
+			<span class="sr-only">search events</span>
 			<Icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
 			<input
 				bind:this={input}
@@ -62,7 +62,7 @@
 				type="search"
 				inputmode="search"
 				autocomplete="off"
-				placeholder="Search events, cities, countries"
+				placeholder="search events, cities, countries"
 				class="h-12 w-full rounded-full bg-surface pr-12 pl-11 text-base shadow-[var(--card-shadow)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
 			/>
 			<kbd
@@ -74,7 +74,7 @@
 
 	{#if debounced}
 		{#if all.isPending}
-			<p class="text-sm text-ink/80">Searching…</p>
+			<p class="text-sm text-ink/80">searching…</p>
 		{:else if all.isError}
 			<p class="text-sm text-red-al">{all.error.message}</p>
 		{:else}
@@ -85,12 +85,12 @@
 				{#each showAll ? results : results.slice(0, SHOWN) as event (event.code)}
 					<EventCard {event} />
 				{:else}
-					<p class="text-sm text-ink/80">No events match “{debounced}”. Try a name, city, state or country.</p>
+					<p class="text-sm text-ink/80">no events match “{debounced}”. try a name, city, state or country.</p>
 				{/each}
 			</div>
 			{#if !showAll && results.length > SHOWN}
 				<button type="button" class="mt-4 h-10 text-sm font-medium text-accent" onclick={() => (showAll = true)}>
-					Show all {results.length.toLocaleString()}
+					show all {results.length.toLocaleString()}
 				</button>
 			{/if}
 		{/if}

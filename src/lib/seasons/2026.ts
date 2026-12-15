@@ -9,9 +9,9 @@ export const info: SeasonInfo = {
 	season: 2026,
 	name: 'BIOBUZZ',
 	components: [
-		{ key: 'auto', label: 'Auto', short: 'A' },
-		{ key: 'teleop', label: 'Teleop', short: 'T' },
-		{ key: 'endgame', label: 'Endgame', short: 'E' }
+		{ key: 'auto', label: 'auto', short: 'A' },
+		{ key: 'teleop', label: 'teleop', short: 'T' },
+		{ key: 'endgame', label: 'endgame', short: 'E' }
 	],
 	rps: [
 		{ key: 'swarmRp', label: 'Swarm' },
@@ -23,7 +23,7 @@ export const info: SeasonInfo = {
 	// score; TB2 = mean tips. A DQ'd team gets 0 RP for that match (game manual; no DQs were in
 	// the verification data).
 	winRp: { win: 3, tie: 1 },
-	tiebreakers: ['Avg score (no penalties)', 'Avg tips']
+	tiebreakers: ['avg score (no penalties)', 'avg tips']
 };
 
 // Verified on 388 alliance scores: dcPoints = dcHive + dcFlower + dcGarden + dcPark,
@@ -40,13 +40,13 @@ export function allianceScore(a: Alliance2026Fragment): AllianceScore {
 		components: components(a),
 		rp: { swarmRp: a.swarmRp, pollinator1Rp: a.pollinator1Rp, pollinator2Rp: a.pollinator2Rp },
 		breakdown: [
-			['Auto leave', a.autoLeavePoints],
-			['Auto park', a.autoParkPoints],
-			['Auto hive', a.autoHivePoints],
-			['Teleop hive', a.dcHivePoints],
-			['Flowers', a.dcFlowerPoints],
-			['Garden', a.dcGardenPoints],
-			['Park', a.dcParkPoints]
+			['auto leave', a.autoLeavePoints],
+			['auto park', a.autoParkPoints],
+			['auto hive', a.autoHivePoints],
+			['teleop hive', a.dcHivePoints],
+			['flowers', a.dcFlowerPoints],
+			['garden', a.dcGardenPoints],
+			['park', a.dcParkPoints]
 		],
 		tiebreakers: [a.totalPointsNp, a.tips]
 	};

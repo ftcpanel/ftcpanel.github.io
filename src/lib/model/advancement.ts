@@ -150,20 +150,20 @@ export function advancementFlow(
 	const myLeagueEvents = region.filter((e) => e.leagueCode === myLeague).map((e) => e.name);
 	const groupOf = (t: number): FlowNode => {
 		const league = leagueOf.get(t);
-		if (!league) return { id: 'qualifiers', label: 'Qualifiers only', teams: 0, level: 'source' };
+		if (!league) return { id: 'qualifiers', label: 'qualifiers only', teams: 0, level: 'source' };
 		if (myLeague && league === myLeague) {
 			return { id: 'my-league', label: leagueName(league, myLeagueEvents), teams: 0, level: 'source', mine: true };
 		}
-		return { id: 'leagues', label: myLeague ? 'Other leagues' : 'Leagues', teams: 0, level: 'source' };
+		return { id: 'leagues', label: myLeague ? 'other leagues' : 'leagues', teams: 0, level: 'source' };
 	};
 
 	const rcmpEvents = region.filter((e) => levelOf(e.type) === 'rcmp');
-	const rcmpLabel = rcmpEvents.length === 1 ? rcmpEvents[0].name : 'Regional Championships';
+	const rcmpLabel = rcmpEvents.length === 1 ? rcmpEvents[0].name : 'regional championships';
 	const fixed: Record<string, FlowNode> = {
-		sqt: { id: 'sqt', label: 'Super Qualifiers', teams: 0, level: 'sqt' },
+		sqt: { id: 'sqt', label: 'super qualifiers', teams: 0, level: 'sqt' },
 		rcmp: { id: 'rcmp', label: rcmpLabel, teams: 0, level: 'rcmp' },
 		worlds: { id: 'worlds', label: 'FIRST Championship', teams: 0, level: 'worlds' },
-		premier: { id: 'premier', label: 'Premier Events', teams: 0, level: 'premier' }
+		premier: { id: 'premier', label: 'premier events', teams: 0, level: 'premier' }
 	};
 
 	const reached: Flow['reached'] = {};

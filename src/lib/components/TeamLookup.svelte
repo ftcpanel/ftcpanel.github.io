@@ -47,7 +47,7 @@
 
 <div bind:this={root} class="relative text-ink {cls}">
 	<label class="relative block">
-		<span class="sr-only">Look up a team</span>
+		<span class="sr-only">look up a team</span>
 		<Icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
 		<input
 			bind:value={text}
@@ -57,7 +57,7 @@
 			type="search"
 			inputmode="search"
 			autocomplete="off"
-			placeholder="Look up a team"
+			placeholder="look up a team"
 			class="h-12 w-full rounded-full bg-surface pr-4 pl-11 text-base shadow-[var(--card-shadow)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
 		/>
 	</label>
@@ -65,11 +65,11 @@
 	{#if open && debounced}
 		<ul class="card absolute inset-x-0 top-full z-30 mt-2 overflow-hidden p-1.5">
 			{#if results.isPending}
-				<li class="px-4 py-3 text-sm text-muted">Searching…</li>
+				<li class="px-4 py-3 text-sm text-muted">searching…</li>
 			{:else if results.isError}
 				<li class="px-4 py-3 text-sm text-red-al">{results.error.message}</li>
 			{:else if results.data?.teamsSearch.length === 0}
-				<li class="px-4 py-3 text-sm text-muted">No teams found</li>
+				<li class="px-4 py-3 text-sm text-muted">no teams found</li>
 			{:else}
 				{#each results.data?.teamsSearch ?? [] as team (team.number)}
 					<li>

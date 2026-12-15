@@ -1,7 +1,7 @@
 // ECharts options for the Global Breakdown tab. Each takes the theme first so Chart.svelte can rebuild
 // it when the color scheme flips.
 import type { EChartsCoreOption } from 'echarts/core';
-import type { Margins, OprDistribution, RegionRow, WeekRow } from '#lib/api/stats.ts';
+import type { Margins, OprDistribution, OprHistogram, OprPeriod, RegionRow, WeekRow } from '#lib/api/stats.ts';
 import { axisStyle, baseOption, type ChartTheme } from '#lib/charts/theme.ts';
 import { regionName } from '#lib/regions.ts';
 
@@ -22,25 +22,25 @@ const valAxis = (t: ChartTheme, name?: string) => ({
 
 /** Weekly no-penalty alliance score: p25–p75 band, median, p90 and the week's best. */
 export function scoreTrend(t: ChartTheme, weeks: WeekRow[]): EChartsCoreOption {
-	const x = weeks.map((w) => `Week of ${shortDate(w.week)}`);
+	const x = weeks.map((w) => `week of ${shortDate(w.week)}`);
 	return {
 		...baseOption(t),
 		grid,
-		legend: { ...legend(t), data: ['Median', 'Middle half', 'Top 10%', 'Best'] },
+		legend: { ...legend(t), data: ['median', 'middle half', 'top 10%', 'best'] },
 		tooltip: {
 			...baseOption(t).tooltip,
 			trigger: 'axis',
 			formatter: (items: { dataIndex: number }[]) => {
 				const w = weeks[items[0].dataIndex];
-				return `<b>${x[items[0].dataIndex]}</b><br>Median ${w.np.p50} · middle half ${w.np.p25}–${w.np.p75}<br>Top 10% ≥ ${w.np.p90} · best ${w.np.max}<br>${w.matches} matches`;
+				return `<b>${x[items[0].dataIndex]}</b><br>median ${w.np.p50} · middle half ${w.np.p25}–${w.np.p75}<br>top 10% ≥ ${w.np.p90} · best ${w.np.max}<br>${w.matches} matches`;
 			}
 		},
-		xAxis: catAxis(t, x.map((s) => s.replace('Week of ', ''))),
+		xAxis: catAxis(t, x.map((s) => s.replace('week of ', ''))),
 		yAxis: valAxis(t),
 		series: [
 			{ name: 'band-base', type: 'line', stack: 'band', data: weeks.map((w) => w.np.p25), symbol: 'none', lineStyle: { opacity: 0 }, silent: true },
 			{
-				name: 'Middle half',
+				name: 'middle half',
 				type: 'line',
 				stack: 'band',
 				data: weeks.map((w) => w.np.p75 - w.np.p25),
@@ -49,9 +49,9 @@ export function scoreTrend(t: ChartTheme, weeks: WeekRow[]): EChartsCoreOption {
 				areaStyle: { color: `${t.accent}33` },
 				itemStyle: { color: `${t.accent}55` }
 			},
-			{ name: 'Median', type: 'line', data: weeks.map((w) => w.np.p50), symbolSize: 6, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } },
-			{ name: 'Top 10%', type: 'line', data: weeks.map((w) => w.np.p90), symbol: 'none', lineStyle: { type: 'dashed', width: 1.5 }, itemStyle: { color: t.ink } },
-			{ name: 'Best', type: 'line', data: weeks.map((w) => w.np.max), symbolSize: 6, lineStyle: { opacity: 0 }, itemStyle: { color: t.red } }
+			{ name: 'median', type: 'line', data: weeks.map((w) => w.np.p50), symbolSize: 6, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } },
+			{ name: 'top 10%', type: 'line', data: weeks.map((w) => w.np.p90), symbol: 'none', lineStyle: { type: 'dashed', width: 1.5 }, itemStyle: { color: t.ink } },
+			{ name: 'best', type: 'line', data: weeks.map((w) => w.np.max), symbolSize: 6, lineStyle: { opacity: 0 }, itemStyle: { color: t.red } }
 		]
 	};
 }
@@ -87,28 +87,49 @@ export function activity(t: ChartTheme, weeks: WeekRow[]): EChartsCoreOption {
 			trigger: 'axis',
 			formatter: (items: { dataIndex: number }[]) => {
 				const w = weeks[items[0].dataIndex];
-				return `<b>Week of ${shortDate(w.week)}</b><br>${w.matches} matches · ${w.events} events · ${w.teams} teams<br>${w.penaltyAvg} penalty pts per alliance`;
+				return `<b>week of ${shortDate(w.week)}</b><br>${w.matches} matches · ${w.events} events · ${w.teams} teams<br>${w.penaltyAvg} penalty pts per alliance`;
 			}
 		},
 		xAxis: catAxis(t, weeks.map((w) => shortDate(w.week))),
 		yAxis: [valAxis(t), { ...valAxis(t), splitLine: { show: false } }],
 		series: [
-			{ name: 'Matches', type: 'bar', barMaxWidth: 28, data: weeks.map((w) => w.matches), itemStyle: { color: `${t.accent}99`, borderRadius: [6, 6, 0, 0] } },
-			{ name: 'Penalty pts / alliance', type: 'line', yAxisIndex: 1, data: weeks.map((w) => w.penaltyAvg), symbolSize: 5, itemStyle: { color: t.red } }
+			{ name: 'matches', type: 'bar', barMaxWidth: 28, data: weeks.map((w) => w.matches), itemStyle: { color: `${t.accent}99`, borderRadius: [6, 6, 0, 0] } },
+			{ name: 'penalty pts / alliance', type: 'line', yAxisIndex: 1, data: weeks.map((w) => w.penaltyAvg), symbolSize: 5, itemStyle: { color: t.red } }
 		]
 	};
 }
 
-const binLabel = (from: number, width: number) => `${from}–${from + width}`;
+const binLabel = (from: number, width: number) => `${fmt(from)}–${fmt(from + width)}`;
+/** Bin edges can be fractional (0.5-wide auto bins); keep labels short. */
+const fmt = (n: number) => String(Math.round(n * 10) / 10);
 
-/** Histogram of each team's best np OPR with percentile markers. */
-export function oprHistogram(t: ChartTheme, d: OprDistribution): EChartsCoreOption {
+/** Index of the histogram bin holding a value, clamped to the bins shown. */
+export function binIndex(bins: { from: number }[], width: number, v: number): number {
+	if (!bins.length) return 0;
+	const i = Math.floor(v / width) - Math.round(bins[0].from / width);
+	return Math.max(0, Math.min(bins.length - 1, i));
+}
+
+/** Histogram bars that open the bar's drill-down page on click. */
+function clickableBars(t: ChartTheme, counts: number[], color: string) {
+	return {
+		type: 'bar' as const,
+		barCategoryGap: '8%',
+		cursor: 'pointer',
+		data: counts,
+		itemStyle: { color, borderRadius: [4, 4, 0, 0] },
+		emphasis: { itemStyle: { color: t.accent } }
+	};
+}
+
+/** Histogram of each team's best OPR for one metric, with percentile markers and the best team. */
+export function oprHistogram(t: ChartTheme, d: OprHistogram, what = 'OPR'): EChartsCoreOption {
 	const labels = d.bins.map((b) => binLabel(b.from, d.binWidth));
-	const binOf = (v: number) => labels[Math.max(0, Math.min(d.bins.length - 1, Math.floor(v / d.binWidth) - Math.floor(d.bins[0]?.from / d.binWidth)))];
+	const at = (v: number) => labels[binIndex(d.bins, d.binWidth, v)];
 	const marks: [string, number][] = [
-		['Median', d.percentiles.p50],
-		['Top 25%', d.percentiles.p75],
-		['Top 10%', d.percentiles.p90]
+		['median', d.percentiles.p50],
+		['top 25%', d.percentiles.p75],
+		['top 10%', d.percentiles.p90]
 	];
 	return {
 		...baseOption(t),
@@ -116,60 +137,80 @@ export function oprHistogram(t: ChartTheme, d: OprDistribution): EChartsCoreOpti
 		tooltip: {
 			...baseOption(t).tooltip,
 			trigger: 'axis',
-			formatter: (items: { dataIndex: number; value: number }[]) => `<b>OPR ${labels[items[0].dataIndex]}</b><br>${items[0].value} teams`
+			formatter: (items: { dataIndex: number; value: number }[]) =>
+				`<b>${what} ${labels[items[0].dataIndex]}</b><br>${items[0].value} teams<br><span style="opacity:.7">click to see them</span>`
 		},
 		xAxis: { ...catAxis(t, labels), axisLabel: { ...axisStyle(t).axisLabel, formatter: (v: string) => v.split('–')[0] } },
 		yAxis: valAxis(t),
 		series: [
 			{
-				type: 'bar',
-				barCategoryGap: '8%',
-				data: d.bins.map((b) => b.count),
-				itemStyle: { color: `${t.accent}aa`, borderRadius: [4, 4, 0, 0] },
+				...clickableBars(
+					t,
+					d.bins.map((b) => b.count),
+					`${t.accent}aa`
+				),
 				markLine: {
 					symbol: 'none',
 					silent: true,
 					lineStyle: { color: t.ink, type: 'dashed' },
 					// Labels would collide (percentiles sit a bin or two apart); the card lists the values.
 					label: { show: false },
-					data: marks.map(([name, v]) => ({ name: `${name} ${v}`, xAxis: binOf(v) }))
+					data: [
+						...marks.map(([name, v]) => ({ name: `${name} ${v}`, xAxis: at(v) })),
+						...(d.best ? [{ name: `best ${d.best.value}`, xAxis: at(d.best.value), lineStyle: { color: t.red, type: 'solid' } }] : [])
+					]
 				}
 			}
 		]
 	};
 }
 
-/** How the whole field's event OPRs move through the season: median line with p10–p90 whiskers. */
-export function oprByMonth(t: ChartTheme, d: OprDistribution): EChartsCoreOption {
-	const x = d.byMonth.map((m) => monthLabel(m.month));
+type Period = OprPeriod & { label: string };
+
+/** Old files have months, new ones weeks. */
+export function oprPeriods(d: OprDistribution): Period[] {
+	if (d.byWeek?.length) return d.byWeek.map((w) => ({ ...w, label: shortDate(w.week) }));
+	return (d.byMonth ?? []).map((m) => ({ ...m, label: monthLabel(m.month) }));
+}
+
+/** How the whole field's event OPRs move through the season: median, middle half, top 10% and best. */
+export function oprOverTime(t: ChartTheme, periods: Period[], weekly: boolean): EChartsCoreOption {
+	const hasMax = periods.some((p) => p.max != null);
 	return {
 		...baseOption(t),
 		grid,
-		legend: { ...legend(t), data: ['Median', 'Middle half', 'Top 10%'] },
+		legend: { ...legend(t), data: ['median', 'middle half', 'top 10%', ...(hasMax ? ['best'] : [])] },
 		tooltip: {
 			...baseOption(t).tooltip,
 			trigger: 'axis',
 			formatter: (items: { dataIndex: number }[]) => {
-				const m = d.byMonth[items[0].dataIndex];
-				return `<b>${x[items[0].dataIndex]}</b><br>Median ${m.p50} · middle half ${m.p25}–${m.p75}<br>Top 10% ≥ ${m.p90}<br>${m.n} team-events`;
+				const m = periods[items[0].dataIndex];
+				const best = m.max != null ? `<br>best ${m.max}${m.maxTeam ? ` · ${m.maxTeam.number} ${m.maxTeam.name}` : ''}` : '';
+				return `<b>${weekly ? 'week of ' : ''}${m.label}</b><br>median ${m.p50} · middle half ${m.p25}–${m.p75}<br>top 10% ≥ ${m.p90}${best}<br>${m.n} team-events`;
 			}
 		},
-		xAxis: catAxis(t, x),
+		xAxis: catAxis(
+			t,
+			periods.map((p) => p.label)
+		),
 		yAxis: valAxis(t),
 		series: [
-			{ name: 'band-base', type: 'line', stack: 'b', data: d.byMonth.map((m) => m.p25), symbol: 'none', lineStyle: { opacity: 0 }, silent: true },
+			{ name: 'band-base', type: 'line', stack: 'b', data: periods.map((m) => m.p25), symbol: 'none', lineStyle: { opacity: 0 }, silent: true },
 			{
-				name: 'Middle half',
+				name: 'middle half',
 				type: 'line',
 				stack: 'b',
-				data: d.byMonth.map((m) => m.p75 - m.p25),
+				data: periods.map((m) => m.p75 - m.p25),
 				symbol: 'none',
 				lineStyle: { opacity: 0 },
 				areaStyle: { color: `${t.accent}33` },
 				itemStyle: { color: `${t.accent}55` }
 			},
-			{ name: 'Median', type: 'line', data: d.byMonth.map((m) => m.p50), symbolSize: 7, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } },
-			{ name: 'Top 10%', type: 'line', data: d.byMonth.map((m) => m.p90), symbol: 'none', lineStyle: { type: 'dashed' }, itemStyle: { color: t.ink } }
+			{ name: 'median', type: 'line', data: periods.map((m) => m.p50), symbolSize: 6, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } },
+			{ name: 'top 10%', type: 'line', data: periods.map((m) => m.p90), symbol: 'none', lineStyle: { type: 'dashed' }, itemStyle: { color: t.ink } },
+			...(hasMax
+				? [{ name: 'best', type: 'line', data: periods.map((m) => m.max ?? null), symbolSize: 6, lineStyle: { opacity: 0 }, itemStyle: { color: t.red } }]
+				: [])
 		]
 	};
 }
@@ -182,15 +223,33 @@ export function marginHistogram(t: ChartTheme, m: Margins): EChartsCoreOption {
 		tooltip: {
 			...baseOption(t).tooltip,
 			trigger: 'axis',
-			formatter: (items: { dataIndex: number; value: number }[]) => `<b>Won by ${labels[items[0].dataIndex]}</b><br>${items[0].value} matches`
+			formatter: (items: { dataIndex: number; value: number }[]) =>
+				`<b>won by ${labels[items[0].dataIndex]}</b><br>${items[0].value} matches<br><span style="opacity:.7">click to see them</span>`
 		},
 		xAxis: { ...catAxis(t, labels), axisLabel: { ...axisStyle(t).axisLabel, formatter: (v: string) => v.split('–')[0] } },
 		yAxis: valAxis(t),
-		series: [{ type: 'bar', barCategoryGap: '8%', data: m.bins.map((b) => b.count), itemStyle: { color: `${t.ink}55`, borderRadius: [4, 4, 0, 0] } }]
+		series: [
+			{
+				...clickableBars(
+					t,
+					m.bins.map((b) => b.count),
+					`${t.ink}55`
+				),
+				markLine: {
+					symbol: 'none',
+					silent: true,
+					label: { show: false },
+					data: [
+						{ name: `median ${m.median}`, xAxis: labels[binIndex(m.bins, m.binWidth, m.median)], lineStyle: { color: t.ink, type: 'dashed' } },
+						...(m.max != null ? [{ name: `biggest ${m.max}`, xAxis: labels[binIndex(m.bins, m.binWidth, m.max)], lineStyle: { color: t.red, type: 'solid' } }] : [])
+					]
+				}
+			}
+		]
 	};
 }
 
-/** Median and top-10% best OPR per region, strongest median first. */
+/** Median, top-10% and best OPR per region, strongest median first. */
 export function regionBars(t: ChartTheme, rows: RegionRow[]): EChartsCoreOption {
 	const shown = [...rows].reverse(); // ECharts draws category axes bottom-up
 	return {
@@ -202,37 +261,40 @@ export function regionBars(t: ChartTheme, rows: RegionRow[]): EChartsCoreOption 
 			trigger: 'axis',
 			formatter: (items: { dataIndex: number }[]) => {
 				const r = shown[items[0].dataIndex];
-				return `<b>${regionName(r.region)}</b><br>Median ${r.p50} · top 10% ≥ ${r.p90}<br>${r.teams} teams · ${r.events} events`;
+				const best = r.max != null ? `<br>best ${r.max}${r.maxTeam ? ` · ${r.maxTeam.number} ${r.maxTeam.name}` : ''}` : '';
+				return `<b>${regionName(r.region)}</b><br>median ${r.p50} · top 10% ≥ ${r.p90}${best}<br>${r.teams} teams · ${r.events} events`;
 			}
 		},
 		xAxis: valAxis(t),
 		yAxis: { ...catAxis(t, shown.map((r) => regionName(r.region))), axisLabel: { ...axisStyle(t).axisLabel, width: 120, overflow: 'truncate' } },
 		series: [
-			{ name: 'Median', type: 'bar', data: shown.map((r) => r.p50), barMaxWidth: 10, itemStyle: { color: t.accent, borderRadius: [0, 4, 4, 0] } },
-			{ name: 'Top 10%', type: 'bar', data: shown.map((r) => r.p90), barMaxWidth: 10, itemStyle: { color: `${t.accent}55`, borderRadius: [0, 4, 4, 0] } }
+			{ name: 'median', type: 'bar', data: shown.map((r) => r.p50), barMaxWidth: 8, itemStyle: { color: t.accent, borderRadius: [0, 4, 4, 0] } },
+			{ name: 'top 10%', type: 'bar', data: shown.map((r) => r.p90), barMaxWidth: 8, itemStyle: { color: `${t.accent}55`, borderRadius: [0, 4, 4, 0] } },
+			...(shown.some((r) => r.max != null)
+				? [{ name: 'best', type: 'bar', data: shown.map((r) => r.max ?? null), barMaxWidth: 8, itemStyle: { color: `${t.red}99`, borderRadius: [0, 4, 4, 0] } }]
+				: [])
 		]
 	};
 }
 
-/** Season-high progression as a step line over time. */
+/**
+ * Season-high progression, one evenly spaced step per record (1..n) with its date under the number, so
+ * a burst of records at one big event doesn't bunch up.
+ */
 export function recordSteps(t: ChartTheme, steps: { date: string; value: number }[], label: (i: number) => string): EChartsCoreOption {
-	const now = new Date().toISOString();
-	const data = steps.map((s) => [s.date.length === 10 ? `${s.date}T12:00:00Z` : s.date, s.value]);
-	// Carry the current record to today so the line ends at "now".
-	const tail = steps.length ? [[now, steps.at(-1)!.value]] : [];
+	const x = steps.map((s, i) => `${i + 1}\n${shortDate(s.date)}`);
+	// Thin out labels when there are many records; every point still has a tooltip.
+	const every = Math.max(0, Math.ceil(steps.length / 14) - 1);
 	return {
 		...baseOption(t),
 		grid: { ...grid, top: 12 },
-		tooltip: {
-			...baseOption(t).tooltip,
-			trigger: 'item',
-			formatter: (p: { dataIndex: number; seriesIndex: number }) => (p.seriesIndex === 0 ? label(p.dataIndex) : '')
+		tooltip: { ...baseOption(t).tooltip, trigger: 'item', formatter: (p: { dataIndex: number }) => label(p.dataIndex) },
+		xAxis: {
+			...catAxis(t, x),
+			boundaryGap: false,
+			axisLabel: { ...axisStyle(t).axisLabel, interval: every, lineHeight: 15, rich: {} }
 		},
-		xAxis: { type: 'time', ...axisStyle(t), splitLine: { show: false } },
 		yAxis: { ...valAxis(t), scale: true },
-		series: [
-			{ type: 'line', step: 'end', data, symbolSize: 8, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } },
-			{ type: 'line', data: [...data.slice(-1), ...tail], symbol: 'none', silent: true, lineStyle: { type: 'dashed', width: 1.5 }, itemStyle: { color: t.accent } }
-		]
+		series: [{ type: 'line', step: 'end', data: steps.map((s) => s.value), symbolSize: 8, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } }]
 	};
 }

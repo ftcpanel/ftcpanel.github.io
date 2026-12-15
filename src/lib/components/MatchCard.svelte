@@ -26,8 +26,8 @@
 	let open = $state(false);
 
 	const alliances: { color: AllianceColor; label: string; text: string; dot: string }[] = [
-		{ color: 'red', label: 'Red', text: 'text-red-al', dot: 'bg-red-al' },
-		{ color: 'blue', label: 'Blue', text: 'text-blue-al', dot: 'bg-blue-al' }
+		{ color: 'red', label: 'red', text: 'text-red-al', dot: 'bg-red-al' },
+		{ color: 'blue', label: 'blue', text: 'text-blue-al', dot: 'bg-blue-al' }
 	];
 </script>
 
@@ -52,7 +52,7 @@
 				<!-- How the pre-match prediction did: favorite's odds, ✓ called / ✗ upset. -->
 				<span
 					class="mt-1 rounded-full px-1.5 text-[10px] font-semibold {prediction.correct ? 'bg-live/15 text-live' : 'bg-warn/15 text-warn'}"
-					title="Pre-match prediction: {prediction.pRed >= 0.5 ? 'Red' : 'Blue'} {pct(fav)} to win. {prediction.correct ? 'Called it.' : 'Upset.'}"
+					title="pre-match prediction: {prediction.pRed >= 0.5 ? 'red' : 'blue'} {pct(fav)} to win. {prediction.correct ? 'called it.' : 'upset.'}"
 				>
 					{prediction.correct ? '✓' : '✗'} {pct(fav)}
 				</span>
@@ -70,13 +70,13 @@
 						{#each side.teams as t (t.number)}
 							<span
 								class="{t.number === highlight ? 'rounded-full bg-accent px-1.5 font-semibold text-white' : ''} {t.noShow || t.dq ? 'text-muted line-through' : ''}"
-								title={t.surrogate ? 'Surrogate' : undefined}>{t.number}{t.surrogate ? '*' : ''}</span
+								title={t.surrogate ? 'surrogate' : undefined}>{t.number}{t.surrogate ? '*' : ''}</span
 							>
 						{/each}
 					</span>
 					{#if side.score}
 						{#if match.level === 'Quals'}
-							<span class="flex items-center gap-1" aria-label="Ranking points">
+							<span class="flex items-center gap-1" aria-label="ranking points">
 								{#each season.rps as rp (rp.key)}
 									<span
 										class="size-1.5 rounded-full {side.score.rp[rp.key] ? a.dot : 'bg-line'}"
@@ -90,8 +90,8 @@
 						</span>
 					{:else if prediction}
 						{@const p = a.color === 'red' ? prediction.pRed : 1 - prediction.pRed}
-						<span class="text-xs text-muted" title="Predicted score">~{Math.round(a.color === 'red' ? prediction.redScore : prediction.blueScore)}</span>
-						<span class="w-11 text-right text-sm {p >= 0.5 ? `font-semibold ${a.text}` : 'text-muted'}" title="Win probability">
+						<span class="text-xs text-muted" title="predicted score">~{Math.round(a.color === 'red' ? prediction.redScore : prediction.blueScore)}</span>
+						<span class="w-11 text-right text-sm {p >= 0.5 ? `font-semibold ${a.text}` : 'text-muted'}" title="win probability">
 							{pct(p)}
 						</span>
 					{:else}
@@ -115,7 +115,7 @@
 		{@const blue = match.blue.score}
 		<!-- Team pages: links live here, never in the card header (it's a button). -->
 		<div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-4 py-2 text-sm">
-			<span class="eyebrow text-muted">Teams</span>
+			<span class="eyebrow text-muted">teams</span>
 			{#each alliances as a (a.color)}
 				<span class="flex items-center gap-1">
 					<span class="mr-1 size-2 shrink-0 rounded-full {a.dot}" aria-hidden="true"></span>
@@ -134,9 +134,9 @@
 			<table class="w-full text-sm">
 				<thead>
 					<tr>
-						<th class="eyebrow py-2 text-left font-normal text-muted">Breakdown</th>
-						<th class="eyebrow w-16 py-2 text-right font-normal text-red-al">Red</th>
-						<th class="eyebrow w-16 py-2 text-right font-normal text-blue-al">Blue</th>
+						<th class="eyebrow py-2 text-left font-normal text-muted">breakdown</th>
+						<th class="eyebrow w-16 py-2 text-right font-normal text-red-al">red</th>
+						<th class="eyebrow w-16 py-2 text-right font-normal text-blue-al">blue</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -148,17 +148,17 @@
 						</tr>
 					{/each}
 					<tr class="border-t border-line font-semibold">
-						<td class="py-2 font-sans">Score (no penalties)</td>
+						<td class="py-2 font-sans">score (no penalties)</td>
 						<td class="py-2 text-right">{red.np}</td>
 						<td class="py-2 text-right">{blue.np}</td>
 					</tr>
 					<tr class="border-t border-line/60">
-						<td class="py-1.5 font-sans">Penalty points from opponent</td>
+						<td class="py-1.5 font-sans">penalty points from opponent</td>
 						<td class="py-1.5 text-right">{red.penaltyByOpp}</td>
 						<td class="py-1.5 text-right">{blue.penaltyByOpp}</td>
 					</tr>
 					<tr class="border-t border-line font-semibold">
-						<td class="py-2 font-sans">Final score</td>
+						<td class="py-2 font-sans">final score</td>
 						<td class="py-2 text-right">{red.total}</td>
 						<td class="py-2 text-right">{blue.total}</td>
 					</tr>
@@ -178,7 +178,7 @@
 			href={matchupHref}
 			class="flex h-12 items-center justify-center gap-1.5 border-t border-line text-sm font-medium text-accent transition hover:bg-black/[0.02]"
 		>
-			Prediction vs result <Icon name="arrow" class="size-3.5" />
+			prediction vs result <Icon name="arrow" class="size-3.5" />
 		</a>
 	{/if}
 </article>

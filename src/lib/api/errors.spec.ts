@@ -19,8 +19,8 @@ describe('describeFailure', () => {
 	it('uses Retry-After for 429s', () => {
 		const f = describeFailure({ status: 429, retryAfter: 20 });
 		expect(f.short).toBe('429 rate limited');
-		expect(f.hint).toMatch(/Wait 20 s/);
-		expect(describeFailure({ status: 429, retryAfter: 300 }).message).toMatch(/Wait 5 min/);
+		expect(f.hint).toMatch(/wait 20 s/);
+		expect(describeFailure({ status: 429, retryAfter: 300 }).message).toMatch(/wait 5 min/);
 	});
 
 	it('retries gateway errors but not other HTTP or GraphQL errors', () => {

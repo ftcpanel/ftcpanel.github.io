@@ -86,7 +86,7 @@
 	const duo = $derived(loaded.length === 2 && shown.length === 2 && loaded.every((t) => t.bestEvent) ? loaded : null);
 </script>
 
-<svelte:head><title>Compare{teams.length ? ` ${teams.join(' · ')}` : ''} · FTCPanel</title></svelte:head>
+<svelte:head><title>compare{teams.length ? ` ${teams.join(' · ')}` : ''} · FTCPanel</title></svelte:head>
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (adding = false)} />
 
 <div class="mx-auto max-w-screen-2xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
@@ -94,9 +94,9 @@
 		<p class="text-ink/75">
 			{season.name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}
 		</p>
-		<h1 class="mt-1 font-display text-5xl">Compare</h1>
+		<h1 class="mt-1 font-display text-5xl">compare</h1>
 
-		<ul class="mt-5 flex flex-wrap items-center gap-2" aria-label="Compared teams">
+		<ul class="mt-5 flex flex-wrap items-center gap-2" aria-label="compared teams">
 			{#each columns as c (c.number)}
 				<li class="chip flex min-h-11 max-w-full items-center rounded-3xl py-0.5 pr-0.5 pl-4 text-sm">
 					<span class="mr-2 size-2.5 shrink-0 rounded-full" style:background={slotColor(c.slot)}></span>
@@ -111,7 +111,7 @@
 					<button
 						type="button"
 						class="ml-1 grid size-10 shrink-0 place-items-center rounded-full hover:bg-current/10"
-						aria-label="Remove {c.number}"
+						aria-label="remove {c.number}"
 						onclick={() => setTeams(teams.filter((n) => n !== c.number))}
 					>
 						<Icon name="close" class="size-4" />
@@ -127,7 +127,7 @@
 						onclick={() => (adding = !adding)}
 					>
 						<Icon name={adding ? 'close' : 'search'} class="size-4" />
-						{adding ? 'Cancel' : 'Add team'}
+						{adding ? 'cancel' : 'add team'}
 					</button>
 				</li>
 			{/if}
@@ -138,7 +138,7 @@
 				{#if teams.length < 2}
 					<p class="mb-2 text-sm text-ink/75">
 						{teams.length === 0
-							? 'Pick two to four teams to compare.'
+							? 'pick two to four teams to compare.'
 							: `Add a team to compare with ${teams[0]}.`}
 					</p>
 				{/if}
@@ -150,7 +150,7 @@
 	{#if shown.length > 0}
 		<div class="space-y-4">
 			{#each columns.filter((c) => c.error) as c (c.number)}
-				<p class="card p-5 text-sm text-red-al">Couldn't load team {c.number}: {c.error}</p>
+				<p class="card p-5 text-sm text-red-al">couldn't load team {c.number}: {c.error}</p>
 			{/each}
 
 			<CompareTable columns={shown} {season} />
@@ -171,9 +171,9 @@
 
 				{#if duo}
 					{@const [a, b] = duo}
-					<section class="card p-5 sm:p-6" aria-label="What if they teamed up">
-						<h2 class="text-lg font-semibold tracking-tight">What if they teamed up?</h2>
-						<p class="mt-3 text-sm text-muted">Together they'd average</p>
+					<section class="card p-5 sm:p-6" aria-label="what if they teamed up">
+						<h2 class="text-lg font-semibold tracking-tight">what if they teamed up?</h2>
+						<p class="mt-3 text-sm text-muted">together they'd average</p>
 						<p class="font-display text-5xl text-accent">
 							~{Math.round(a.bestEvent!.stats.oprNp + b.bestEvent!.stats.oprNp)}<span class="ml-1.5 text-lg text-muted">points</span>
 						</p>
@@ -189,7 +189,7 @@
 							{/each}
 						</div>
 						<p class="mt-3 text-xs text-muted">
-							An estimate: the sum of each team's best event OPR (without penalty points). Real alliances score differently
+							an estimate: the sum of each team's best event OPR (without penalty points). real alliances score differently
 							once they share the field.
 						</p>
 					</section>

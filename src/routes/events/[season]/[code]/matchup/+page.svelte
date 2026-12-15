@@ -62,7 +62,7 @@
 		const label = names.get(team) ? `${team} ${names.get(team)}` : String(team);
 		return sides.length > 1
 			? `${label} is on both alliances.`
-			: `${label} is listed twice on ${sides[0] === 'red' ? 'Red' : 'Blue'}.`;
+			: `${label} is listed twice on ${sides[0] === 'red' ? 'red' : 'blue'}.`;
 	}
 
 	const prediction = $derived.by(() => {
@@ -85,8 +85,8 @@
 	/** Played matches open on the result; `?view=prediction` shows the pre-match projection. */
 	const mode = $derived<MatchupMode>(played && page.url.searchParams.get('view') !== 'prediction' ? 'result' : 'prediction');
 	const modes: { value: MatchupMode; label: string }[] = [
-		{ value: 'result', label: 'Result' },
-		{ value: 'prediction', label: 'Pre-match prediction' }
+		{ value: 'result', label: 'result' },
+		{ value: 'prediction', label: 'pre-match prediction' }
 	];
 	function setMode(next: MatchupMode) {
 		const q = new URLSearchParams(page.url.search);
@@ -107,19 +107,19 @@
 	}
 </script>
 
-<svelte:head><title>Matchup · {code} · FTCPanel</title></svelte:head>
+<svelte:head><title>matchup · {code} · FTCPanel</title></svelte:head>
 
 <div class="mx-auto max-w-screen-xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	{#if !supported || !info}
-		<p class="card p-6 text-sm">Season {page.params.season} isn't supported yet.</p>
+		<p class="card p-6 text-sm">season {page.params.season} isn't supported yet.</p>
 	{:else if feed}
 		{#snippet header()}
 			<div class="flex items-center gap-3">
-				<a href="/events/{season}/{code}" class="chip grid size-11 shrink-0 place-items-center rounded-full" aria-label="Back to event">
+				<a href="/events/{season}/{code}" class="chip grid size-11 shrink-0 place-items-center rounded-full" aria-label="back to event">
 					<Icon name="back" class="size-5" />
 				</a>
 				<div class="min-w-0">
-					<h1 class="font-display text-3xl leading-tight">Matchup{#if match}<span class="text-ink/70"> · {match.label}</span>{/if}</h1>
+					<h1 class="font-display text-3xl leading-tight">matchup{#if match}<span class="text-ink/70"> · {match.label}</span>{/if}</h1>
 					<p class="text-sm text-ink/75 sm:truncate">{feed?.info?.name ?? code}</p>
 				</div>
 			</div>
@@ -138,13 +138,13 @@
 								type="button"
 								onclick={() => setTeams(alliances.blue, alliances.red)}
 								class="chip mx-auto grid size-10 place-items-center rounded-full"
-								aria-label="Swap alliances"
+								aria-label="swap alliances"
 							>
 								<Icon name="swap" class="size-4" />
 							</button>
 						{/if}
 						<fieldset class="chip rounded-[1.75rem] p-1.5">
-							<legend class="sr-only">{side === 'red' ? 'Red' : 'Blue'} alliance</legend>
+							<legend class="sr-only">{side === 'red' ? 'red' : 'blue'} alliance</legend>
 							<div class="grid gap-1.5 sm:grid-cols-2">
 								{#each alliances[side] as team, slot (slot)}
 									<label class="relative block min-w-0">
@@ -179,7 +179,7 @@
 			<section class="hero relative pb-4 text-ink">
 				{@render header()}
 				<div class="mt-8 max-w-lg" role="alert">
-					<p class="font-semibold">Each team can only be in a matchup once.</p>
+					<p class="font-semibold">each team can only be in a matchup once.</p>
 					<p class="mt-1 text-ink/85">
 						{duplicates.map(describeDuplicate).join(' ')} Pick a different team above to see the prediction.
 					</p>
@@ -190,10 +190,10 @@
 				{@render header()}
 				<p class="mt-8 max-w-lg text-ink/85">
 					{#if !alliances}
-						Not enough teams registered to build a matchup yet.
+						not enough teams registered to build a matchup yet.
 					{:else}
-						No matches played here yet and none of these teams have earlier-event stats this season.
-						Predictions appear as soon as the first matches are posted.
+						no matches played here yet and none of these teams have earlier-event stats this season.
+						predictions appear as soon as the first matches are posted.
 					{/if}
 				</p>
 			</section>
@@ -201,8 +201,8 @@
 			<MatchupView prediction={prediction} season={info} {names} perspective={mine} {match} bind:mode={() => mode, setMode} {header} />
 		{/if}
 		<p class="mt-6 px-2 text-xs text-ink/75">
-			{#if match && !match.played}Updates live as other matches are posted. {/if}Model: per-phase OPR fitted live on this
-			event's matches, blended with each team's earlier-event stats. Backtested on 645 qualification matches: 75% of
+			{#if match && !match.played}updates live as other matches are posted. {/if}model: per-phase OPR fitted live on this
+			event's matches, blended with each team's earlier-event stats. backtested on 645 qualification matches: 75% of
 			winners called correctly.
 		</p>
 	{/if}

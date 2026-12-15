@@ -75,12 +75,12 @@
 	const regionEvents = $derived(byseason[0]?.regionEvents.length ? byseason[0].regionEvents : (byseason[1]?.regionEvents ?? []));
 	const has = (level: Level, type?: string) =>
 		regionEvents.some((e) => levelOf(e.type) === level && (!type || e.type === type));
-	const rcmpName = $derived(regionEvents.filter((e) => levelOf(e.type) === 'rcmp').map((e) => e.name)[0] ?? 'Regional Championship');
+	const rcmpName = $derived(regionEvents.filter((e) => levelOf(e.type) === 'rcmp').map((e) => e.name)[0] ?? 'regional championship');
 
 	const entries = $derived(entryEvents(events, region));
 	const eligibleCount = $derived(entries.filter((e) => e.eligible).length);
 	const at = (level: Level) => events.filter((e) => levelOf(e.type) === level);
-	const statusOf = (e: TeamEvent) => (e.finished ? 'Played' : e.ongoing ? 'Playing now' : 'Registered');
+	const statusOf = (e: TeamEvent) => (e.finished ? 'played' : e.ongoing ? 'playing now' : 'registered');
 
 	interface Step {
 		key: string;
@@ -93,42 +93,42 @@
 		if (myLeague || has('league')) {
 			out.push({
 				key: 'league',
-				title: 'League Meets',
+				title: 'league meets',
 				body: myLeague
 					? "Meets don't advance anyone by themselves: your top 10 meet matches count toward your League Tournament ranking."
-					: 'Leagues in this region play meets, then a League Tournament. Your top 10 meet matches count toward the tournament ranking.',
+					: 'leagues in this region play meets, then a League Tournament. your top 10 meet matches count toward the tournament ranking.',
 				events: at('league')
 			});
 		}
 		const entryTitle = has('entry', 'LeagueTournament') && has('entry', 'Qualifier')
-			? 'League or Qualifying Tournaments'
+			? 'league or qualifying tournaments'
 			: has('entry', 'Qualifier')
-				? 'Qualifying Tournaments'
-				: 'League Tournament';
+				? 'qualifying tournaments'
+				: 'league tournament';
 		out.push({
 			key: 'entry',
 			title: entryTitle,
-			body: `Your first ${ELIGIBLE_ENTRY_EVENTS} of these in ${regionLabel ?? 'your home region'} can advance you. The top teams by advancement points that haven't already advanced take the event's slots.`,
+			body: `Your first ${ELIGIBLE_ENTRY_EVENTS} of these in ${regionLabel ?? 'your home region'} can advance you. the top teams by advancement points that haven't already advanced take the event's slots.`,
 			events: []
 		});
 		if (has('sqt') || at('sqt').length) {
 			out.push({
 				key: 'sqt',
-				title: 'Super Qualifier',
-				body: 'An extra level in larger regions: teams advance here from League and Qualifying Tournaments, then on to the championship. A team plays only one.',
+				title: 'super qualifier',
+				body: 'an extra level in larger regions: teams advance here from League and Qualifying Tournaments, then on to the championship. a team plays only one.',
 				events: at('sqt')
 			});
 		}
 		out.push({
 			key: 'rcmp',
 			title: rcmpName,
-			body: `${regionLabel ?? 'The region'}'s championship. The local Program Delivery Partner sets how many teams advance to it from each event.`,
+			body: `${regionLabel ?? 'the region'}'s championship. the local Program Delivery Partner sets how many teams advance to it from each event.`,
 			events: at('rcmp')
 		});
 		out.push({
 			key: 'next',
 			title: 'FIRST Championship or a Premier Event',
-			body: 'FIRST HQ gives each region its slots (published on FTC-Events from early December). A team can advance to only one of them.',
+			body: 'FIRST HQ gives each region its slots (published on FTC-Events from early December). a team can advance to only one of them.',
 			events: [...at('worlds'), ...at('premier')]
 		});
 		return out;
@@ -147,22 +147,22 @@
 		if (!flow) return [];
 		const mine = flow.reached['my-league'];
 		const rows: { label: string; teams: number; mine: number }[] = [
-			{ label: 'Played league or qualifying events', teams: flow.entrants, mine: mine?.start ?? 0 }
+			{ label: 'played league or qualifying events', teams: flow.entrants, mine: mine?.start ?? 0 }
 		];
-		if (nodeTeams('sqt')) rows.push({ label: 'Super Qualifiers', teams: nodeTeams('sqt'), mine: mine?.sqt ?? 0 });
+		if (nodeTeams('sqt')) rows.push({ label: 'super qualifiers', teams: nodeTeams('sqt'), mine: mine?.sqt ?? 0 });
 		rows.push({ label: groupLabel('rcmp'), teams: nodeTeams('rcmp'), mine: mine?.rcmp ?? 0 });
 		rows.push({ label: 'FIRST Championship', teams: nodeTeams('worlds'), mine: mine?.worlds ?? 0 });
-		rows.push({ label: 'Premier Events', teams: nodeTeams('premier'), mine: mine?.premier ?? 0 });
+		rows.push({ label: 'premier events', teams: nodeTeams('premier'), mine: mine?.premier ?? 0 });
 		return rows;
 	});
 	const offersQualifiers = $derived(has('entry', 'Qualifier'));
 </script>
 
 <section class="card p-5 sm:p-6" aria-labelledby="advance-h">
-	<h2 id="advance-h" class="text-lg font-semibold tracking-tight">Advancing</h2>
+	<h2 id="advance-h" class="text-lg font-semibold tracking-tight">advancing</h2>
 	<p class="text-sm text-muted">
-		{#if regionLabel}Home region: {regionLabel} (from {team}'s events).{:else}Home region unknown until {team} is registered for an event.{/if}
-		Teams can only advance from events in their home region.
+		{#if regionLabel}home region: {regionLabel} (from {team}'s events).{:else}home region unknown until {team} is registered for an event.{/if}
+		teams can only advance from events in their home region.
 	</p>
 
 	<!-- The path, with this team's status at each level -->
@@ -180,7 +180,7 @@
 									<li class="flex flex-wrap items-baseline justify-between gap-x-3">
 										<a class="min-w-0 hover:text-accent hover:underline" href="/events/{CURRENT_SEASON}/{e.event.code}">{e.event.name}</a>
 										<span class="shrink-0 text-xs font-medium {e.eligible ? 'text-accent' : 'text-muted'}">
-											{e.eligible ? `Can advance · ${statusOf(e.event)}` : e.reason === 'out-of-region' ? 'Out of region: not eligible' : `Not eligible: after your first ${ELIGIBLE_ENTRY_EVENTS}`}
+											{e.eligible ? `Can advance · ${statusOf(e.event)}` : e.reason === 'out-of-region' ? 'out of region: not eligible' : `Not eligible: after your first ${ELIGIBLE_ENTRY_EVENTS}`}
 										</span>
 									</li>
 								{/each}
@@ -189,11 +189,11 @@
 								{#if offersQualifiers}
 									{Math.max(0, ELIGIBLE_ENTRY_EVENTS - eligibleCount)} of {ELIGIBLE_ENTRY_EVENTS} chances left to register for.
 								{:else}
-									Teams play one League Tournament per season.
+									teams play one League Tournament per season.
 								{/if}
 							</p>
 						{:else}
-							<p class="mt-2 text-xs text-muted">Not registered for one yet this season.</p>
+							<p class="mt-2 text-xs text-muted">not registered for one yet this season.</p>
 						{/if}
 					{:else if step.events.length}
 						<ul class="mt-2 space-y-1 text-sm">
@@ -211,27 +211,27 @@
 	</ol>
 
 	<details class="mt-4 rounded-2xl bg-surface-2 p-3 sm:p-4">
-		<summary class="cursor-pointer font-semibold">How advancement points work</summary>
+		<summary class="cursor-pointer font-semibold">how advancement points work</summary>
 		<p class="mt-2 text-sm">
-			At each event, teams are ranked by advancement points. The top teams not already advanced take that event's slots.
+			at each event, teams are ranked by advancement points. the top teams not already advanced take that event's slots.
 		</p>
 		<div class="mt-3 overflow-x-auto">
 			<table class="w-full text-sm">
 				<tbody>
-					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">Qualification rank</td><td class="py-2">2 to 16 by rank, on a bell curve (at a 28-team event: 1st gets 16, 12th–14th get 10, 28th gets 4)</td></tr>
-					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">Alliance selection</td><td class="py-2">21 − alliance number for captains; 21 − pick position for picked teams (the 3rd captain and the 3rd pick both get 18)</td></tr>
-					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">Playoffs</td><td class="py-2">40 winners · 20 finalists · 10 third · 5 fourth</td></tr>
-					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">Judged awards</td><td class="py-2">Inspire 60 / 30 / 15; other awards 12 / 6 / 3 for 1st / 2nd / 3rd</td></tr>
+					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">qualification rank</td><td class="py-2">2 to 16 by rank, on a bell curve (at a 28-team event: 1st gets 16, 12th–14th get 10, 28th gets 4)</td></tr>
+					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">alliance selection</td><td class="py-2">21 − alliance number for captains; 21 − pick position for picked teams (the 3rd captain and the 3rd pick both get 18)</td></tr>
+					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">playoffs</td><td class="py-2">40 winners · 20 finalists · 10 third · 5 fourth</td></tr>
+					<tr class="border-t border-line"><td class="py-2 pr-3 align-top font-medium">judged awards</td><td class="py-2">Inspire 60 / 30 / 15; other awards 12 / 6 / 3 for 1st / 2nd / 3rd</td></tr>
 				</tbody>
 			</table>
 		</div>
 		<p class="mt-3 text-sm">
-			Ties go to judged award points, then playoff points, alliance selection points, qualification points, average qualification
-			score, average auto score, and the best and second-best qualification scores. At a League Tournament the qualification rank
+			ties go to judged award points, then playoff points, alliance selection points, qualification points, average qualification
+			score, average auto score, and the best and second-best qualification scores. at a League Tournament the qualification rank
 			includes your top 10 meet matches; the other points come from the tournament itself.
 		</p>
 		<p class="mt-3 text-xs text-muted">
-			Source: <a class="underline underline-offset-2" href={MANUAL_URL} target="_blank" rel="noreferrer">{MANUAL_VERSION}</a>. How many
+			source: <a class="underline underline-offset-2" href={MANUAL_URL} target="_blank" rel="noreferrer">{MANUAL_VERSION}</a>. how many
 			teams advance from each event is published on FTC-Events by alliance selection at the latest.
 		</p>
 	</details>
@@ -241,18 +241,18 @@
 		<div class="mt-6">
 			<div class="flex flex-wrap items-end justify-between gap-3">
 				<div>
-					<h3 class="font-semibold">How {regionLabel} teams advanced</h3>
-					<p class="text-sm text-muted">Teams at each level in {seasonLabel(shownSeason)}, and where they came from.</p>
+					<h3 class="font-semibold">how {regionLabel} teams advanced</h3>
+					<p class="text-sm text-muted">teams at each level in {seasonLabel(shownSeason)}, and where they came from.</p>
 				</div>
 				<Segmented
 					bind:value={() => String(shownSeason), (v) => (picked = Number(v))}
-					options={seasons.map((s) => ({ value: String(s), label: s === CURRENT_SEASON ? 'This season' : seasonLabel(s) }))}
+					options={seasons.map((s) => ({ value: String(s), label: s === CURRENT_SEASON ? 'this season' : seasonLabel(s) }))}
 					class="w-full sm:w-auto"
 				/>
 			</div>
 
 			{#if shownQuery?.isError}
-				<p class="mt-4 text-sm text-muted">No advancement data for {regionLabel} on FTC Scout.</p>
+				<p class="mt-4 text-sm text-muted">no advancement data for {regionLabel} on FTC Scout.</p>
 			{:else if !shown}
 				<div class="mt-4 h-72 animate-pulse rounded-2xl bg-surface-2"></div>
 			{:else if shown.flow.links.length === 0}
@@ -264,7 +264,7 @@
 			{:else}
 				{@const flow = shown.flow}
 				<!-- Phones: funnel bars -->
-				<ul class="mt-4 space-y-3 sm:hidden" aria-label="Teams from {regionLabel} at each advancement level in {seasonLabel(shownSeason)}">
+				<ul class="mt-4 space-y-3 sm:hidden" aria-label="teams from {regionLabel} at each advancement level in {seasonLabel(shownSeason)}">
 					{#each funnel as row (row.label)}
 						<li>
 							<p class="flex items-baseline justify-between gap-3 text-sm">

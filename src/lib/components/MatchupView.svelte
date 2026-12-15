@@ -34,7 +34,7 @@
 	} = $props();
 
 	const sides = ['red', 'blue'] as const;
-	const sideLabel = { red: 'Red', blue: 'Blue' };
+	const sideLabel = { red: 'red', blue: 'blue' };
 	const dot = { red: 'bg-red-al', blue: 'bg-blue-al' };
 	const text = { red: 'text-red-al', blue: 'text-blue-al' };
 	const other = (s: AllianceColor): AllianceColor => (s === 'red' ? 'blue' : 'red');
@@ -98,9 +98,9 @@
 	const lostPhases = $derived(actualEdges.filter((e) => e.diff < 0));
 
 	const sourceLabel: Record<StrengthSource, string> = {
-		event: 'This event',
-		prior: 'Earlier event',
-		field: 'No data yet'
+		event: 'this event',
+		prior: 'earlier event',
+		field: 'no data yet'
 	};
 
 	function normalPdf(x: number, mu: number, sd: number) {
@@ -136,21 +136,21 @@
 	{@const loser = other(lead)}
 	{@const margin = Math.abs(result.red.total - result.blue.total)}
 	<!-- Actual result on the page background -->
-	<section class="hero relative text-ink" aria-label="Result">
+	<section class="hero relative text-ink" aria-label="result">
 		{@render header?.()}
 
 		<div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
 			<div>
 				<p class="text-ink/80">
 					{#if mySide && decided}
-						{winner === mySide ? 'Your alliance won' : 'Your alliance lost'}
+						{winner === mySide ? 'your alliance won' : 'your alliance lost'}
 					{:else}
-						Final score
+						final score
 					{/if}
 				</p>
 				<div class="mt-2 flex flex-wrap items-end gap-x-4 gap-y-3">
 					<span class="mb-2 inline-flex items-center rounded-full px-4 py-1.5 font-display text-2xl text-white {decided ? dot[lead] : 'bg-ink/70'}">
-						{decided ? `${sideLabel[lead]} won` : 'Tie'}
+						{decided ? `${sideLabel[lead]} won` : 'tie'}
 					</span>
 					<p class="font-display text-7xl leading-none whitespace-nowrap sm:text-8xl lg:text-9xl" aria-label="{sideLabel[lead]} {result[lead].total}, {sideLabel[loser]} {result[loser].total}">
 						{result[lead].total}<span class="text-ink/50">–</span>{result[loser].total}
@@ -159,21 +159,21 @@
 			</div>
 			<dl class="grid grid-cols-3 gap-2 sm:gap-3">
 				<div class="chip rounded-3xl px-3 py-3 sm:px-4">
-					<dt class="text-xs text-ink/75">Margin</dt>
+					<dt class="text-xs text-ink/75">margin</dt>
 					<dd class="mt-1 font-display text-xl sm:text-2xl">{decided ? `+${margin}` : '0'}</dd>
 				</div>
 				<div class="chip rounded-3xl px-3 py-3 sm:px-4">
-					<dt class="text-xs text-ink/75">No penalties</dt>
+					<dt class="text-xs text-ink/75">no penalties</dt>
 					<dd class="mt-1 font-display text-xl whitespace-nowrap sm:text-2xl">{result[lead].np}–{result[loser].np}</dd>
 				</div>
 				{#if isQuals}
 					<div class="chip rounded-3xl px-3 py-3 sm:px-4">
-						<dt class="text-xs text-ink/75">Ranking pts</dt>
+						<dt class="text-xs text-ink/75">ranking pts</dt>
 						<dd class="mt-1 font-display text-xl whitespace-nowrap sm:text-2xl">{rpOf(lead, result[lead])}–{rpOf(loser, result[loser])}</dd>
 					</div>
 				{:else}
 					<div class="chip rounded-3xl px-3 py-3 sm:px-4">
-						<dt class="text-xs text-ink/75">Penalties</dt>
+						<dt class="text-xs text-ink/75">penalties</dt>
 						<dd class="mt-1 font-display text-xl whitespace-nowrap sm:text-2xl">{result[lead].penaltyByOpp}–{result[loser].penaltyByOpp}</dd>
 					</div>
 				{/if}
@@ -182,7 +182,7 @@
 
 		<!-- Score split, then who played -->
 		<div class="mt-6">
-			<div class="flex h-3.5 gap-1 rounded-full bg-ink/25 p-0.5" role="img" aria-label="Red {result.red.total}, Blue {result.blue.total}">
+			<div class="flex h-3.5 gap-1 rounded-full bg-ink/25 p-0.5" role="img" aria-label="red {result.red.total}, Blue {result.blue.total}">
 				<span class="rounded-full bg-red-al transition-[width] duration-700" style:width="{(result.red.total / Math.max(1, result.red.total + result.blue.total)) * 100}%"></span>
 				<span class="flex-1 rounded-full bg-blue-al"></span>
 			</div>
@@ -198,7 +198,7 @@
 										<span class="font-semibold">{t.number}</span>
 										<span class="text-ink/80">{names.get(t.number) ?? ''}</span>
 									</a>
-									{#if t.number === perspective}<span class="ml-1 rounded-full bg-accent px-1.5 text-xs font-semibold text-white">You</span>{/if}
+									{#if t.number === perspective}<span class="ml-1 rounded-full bg-accent px-1.5 text-xs font-semibold text-white">you</span>{/if}
 									{#if t.surrogate}<span class="ml-1 text-xs text-ink/70">surrogate</span>{/if}
 									{#if t.noShow}<span class="ml-1 text-xs text-ink/70">no show</span>{/if}
 									{#if t.dq}<span class="ml-1 text-xs text-ink/70">DQ</span>{/if}
@@ -216,33 +216,33 @@
 	</section>
 
 	<!-- How the pre-match prediction did -->
-	<section class="card mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:px-6" aria-label="How the prediction did">
+	<section class="card mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:px-6" aria-label="how the prediction did">
 		{#if decided}
 			<span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {favorite === winner ? 'bg-live/15 text-live' : 'bg-warn/15 text-warn'}">
 				{favorite === winner ? '✓ Called it' : '✗ Upset'}
 			</span>
 		{:else}
-			<span class="shrink-0 rounded-full bg-line px-2.5 py-1 text-xs font-semibold text-muted">Tie</span>
+			<span class="shrink-0 rounded-full bg-line px-2.5 py-1 text-xs font-semibold text-muted">tie</span>
 		{/if}
 		<p class="order-last w-full text-sm sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
-			Pre-match favorite <span class="font-semibold {text[favorite]}">{sideLabel[favorite]}</span> at {pct(pFavorite)}.
-			Predicted <span class="text-red-al">{Math.round(p.red.total)}</span>–<span class="text-blue-al">{Math.round(p.blue.total)}</span>,
+			pre-match favorite <span class="font-semibold {text[favorite]}">{sideLabel[favorite]}</span> at {pct(pFavorite)}.
+			predicted <span class="text-red-al">{Math.round(p.red.total)}</span>–<span class="text-blue-al">{Math.round(p.blue.total)}</span>,
 			actual <span class="font-semibold text-red-al">{result.red.np}</span>–<span class="font-semibold text-blue-al">{result.blue.np}</span>
 			<span class="text-muted">(no penalties)</span>
 		</p>
 		<button type="button" onclick={() => (mode = 'prediction')} class="ml-auto shrink-0 text-sm font-medium text-accent hover:underline sm:ml-0">
-			Full prediction →
+			full prediction →
 		</button>
 	</section>
 
 	<div class="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-6">
 		<!-- Points per phase -->
 		<section class="card p-5 sm:p-6">
-			<h2 class="text-lg font-semibold tracking-tight">Points per phase</h2>
+			<h2 class="text-lg font-semibold tracking-tight">points per phase</h2>
 			<p class="mt-1 mb-4 text-sm text-muted">
-				{#if wonPhases.length}{mySide ? 'Your alliance' : sideLabel[resultSide]} outscored {mySide ? 'them' : sideLabel[other(resultSide)]} in {wonPhases.map((e) => `${e.label} (+${e.diff})`).join(', ')}.{/if}
-				{#if lostPhases.length}Behind in {lostPhases.map((e) => `${e.label} (${e.diff})`).join(', ')}.{/if}
-				{#if !wonPhases.length && !lostPhases.length}Level in every phase.{/if}
+				{#if wonPhases.length}{mySide ? 'your alliance' : sideLabel[resultSide]} outscored {mySide ? 'them' : sideLabel[other(resultSide)]} in {wonPhases.map((e) => `${e.label} (+${e.diff})`).join(', ')}.{/if}
+				{#if lostPhases.length}behind in {lostPhases.map((e) => `${e.label} (${e.diff})`).join(', ')}.{/if}
+				{#if !wonPhases.length && !lostPhases.length}level in every phase.{/if}
 			</p>
 			<Chart
 				label="Actual points per scoring phase for each alliance"
@@ -265,8 +265,8 @@
 				{/each}
 				<li class="flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm ring-1 ring-line">
 					<span>
-						<span class="font-medium">Penalty points</span>
-						<span class="block text-xs text-muted">Awarded for the opponent's fouls</span>
+						<span class="font-medium">penalty points</span>
+						<span class="block text-xs text-muted">awarded for the opponent's fouls</span>
 					</span>
 					<span class="flex items-center gap-2">
 						<span class="text-red-al">{result.red.penaltyByOpp}</span>
@@ -277,19 +277,19 @@
 				</li>
 			</ul>
 			<p class="mt-3 px-1 text-xs text-muted">
-				Edges from {mySide ? 'your alliance' : `${sideLabel[resultSide]}`}'s side.
+				edges from {mySide ? 'your alliance' : `${sideLabel[resultSide]}`}'s side.
 			</p>
 		</section>
 
 		<!-- Full scoring breakdown -->
 		<section class="card p-5 sm:p-6">
-			<h2 class="mb-2 text-lg font-semibold tracking-tight">Scoring breakdown</h2>
+			<h2 class="mb-2 text-lg font-semibold tracking-tight">scoring breakdown</h2>
 			<table class="w-full text-sm">
 				<thead>
 					<tr>
-						<th class="eyebrow py-2 text-left font-normal text-muted">Item</th>
-						<th class="eyebrow w-16 py-2 text-right font-normal text-red-al">Red</th>
-						<th class="eyebrow w-16 py-2 text-right font-normal text-blue-al">Blue</th>
+						<th class="eyebrow py-2 text-left font-normal text-muted">item</th>
+						<th class="eyebrow w-16 py-2 text-right font-normal text-red-al">red</th>
+						<th class="eyebrow w-16 py-2 text-right font-normal text-blue-al">blue</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -301,23 +301,23 @@
 						</tr>
 					{/each}
 					<tr class="border-t border-line font-semibold">
-						<td class="py-2 font-sans">Score (no penalties)</td>
+						<td class="py-2 font-sans">score (no penalties)</td>
 						<td class="py-2 text-right">{result.red.np}</td>
 						<td class="py-2 text-right">{result.blue.np}</td>
 					</tr>
 					<tr class="border-t border-line/60">
-						<td class="py-1.5 font-sans">Penalty points from opponent</td>
+						<td class="py-1.5 font-sans">penalty points from opponent</td>
 						<td class="py-1.5 text-right">{result.red.penaltyByOpp}</td>
 						<td class="py-1.5 text-right">{result.blue.penaltyByOpp}</td>
 					</tr>
 					<tr class="border-t border-line font-semibold">
-						<td class="py-2 font-sans">Final score</td>
+						<td class="py-2 font-sans">final score</td>
 						<td class="py-2 text-right {winner === 'red' ? 'text-red-al' : ''}">{result.red.total}</td>
 						<td class="py-2 text-right {winner === 'blue' ? 'text-blue-al' : ''}">{result.blue.total}</td>
 					</tr>
 					{#if isQuals}
 						<tr class="border-t border-line/60">
-							<td class="py-1.5 font-sans">{winner === 'tie' ? 'Tie' : 'Win'} RP</td>
+							<td class="py-1.5 font-sans">{winner === 'tie' ? 'tie' : 'win'} RP</td>
 							{#each sides as side (side)}
 								<td class="py-1.5 text-right">{winner === side ? season.winRp.win : winner === 'tie' ? season.winRp.tie : 0}</td>
 							{/each}
@@ -330,7 +330,7 @@
 							</tr>
 						{/each}
 						<tr class="border-t border-line font-semibold">
-							<td class="py-2 font-sans">Ranking points</td>
+							<td class="py-2 font-sans">ranking points</td>
 							<td class="py-2 text-right">{rpOf('red', result.red)}</td>
 							<td class="py-2 text-right">{rpOf('blue', result.blue)}</td>
 						</tr>
@@ -341,16 +341,16 @@
 
 		<!-- Predicted vs actual, phase by phase -->
 		<section class="card p-5 sm:p-6 lg:col-span-2">
-			<h2 class="text-lg font-semibold tracking-tight">Predicted vs actual</h2>
-			<p class="mt-1 mb-3 text-sm text-muted">Pre-match model, fitted on the matches before this one. No-penalty points.</p>
+			<h2 class="text-lg font-semibold tracking-tight">predicted vs actual</h2>
+			<p class="mt-1 mb-3 text-sm text-muted">pre-match model, fitted on the matches before this one. no-penalty points.</p>
 			<table class="w-full text-sm">
 				<thead>
 					<tr>
-						<th class="eyebrow py-2 text-left font-normal text-muted">Phase</th>
-						<th class="eyebrow py-2 text-right font-normal text-red-al">Red pred.</th>
-						<th class="eyebrow py-2 text-right font-normal text-red-al">Actual</th>
-						<th class="eyebrow py-2 text-right font-normal text-blue-al">Blue pred.</th>
-						<th class="eyebrow py-2 text-right font-normal text-blue-al">Actual</th>
+						<th class="eyebrow py-2 text-left font-normal text-muted">phase</th>
+						<th class="eyebrow py-2 text-right font-normal text-red-al">red pred.</th>
+						<th class="eyebrow py-2 text-right font-normal text-red-al">actual</th>
+						<th class="eyebrow py-2 text-right font-normal text-blue-al">blue pred.</th>
+						<th class="eyebrow py-2 text-right font-normal text-blue-al">actual</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -364,7 +364,7 @@
 						</tr>
 					{/each}
 					<tr class="border-t border-line font-semibold">
-						<td class="py-2.5 font-sans">Total</td>
+						<td class="py-2.5 font-sans">total</td>
 						<td class="py-2.5 text-right text-muted">{num(p.red.total)}</td>
 						<td class="py-2.5 text-right">{result.red.np}</td>
 						<td class="py-2.5 text-right text-muted">{num(p.blue.total)}</td>
@@ -376,16 +376,16 @@
 	</div>
 {:else}
 	<!-- Headline prediction on the page background -->
-	<section class="hero relative text-ink" aria-label="Prediction">
+	<section class="hero relative text-ink" aria-label="prediction">
 		{@render header?.()}
 
 		<div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
 			<div>
 				<p class="text-ink/80">
 					{#if mySide}
-						{result ? 'Before the match, your alliance had' : 'Your alliance wins'}
+						{result ? 'before the match, your alliance had' : 'your alliance wins'}
 					{:else}
-						{result ? 'Before the match, the favorite had' : 'Favorite wins'}
+						{result ? 'before the match, the favorite had' : 'favorite wins'}
 					{/if}
 				</p>
 				<div class="mt-1 flex flex-wrap items-end gap-x-4 gap-y-2">
@@ -400,27 +400,27 @@
 			</div>
 			<dl class="grid grid-cols-3 gap-2 sm:gap-3">
 				<div class="chip rounded-3xl px-3 py-3 sm:px-4">
-					<dt class="text-xs text-ink/75">Predicted</dt>
+					<dt class="text-xs text-ink/75">predicted</dt>
 					<dd class="mt-1 font-display text-xl whitespace-nowrap sm:text-2xl">{Math.round(p.red.total)}–{Math.round(p.blue.total)}</dd>
 				</div>
 				<div class="chip rounded-3xl px-3 py-3 sm:px-4">
-					<dt class="text-xs text-ink/75">Margin</dt>
+					<dt class="text-xs text-ink/75">margin</dt>
 					<dd class="mt-1 font-display text-xl sm:text-2xl">±{num(p.marginSd, 0)}</dd>
 				</div>
 				<div class="chip rounded-3xl px-3 py-3 sm:px-4">
-					<dt class="text-xs text-ink/75">Confidence</dt>
+					<dt class="text-xs text-ink/75">confidence</dt>
 					<dd class="mt-1 font-display text-xl capitalize sm:text-2xl">{p.confidence}</dd>
 				</div>
 			</dl>
 		</div>
 
 		<div class="mt-6">
-			<div class="flex h-3.5 gap-1 rounded-full bg-ink/25 p-0.5" role="img" aria-label="Red {pct(p.pRed)}, Blue {pct(1 - p.pRed)}">
+			<div class="flex h-3.5 gap-1 rounded-full bg-ink/25 p-0.5" role="img" aria-label="red {pct(p.pRed)}, Blue {pct(1 - p.pRed)}">
 				<span class="rounded-full bg-red-al transition-[width] duration-700" style:width="{p.pRed * 100}%"></span>
 				<span class="flex-1 rounded-full bg-blue-al"></span>
 			</div>
 			<div class="mt-2 flex justify-between text-sm font-medium text-ink/90">
-				<span>Red {pct(p.pRed)}</span>
+				<span>red {pct(p.pRed)}</span>
 				<span>{pct(1 - p.pRed)} Blue</span>
 			</div>
 		</div>
@@ -429,14 +429,14 @@
 	<div class="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-6">
 		<!-- Where it's decided -->
 		<section class="card p-5 sm:p-6">
-			<h2 class="text-lg font-semibold tracking-tight">Where it's decided</h2>
+			<h2 class="text-lg font-semibold tracking-tight">where it's decided</h2>
 			<p class="mt-1 mb-4 text-sm text-muted">
 				{#if mySide}
-					{#if ahead.length}Stronger in {ahead.map((e) => `${e.label} (+${num(e.diff, 0)})`).join(', ')}.{/if}
-					{#if behind.length}Weaker in {behind.map((e) => `${e.label} (${num(e.diff, 0)})`).join(', ')}.{/if}
-					{#if !ahead.length && !behind.length}Even across every phase.{/if}
+					{#if ahead.length}stronger in {ahead.map((e) => `${e.label} (+${num(e.diff, 0)})`).join(', ')}.{/if}
+					{#if behind.length}weaker in {behind.map((e) => `${e.label} (${num(e.diff, 0)})`).join(', ')}.{/if}
+					{#if !ahead.length && !behind.length}even across every phase.{/if}
 				{:else}
-					Predicted points per phase.
+					predicted points per phase.
 				{/if}
 			</p>
 			<Chart
@@ -465,10 +465,10 @@
 
 		<!-- Score distribution -->
 		<section class="card p-5 sm:p-6">
-			<h2 class="text-lg font-semibold tracking-tight">Score range</h2>
+			<h2 class="text-lg font-semibold tracking-tight">score range</h2>
 			<p class="mt-1 mb-4 text-sm text-muted">
-				Likely scores for each alliance. More overlap means a closer match.
-				<a href="/stats#predictions" class="whitespace-nowrap text-accent hover:underline">How predictions work</a>
+				likely scores for each alliance. more overlap means a closer match.
+				<a href="/stats#predictions" class="whitespace-nowrap text-accent hover:underline">how predictions work</a>
 			</p>
 			<Chart
 				label="Overlapping predicted score distributions for red and blue"
