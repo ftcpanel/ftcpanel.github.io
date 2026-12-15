@@ -11,7 +11,8 @@
 		"build": "node build.mjs",
 		"check": "tsc --noEmit -p .",
 		"test": "vitest run",
-		"ingest": "node --enable-source-maps dist/ingest.js"
+		"ingest": "node --enable-source-maps dist/ingest.js",
+		"lab": "node build.mjs && node --enable-source-maps dist/lab.js"
 	},
 	"dependencies": {
 		"better-sqlite3": "^13.2.0"
