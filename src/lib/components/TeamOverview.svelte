@@ -14,6 +14,7 @@
 	import type { Snippet } from 'svelte';
 	import { createQueries, createQuery } from '@tanstack/svelte-query';
 	import { EventMatchesQuery } from '#lib/api/queries.ts';
+	import AdvancedTiles from '#lib/components/AdvancedTiles.svelte';
 	import AdvancementPath from '#lib/components/AdvancementPath.svelte';
 	import EventCard from '#lib/components/EventCard.svelte';
 	import HeroChart from '#lib/components/HeroChart.svelte';
@@ -23,6 +24,8 @@
 	import TeamRpCard from '#lib/components/TeamRpCard.svelte';
 	import { computePowerRatings } from '#lib/model/powerRatings.ts';
 	import { num, place, record } from '#lib/format.ts';
+	import { ADV_METRICS, type AdvValues } from '#lib/model/advanced.ts';
+	import { homeRegion } from '#lib/regions.ts';
 	import { acquireLiveEvent, type LiveEvent } from '#lib/live/liveEvent.svelte.ts';
 	import { oprHistory } from '#lib/model/oprHistory.ts';
 	import { rankHistory } from '#lib/model/rankHistory.ts';
@@ -55,7 +58,7 @@
 		liveEvent
 			? played
 					.filter((e) => e.event.code !== liveEvent.event.code && e.event.start < liveEvent.event.start)
-					.map((e) => ({ name: e.event.name, start: e.event.start, stats: e.stats! }))
+					.map((e) => ({ name: e.event.name, start: e.event.start, stats: e.stats!, adv: advByEvent.get(e.event.code) ?? null }))
 			: []
 	);
 	const qs = $derived(t?.quickStats);
@@ -115,12 +118,16 @@
 		const startOf = new Map(sources.map((s) => [s.code, s.start]));
 		return oprHistory(number, sources).map((p) => ({ ...p, start: startOf.get(p.event)! }));
 	});
-	/** RP OPR at each event whose matches have loaded (fitted like OPR on quals, in the browser). */
-	const rpOprByEvent = $derived.by(() => {
-		const out = new Map<string, number>();
+	/**
+	 * Advanced stats at each event whose matches have loaded: RS from FTC Scout, the rest fitted on
+	 * quals in the browser, exactly as the event page does.
+	 */
+	const advByEvent = $derived.by(() => {
+		const out = new Map<string, AdvValues>();
+		const rs = new Map(played.map((e) => [e.event.code, e.stats!.rs]));
 		const add = (code: string, matches: ReturnType<typeof normalizeMatch>[]) => {
-			const v = computePowerRatings(matches, [], 'quals', undefined, season).get(number)?.rpOpr;
-			if (v !== undefined && Number.isFinite(v)) out.set(code, v);
+			const r = computePowerRatings(matches, [], 'quals', undefined, season).get(number);
+			if (r && r.matches > 0) out.set(code, { rs: rs.get(code) ?? NaN, rpOpr: r.rpOpr, dpr: r.dpr, adjDpr: r.adjDpr, ccwm: r.ccwm });
 		};
 		pastEvents.forEach((e, i) => {
 			const m = pastMatches[i]?.data?.eventByCode?.matches;
@@ -129,6 +136,17 @@
 		if (focusCode && focusFeed?.info) add(focusCode, focusFeed.matches);
 		return out;
 	});
+	/** RP OPR per event, for the ranking points card. */
+	const rpOprByEvent = $derived(
+		new Map([...advByEvent].filter(([, v]) => Number.isFinite(v.rpOpr)).map(([code, v]) => [code, v.rpOpr]))
+	);
+	const home = $derived(homeRegion(events.map((e) => e.event)));
+	const advLocal = $derived(
+		played.flatMap((e) => {
+			const adv = advByEvent.get(e.event.code);
+			return adv ? [{ code: e.event.code, name: e.event.name, adv }] : [];
+		})
+	);
 	/** Falls back to one point per event while matches load (or if they fail). */
 	const oprChart = $derived.by(() => {
 		if (oprPoints && oprPoints.length >= 2) {
@@ -214,6 +232,16 @@
 			{/if}
 		</section>
 
+		{#if !team.isPending && played.length}
+			<section aria-labelledby="adv-h">
+				<h2 id="adv-h" class="sr-only">advanced stats</h2>
+				<AdvancedTiles team={number} season={CURRENT_SEASON} region={home} local={advLocal} />
+				<p class="mt-2 px-1 text-xs text-ink/70">
+					best event this season for each stat (lowest for DPR and adj DPR), ranked against every team's best. hover a tile for what it means.
+				</p>
+			</section>
+		{/if}
+
 		{#if liveEvent}
 			<TeamEventLive team={number} event={liveEvent.event} feed={focusFeed} {previous} />
 		{/if}
@@ -250,9 +278,15 @@
 				{#each events as e (e.event.code)}
 					<EventCard event={e.event}>
 						{#if e.stats}
+							{@const adv = advByEvent.get(e.event.code)}
 							<p class="mt-1 text-sm">
-								rank <span class="font-semibold">{e.stats.rank}</span> · {record(e.stats)} · OPR {num(e.stats.oprNp)}{#if rpOprByEvent.has(e.event.code)}&nbsp;· RP OPR {num(rpOprByEvent.get(e.event.code), 2)}{/if}
+								rank <span class="font-semibold">{e.stats.rank}</span> · {record(e.stats)} · OPR {num(e.stats.oprNp)}
 							</p>
+							{#if e.stats.played > 0}
+								<p class="mt-0.5 text-xs text-muted">
+									{#each ADV_METRICS as m, i (m.key)}{i ? ' · ' : ''}<span class="whitespace-nowrap" title={m.title}>{m.label}&nbsp;<span class="text-ink">{num(m.key === 'rs' ? e.stats.rs : adv?.[m.key], m.digits)}</span></span>{/each}
+								</p>
+							{/if}
 						{/if}
 					</EventCard>
 				{:else}

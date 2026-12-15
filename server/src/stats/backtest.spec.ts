@@ -35,7 +35,8 @@ function season(): SeasonData {
 					penaltyByOpp: 0,
 					components: comp(mine),
 					oppTotal: np(theirs),
-					region: 'R1'
+					region: 'R1',
+					rp: {}
 				});
 			}
 		}

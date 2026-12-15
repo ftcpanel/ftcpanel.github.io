@@ -35,7 +35,8 @@ export interface Prediction {
 /** "Experienced" slice of the backtest: every team on the field had played at least this many matches. */
 export const EXPERIENCED_MIN_MATCHES = 5;
 
-function toMatchRows(rows: AllianceRow[]): MatchRow[] {
+/** One event's alliance rows as the site's MatchRow (only the fields the models read), in play order. */
+export function toMatchRows(rows: AllianceRow[]): MatchRow[] {
 	const byMatch = new Map<number, { red?: AllianceRow; blue?: AllianceRow }>();
 	for (const a of rows) {
 		const m = byMatch.get(a.matchId) ?? {};
@@ -44,7 +45,7 @@ function toMatchRows(rows: AllianceRow[]): MatchRow[] {
 	}
 	const side = (a: AllianceRow) => ({
 		teams: a.teams.map((number) => ({ number, noShow: false, surrogate: false, dq: false })),
-		score: { total: a.total, np: a.np, components: a.components }
+		score: { total: a.total, np: a.np, penaltyByOpp: a.penaltyByOpp, components: a.components, rp: a.rp ?? {}, breakdown: [], tiebreakers: [] }
 	});
 	return [...byMatch.entries()]
 		.filter(([, m]) => m.red && m.blue)

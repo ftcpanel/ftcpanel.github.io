@@ -142,6 +142,7 @@
 						matches={feed.matches}
 						rankings={feed.rankings}
 						predictions={feed.predictions}
+						power={feed.powerRatings}
 						eventPath="/events/{season}/{code}"
 					/>
 				{/if}

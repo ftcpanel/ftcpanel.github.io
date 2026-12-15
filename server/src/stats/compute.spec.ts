@@ -28,7 +28,8 @@ const alliance = (matchId: number, color: 'red' | 'blue', teams: number[], penal
 	penaltyByOpp,
 	components: { auto: 10, teleop: 30, endgame: 10 },
 	oppTotal: 50,
-	region: 'R'
+	region: 'R',
+	rp: {}
 });
 
 const te = (team: number, oprNp: number, auto: number, qualPlayed = 6): TeamEventRow => ({
@@ -38,7 +39,8 @@ const te = (team: number, oprNp: number, auto: number, qualPlayed = 6): TeamEven
 	region: 'R',
 	qualPlayed,
 	oprNp,
-	opr: { auto, teleop: oprNp - auto, endgame: 0 }
+	opr: { auto, teleop: oprNp - auto, endgame: 0 },
+	rs: null
 });
 
 describe('leaders', () => {

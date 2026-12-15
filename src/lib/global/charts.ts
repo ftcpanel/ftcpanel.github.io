@@ -123,14 +123,22 @@ function clickableBars(t: ChartTheme, counts: number[], color: string) {
 }
 
 /** Histogram of each team's best OPR for one metric, with percentile markers and the best team. */
-export function oprHistogram(t: ChartTheme, d: OprHistogram, what = 'OPR'): EChartsCoreOption {
+export function oprHistogram(
+	t: ChartTheme,
+	d: OprHistogram,
+	what = 'OPR',
+	/** `lower`: lower is better (DPR), so "top" marks sit at the low percentiles. `clickable`: bars open a drill-down. */
+	opts: { lower?: boolean; clickable?: boolean } = {}
+): EChartsCoreOption {
 	const labels = d.bins.map((b) => binLabel(b.from, d.binWidth));
 	const at = (v: number) => labels[binIndex(d.bins, d.binWidth, v)];
+	const p = d.percentiles;
 	const marks: [string, number][] = [
-		['median', d.percentiles.p50],
-		['top 25%', d.percentiles.p75],
-		['top 10%', d.percentiles.p90]
+		['median', p.p50],
+		['top 25%', opts.lower ? p.p25 : p.p75],
+		['top 10%', opts.lower ? p.p10 : p.p90]
 	];
+	const hint = opts.clickable === false ? '' : '<br><span style="opacity:.7">click to see them</span>';
 	return {
 		...baseOption(t),
 		grid: { ...grid, top: 34 },
@@ -138,7 +146,7 @@ export function oprHistogram(t: ChartTheme, d: OprHistogram, what = 'OPR'): ECha
 			...baseOption(t).tooltip,
 			trigger: 'axis',
 			formatter: (items: { dataIndex: number; value: number }[]) =>
-				`<b>${what} ${labels[items[0].dataIndex]}</b><br>${items[0].value} teams<br><span style="opacity:.7">click to see them</span>`
+				`<b>${what} ${labels[items[0].dataIndex]}</b><br>${items[0].value} teams${hint}`
 		},
 		xAxis: { ...catAxis(t, labels), axisLabel: { ...axisStyle(t).axisLabel, formatter: (v: string) => v.split('–')[0] } },
 		yAxis: valAxis(t),

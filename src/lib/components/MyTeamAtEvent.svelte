@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { clock, num, pct, record } from '#lib/format.ts';
+	import { ADV_METRICS } from '#lib/model/advanced.ts';
 	import type { MatchPrediction } from '#lib/model/matchup.ts';
+	import type { PowerRatings } from '#lib/model/powerRatings.ts';
 	import type { AllianceColor, MatchRow, RankingRow } from '#lib/types.ts';
 	import Icon from './Icon.svelte';
 	import Ring from './Ring.svelte';
@@ -10,6 +12,7 @@
 		matches,
 		rankings,
 		predictions,
+		power,
 		eventPath
 	}: {
 		team: number;
@@ -17,6 +20,8 @@
 		rankings: RankingRow[];
 		/** LiveEvent.predictions: live for upcoming matches, pre-match for played ones. */
 		predictions: Map<number, MatchPrediction>;
+		/** LiveEvent.powerRatings: RP OPR, DPR, adj DPR and CWM fitted on this event's quals. */
+		power?: Map<number, PowerRatings>;
 		eventPath: string;
 	} = $props();
 
@@ -60,7 +65,11 @@
 				<p class="mt-2 font-display text-5xl leading-none text-accent">
 					{row.stats.rank}<span class="text-xl text-muted">/{ranked}</span>
 				</p>
-				<p class="mt-3 text-sm text-muted">{record(row.stats)} · RS {num(row.stats.rs, 2)}</p>
+				{@const pr = power?.get(team)}
+				<p class="mt-3 text-sm text-muted">{record(row.stats)} · OPR {num(row.stats.oprNp)}</p>
+				<p class="mt-0.5 text-xs text-muted">
+					{#each ADV_METRICS as m, i (m.key)}{i ? ' · ' : ''}<span class="whitespace-nowrap" title={m.title}>{m.label}&nbsp;<span class="text-ink">{num(m.key === 'rs' ? row.stats.rs : pr?.[m.key], m.digits)}</span></span>{/each}
+				</p>
 			{:else}
 				<p class="mt-2 text-lg font-medium text-muted">not ranked yet</p>
 			{/if}

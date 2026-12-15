@@ -14,7 +14,7 @@
 		rows: RankingRow[];
 		season: SeasonInfo;
 		highlight?: number | null;
-		/** DPR / adjusted DPR / CCWM per team, computed client-side (src/lib/model/powerRatings.ts). */
+		/** DPR / adjusted DPR / CWM per team, computed client-side (src/lib/model/powerRatings.ts). */
 		ratings?: Map<number, PowerRatings>;
 	} = $props();
 
@@ -27,7 +27,7 @@
 		{ key: 'rpOpr', label: 'RP OPR', title: 'ranking points this team adds to its alliance per qual match (win/tie RP plus bonus RPs), fitted like OPR.' },
 		{ key: 'dpr', label: 'DPR', title: 'defensive power rating: estimated opponent points allowed (no penalties). lower is better.' },
 		{ key: 'adjDpr', label: 'adj DPR', title: 'opponent points allowed beyond what their OPR predicts. negative is better.' },
-		{ key: 'ccwm', label: 'CCWM', title: 'calculated contribution to winning margin (no penalties).' }
+		{ key: 'ccwm', label: 'CWM', title: 'contribution to winning margin (no penalties).' }
 	];
 	let sortKey = $state<SortKey>('rank');
 	let desc = $state(false);

@@ -19,6 +19,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { query } from '#lib/api/client.ts';
 	import { TeamScopeRanksQuery } from '#lib/api/queries.ts';
+	import AdvancedTiles from '#lib/components/AdvancedTiles.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { teamQueryOptions } from '#lib/components/TeamOverview.svelte';
 	import { num, place } from '#lib/format.ts';
@@ -175,6 +176,9 @@
 						<p class="text-xs text-muted">#{tile.stat.rank.toLocaleString()} worldwide</p>
 					</div>
 				{/each}
+			</div>
+			<div class="mt-3">
+				<AdvancedTiles team={number} season={CURRENT_SEASON} {region} compact />
 			</div>
 
 			<ul class="mt-4 flex flex-wrap gap-2" aria-label="season OPR rank by area">

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { createQueries } from '@tanstack/svelte-query';
+	import { createQueries, createQuery } from '@tanstack/svelte-query';
+	import { ratingsQueryOptions } from '#lib/api/ratings.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { query } from '#lib/api/client.ts';
@@ -36,6 +37,7 @@
 		if (!teams.includes(n)) setTeams([...teams, n].slice(0, MAX_COMPARE));
 	}
 
+	const ratings = createQuery(() => ratingsQueryOptions(CURRENT_SEASON));
 	const teamResults = createQueries(() => ({ queries: teams.map((n) => teamQueryOptions(n)) }));
 
 	const columns = $derived(
@@ -153,10 +155,10 @@
 				<p class="card p-5 text-sm text-red-al">couldn't load team {c.number}: {c.error}</p>
 			{/each}
 
-			<CompareTable columns={shown} {season} />
+			<CompareTable columns={shown} {season} ratings={ratings.data ?? null} />
 
 			{#if loaded.length > 0}
-				<CompareCharts teams={loaded} {season} />
+				<CompareCharts teams={loaded} {season} ratings={ratings.data ?? null} />
 			{:else}
 				<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 					<div class="card h-80 animate-pulse"></div>

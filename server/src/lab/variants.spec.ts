@@ -35,7 +35,8 @@ function fixture() {
 					region: null,
 					qualPlayed: 5,
 					oprNp: strength.get(team)! * (0.8 + 0.1 * k),
-					opr: { auto: strength.get(team)! * 0.3, teleop: strength.get(team)! * 0.6, endgame: 0 }
+					opr: { auto: strength.get(team)! * 0.3, teleop: strength.get(team)! * 0.6, endgame: 0 },
+					rs: null
 				}));
 	const ctx: EventContext = {
 		season: 2026,

@@ -4,6 +4,7 @@
 	import MyTeamAtEvent from '#lib/components/MyTeamAtEvent.svelte';
 	import { dateRange, num } from '#lib/format.ts';
 	import type { LiveEvent } from '#lib/live/liveEvent.svelte.ts';
+	import { ADV_METRICS, blankAdv, type AdvValues } from '#lib/model/advanced.ts';
 	import { seasonInfo } from '#lib/seasons/index.ts';
 	import type { TeamEventStats } from '#lib/types.ts';
 
@@ -18,32 +19,47 @@
 		event: { season: number; code: string; name: string; start: string; end: string };
 		/** Live feed for `event`; null until acquired. */
 		feed: LiveEvent | null;
-		/** The team's earlier events this season with results, oldest first. */
-		previous: { name: string; start: string; stats: TeamEventStats }[];
+		/** The team's earlier events this season with results, oldest first (advanced stats fitted from their matches). */
+		previous: { name: string; start: string; stats: TeamEventStats; adv: AdvValues | null }[];
 	} = $props();
 
 	const eventPath = $derived(`/events/${event.season}/${event.code}`);
 	const loaded = $derived(feed?.info != null);
 	const row = $derived(feed?.rankings.find((r) => r.team === team) ?? null);
 	const now = $derived(row?.stats ?? null);
+	const nowAdv = $derived.by((): AdvValues => {
+		const r = feed?.powerRatings.get(team);
+		return { ...blankAdv(), ...(r ? { rpOpr: r.rpOpr, dpr: r.dpr, adjDpr: r.adjDpr, ccwm: r.ccwm } : {}), rs: now?.rs ?? NaN };
+	});
 	const last = $derived(previous.at(-1) ?? null);
 
-	type Metric = { label: string; get: (s: TeamEventStats) => number };
+	type Source = { stats: TeamEventStats; adv: AdvValues | null };
+	type Metric = { label: string; title?: string; digits: number; lower: boolean; get: (s: Source) => number };
 	const metrics = $derived<Metric[]>([
-		{ label: 'total OPR', get: (s) => s.oprNp },
-		...seasonInfo(event.season).components.map((c) => ({ label: c.label, get: (s: TeamEventStats) => s.opr[c.key] ?? NaN })),
-		{ label: 'avg score', get: (s) => s.avgNp }
+		{ label: 'total OPR', digits: 1, lower: false, get: (s) => s.stats.oprNp },
+		...seasonInfo(event.season).components.map((c) => ({ label: c.label, digits: 1, lower: false, get: (s: Source) => s.stats.opr[c.key] ?? NaN })),
+		{ label: 'avg score', digits: 1, lower: false, get: (s) => s.stats.avgNp },
+		...ADV_METRICS.map((m) => ({
+			label: m.label,
+			title: m.title,
+			digits: m.digits,
+			lower: m.lower,
+			get: (s: Source) => (m.key === 'rs' ? s.stats.rs : (s.adv?.[m.key] ?? NaN))
+		}))
 	]);
 	/** Best value of a metric over all earlier events (only meaningful with 2+). */
 	const bestBefore = (m: Metric) => {
-		const vals = previous.map((p) => m.get(p.stats)).filter((v) => !Number.isNaN(v));
-		return vals.length ? Math.max(...vals) : NaN;
+		const vals = previous.map((p) => m.get(p)).filter((v) => Number.isFinite(v));
+		return vals.length ? (m.lower ? Math.min(...vals) : Math.max(...vals)) : NaN;
 	};
 	const rows = $derived(
 		metrics.map((m) => ({
 			label: m.label,
-			now: now ? m.get(now) : NaN,
-			last: last ? m.get(last.stats) : NaN,
+			title: m.title,
+			digits: m.digits,
+			lower: m.lower,
+			now: now ? m.get({ stats: now, adv: nowAdv }) : NaN,
+			last: last ? m.get(last) : NaN,
 			best: previous.length >= 2 ? bestBefore(m) : NaN
 		}))
 	);
@@ -51,16 +67,19 @@
 		new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 </script>
 
-{#snippet delta(value: number, before: number)}
+{#snippet delta(value: number, before: number, digits: number, lower: boolean)}
 	{@const d = value - before}
+	{@const eps = digits >= 2 ? 0.005 : 0.05}
+	{@const good = lower ? d <= -eps : d >= eps}
+	{@const bad = lower ? d >= eps : d <= -eps}
 	{#if Number.isNaN(d)}
 		<span class="block font-semibold text-muted">–</span>
 	{:else}
-		<span class="block font-semibold whitespace-nowrap {d >= 0.05 ? 'text-live' : d <= -0.05 ? 'text-warn' : 'text-muted'}">
-			{d >= 0.05 ? '▲ +' : d <= -0.05 ? '▼ −' : '±'}{num(Math.abs(d))}
+		<span class="block font-semibold whitespace-nowrap {good ? 'text-live' : bad ? 'text-warn' : 'text-muted'}">
+			{d >= eps ? '▲ +' : d <= -eps ? '▼ −' : '±'}{num(Math.abs(d), digits)}
 		</span>
 	{/if}
-	<span class="block text-xs whitespace-nowrap text-muted">from {num(before)}</span>
+	<span class="block text-xs whitespace-nowrap text-muted">from {num(before, digits)}</span>
 {/snippet}
 
 <section class="space-y-3 sm:space-y-4" aria-label="at {event.name}">
@@ -83,7 +102,7 @@
 		</div>
 	{:else}
 		{#if row}
-			<MyTeamAtEvent {team} matches={feed.matches} rankings={feed.rankings} predictions={feed.predictions} {eventPath} />
+			<MyTeamAtEvent {team} matches={feed.matches} rankings={feed.rankings} predictions={feed.predictions} power={feed.powerRatings} {eventPath} />
 		{:else}
 			<p class="card p-5 text-sm text-muted">{team} isn't on this event's team list.</p>
 		{/if}
@@ -111,10 +130,10 @@
 				<tbody class="divide-y divide-line">
 					{#each rows as r (r.label)}
 						<tr>
-							<th class="py-2.5 pr-2 text-left font-medium">{r.label}</th>
-							<td class="py-2.5 text-right font-display text-xl">{num(r.now)}</td>
-							{#if last}<td class="py-2.5 pl-3 text-right">{@render delta(r.now, r.last)}</td>{/if}
-							{#if previous.length >= 2}<td class="py-2.5 pl-3 text-right">{@render delta(r.now, r.best)}</td>{/if}
+							<th class="py-2.5 pr-2 text-left font-medium" title={r.title}>{r.label}</th>
+							<td class="py-2.5 text-right font-display text-xl">{num(r.now, r.digits)}</td>
+							{#if last}<td class="py-2.5 pl-3 text-right">{@render delta(r.now, r.last, r.digits, r.lower)}</td>{/if}
+							{#if previous.length >= 2}<td class="py-2.5 pl-3 text-right">{@render delta(r.now, r.best, r.digits, r.lower)}</td>{/if}
 						</tr>
 					{/each}
 				</tbody>
