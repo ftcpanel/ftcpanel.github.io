@@ -71,6 +71,14 @@
 						>
 					</p>
 					<BuildInfo />
+					<p class="text-xs text-muted">
+						<a
+							class="font-mono underline decoration-line underline-offset-2 transition hover:text-ink hover:decoration-current"
+							href="https://0rwx.com/"
+							target="_blank"
+							rel="noreferrer">AI:W</a
+						>
+					</p>
 				</footer>
 			</main>
 		</div>
