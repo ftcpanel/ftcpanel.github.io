@@ -19,7 +19,7 @@ import type { SnapshotManifest } from '../snapshot.ts';
 import { predictSeason, type Prediction } from '../stats/backtest.ts';
 import { loadSeason } from '../stats/load.ts';
 import { ENGINES, engineByName } from './engines.ts';
-import { score, type EngineScore } from './metrics.ts';
+import { compare, score, type EngineScore, type PairedDelta } from './metrics.ts';
 
 const DEFAULT_URL = 'https://ftc.hunterdorrill.xyz/api/v1/raw/';
 
@@ -35,6 +35,8 @@ const { values: args } = parseArgs({
 		since: { type: 'string' },
 		until: { type: 'string' },
 		json: { type: 'string' },
+		// Paired Brier / log-loss deltas vs this engine (default: the first one listed).
+		baseline: { type: 'string' },
 		list: { type: 'boolean', default: false }
 	}
 });
@@ -71,10 +73,14 @@ function filter(preds: Prediction[]): Prediction[] {
 	);
 }
 
-function table(rows: { engine: string; ms: number; s: EngineScore }[]) {
-	const head = ['engine', 'matches', 'accuracy', 'brier', 'log loss', 'ECE', 'fav skew', 'score bias', 'score MAE', 'time'];
+type ResultRow = { engine: string; ms: number; s: EngineScore; d?: PairedDelta };
+
+function table(rows: ResultRow[], baseline: string) {
+	const head = ['engine', 'matches', 'accuracy', 'brier', 'log loss', 'ECE', 'fav skew', 'score bias', 'score MAE', `Δbrier vs ${baseline}`, 'Δlog loss', 'time'];
+	const delta = (x: number | undefined, ci: number | undefined) =>
+		x === undefined || ci === undefined ? '–' : `${x > 0 ? '+' : ''}${x.toFixed(4)} ±${ci.toFixed(4)}`;
 	const f = (n: number, d = 3) => (Number.isFinite(n) ? n.toFixed(d) : '–');
-	const body = rows.map(({ engine, ms, s }) => [
+	const body = rows.map(({ engine, ms, s, d }) => [
 		engine,
 		String(s.decided),
 		`${f(s.accuracy, 2)}%`,
@@ -84,6 +90,8 @@ function table(rows: { engine: string; ms: number; s: EngineScore }[]) {
 		`${s.favoriteSkew > 0 ? '+' : ''}${f(s.favoriteSkew, 2)} pp`,
 		f(s.scoreBias, 2),
 		f(s.scoreMae, 2),
+		delta(d?.brier, d?.brierCi),
+		delta(d?.logLoss, d?.logLossCi),
 		`${(ms / 1000).toFixed(1)} s`
 	]);
 	const widths = head.map((h, i) => Math.max(h.length, ...body.map((r) => r[i].length)));
@@ -106,7 +114,7 @@ async function main() {
 	db.close();
 	console.error(`season ${args.season}: ${data.alliances.length / 2} matches, ${data.events.size} events${args.region ? `, region ${args.region}` : ''}`);
 
-	const rows: { engine: string; ms: number; s: EngineScore }[] = [];
+	const rows: ResultRow[] = [];
 	const all: Record<string, Prediction[]> = {};
 	for (const engine of engines) {
 		const t = performance.now();
@@ -117,7 +125,9 @@ async function main() {
 	// Engines may skip different matches; say so, since scores on different sets aren't comparable.
 	const counts = new Set(rows.map((r) => r.s.predicted));
 	if (counts.size > 1) console.error('note: engines predicted different numbers of matches');
-	table(rows);
+	const baseline = args.baseline ?? engines[0].name;
+	if (all[baseline]) for (const r of rows) if (r.engine !== baseline) r.d = compare(all[baseline], all[r.engine]);
+	table(rows, baseline);
 	if (args.json) {
 		writeFileSync(args.json, JSON.stringify({ args, scores: rows, predictions: all }));
 		console.error(`wrote ${args.json}`);

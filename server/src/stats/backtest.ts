@@ -4,7 +4,7 @@
 // called x/y", across the whole season.
 
 import { ENGINES } from '../lab/engines.ts';
-import type { Engine } from '../lab/engine.ts';
+import type { Engine, SeasonResult } from '../lab/engine.ts';
 import type { MatchRow } from '../../../src/lib/types.ts';
 import { round, weekStart } from './math.ts';
 import type { AllianceRow, SeasonData, TeamEventRow, TeamRef } from './types.ts';
@@ -78,6 +78,22 @@ export function predictSeason(data: SeasonData, engine: Engine = ENGINES[0], opt
 		else byEvent.set(a.event, [a]);
 	}
 
+	// All alliance results by day, for engines that rate teams season-wide (only days before an event).
+	const season: SeasonResult[] = data.alliances
+		.filter((a) => a.teams.length)
+		.map((a) => ({ date: a.playedAt.slice(0, 10), teams: a.teams, np: a.np, components: a.components }))
+		.sort((a, b) => a.date.localeCompare(b.date));
+	const seasonBefore = (start: string) => {
+		let lo = 0;
+		let hi = season.length;
+		while (lo < hi) {
+			const mid = (lo + hi) >> 1;
+			if (season[mid].date < start) lo = mid + 1;
+			else hi = mid;
+		}
+		return season.slice(0, lo);
+	};
+
 	const out: Prediction[] = [];
 	for (const [code, rows] of byEvent) {
 		const meta = data.events.get(code);
@@ -92,7 +108,8 @@ export function predictSeason(data: SeasonData, engine: Engine = ENGINES[0], opt
 			components,
 			teams,
 			// Strictly before: an event's own final stats would leak its results into the prior.
-			history: (team) => (byTeam.get(team) ?? []).filter((e) => e.end < start)
+			history: (team) => (byTeam.get(team) ?? []).filter((e) => e.end < start),
+			seasonBefore: () => seasonBefore(start)
 		});
 		for (let i = 0; i < matches.length; i++) {
 			const m = matches[i];

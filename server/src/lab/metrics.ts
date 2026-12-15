@@ -46,3 +46,58 @@ export function score(preds: Prediction[]): EngineScore {
 		scoreMae: mean(errors.map(Math.abs))
 	};
 }
+
+export interface PairedDelta {
+	/** Matches both engines predicted (decided only). */
+	matches: number;
+	/** Mean (engine − baseline); negative = engine better. */
+	brier: number;
+	logLoss: number;
+	/** Half-width of a 95% interval from a bootstrap over events (matches at one event aren't independent). */
+	brierCi: number;
+	logLossCi: number;
+}
+
+/** Brier and log-loss differences vs a baseline on the matches both predicted, with event-clustered bootstrap CIs. */
+export function compare(base: Prediction[], preds: Prediction[], resamples = 1000): PairedDelta {
+	const key = (p: Prediction) => `${p.event}|${p.label}`;
+	const baseBy = new Map(base.map((p) => [key(p), p]));
+	const clamp = (p: number) => Math.min(1 - 1e-6, Math.max(1e-6, p));
+	const ll = (p: Prediction) => -Math.log(p.winner === 'red' ? clamp(p.pRed) : 1 - clamp(p.pRed));
+	const br = (p: Prediction) => (p.pRed - (p.winner === 'red' ? 1 : 0)) ** 2;
+	const events = new Map<string, { n: number; b: number; l: number }>();
+	for (const p of preds) {
+		const q = baseBy.get(key(p));
+		if (!q || p.winner === 'tie') continue;
+		const e = events.get(p.event) ?? { n: 0, b: 0, l: 0 };
+		e.n++;
+		e.b += br(p) - br(q);
+		e.l += ll(p) - ll(q);
+		events.set(p.event, e);
+	}
+	const list = [...events.values()];
+	const agg = (xs: typeof list) => {
+		let n = 0, b = 0, l = 0;
+		for (const x of xs) (n += x.n), (b += x.b), (l += x.l);
+		return { n, b: b / n, l: l / n };
+	};
+	const point = agg(list);
+	// Deterministic LCG so reruns print the same intervals.
+	let seed = 12345;
+	const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+	const bs: { b: number; l: number }[] = [];
+	for (let r = 0; r < resamples && list.length; r++) {
+		bs.push(agg(Array.from(list, () => list[Math.floor(rand() * list.length)])));
+	}
+	const sd = (xs: number[]) => {
+		const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+		return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, xs.length - 1));
+	};
+	return {
+		matches: point.n,
+		brier: point.b,
+		logLoss: point.l,
+		brierCi: 1.96 * sd(bs.map((x) => x.b)),
+		logLossCi: 1.96 * sd(bs.map((x) => x.l))
+	};
+}
