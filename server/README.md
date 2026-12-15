@@ -140,7 +140,14 @@ Pushes to `main` still deploy the website to GitHub Pages as before.
 
 ## Operations
 
-- Logs: `journalctl -u ftcpanel-ingest-quick -f`
+- Logs: every service writes to the journal under its own name.
+  - `journalctl -u ftcpanel-ingest-quick -f` follows the 5-minute runs (one "listed / to refresh" line and one "done" line each).
+  - `journalctl -u ftcpanel-ingest-full -f` follows the backfill / nightly run, with a progress line every 25 events.
+  - `journalctl -u ftcpanel-update -n 50` shows the last code update (commits pulled, npm, build).
+  - `journalctl -u 'ftcpanel-*' -p warning --since today` shows only problems: failed events and rate limits are
+    warnings, crashes and failed updates are errors. A quick run skipped because another run held the lock logs
+    "flock: failed to get lock".
+  - `systemctl status ftcpanel-ingest-quick` shows whether the last run failed.
 - Run history: `sqlite3 /srv/ftcpanel/data/stats.db 'select * from ingest_runs order by id desc limit 10'`
 - Rebuild everything from FTC Scout: `sudo systemctl stop ftcpanel-ingest-quick.timer`,
   `sudo rm /srv/ftcpanel/data/stats.db*`, `sudo systemctl start ftcpanel-ingest-full`, then start the timer again.

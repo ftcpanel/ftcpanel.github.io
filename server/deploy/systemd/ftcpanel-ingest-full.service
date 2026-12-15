@@ -5,6 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+# Output goes to the journal: journalctl -u ftcpanel-ingest-full (-f to follow, -p warning for problems only).
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ftcpanel-ingest-full
 User=ftcpanel
 Group=ftcpanel
 WorkingDirectory=/srv/ftcpanel/app/server
@@ -12,7 +16,7 @@ Environment=NODE_ENV=production
 Environment=FTCPANEL_DB=/srv/ftcpanel/data/stats.db
 Environment=FTCPANEL_OUT=/srv/ftcpanel/public-api/v1
 # Waits for a running quick run (at most a few minutes) instead of skipping.
-ExecStart=/usr/bin/flock --wait 600 /srv/ftcpanel/data/ingest.lock /usr/bin/node --enable-source-maps dist/ingest.js --mode=full
+ExecStart=/usr/bin/flock --verbose --wait 600 /srv/ftcpanel/data/ingest.lock /usr/bin/node --enable-source-maps dist/ingest.js --mode=full
 TimeoutStartSec=2h
 Nice=10
 # Sandbox: no view of /home or /root, read-only OS, no privilege escalation, no devices or kernel knobs.

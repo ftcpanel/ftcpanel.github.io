@@ -5,6 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+# Output goes to the journal: journalctl -u ftcpanel-update (-f to follow, -p warning for problems only).
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ftcpanel-update
 User=ftcpanel
 Group=ftcpanel
 Environment=HOME=/srv/ftcpanel
