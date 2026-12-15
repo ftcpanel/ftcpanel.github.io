@@ -26,7 +26,7 @@
 	const tip = (i: number) => {
 		const s = steps[i];
 		const names = teamsOf(s).map((t) => `${t.number} ${t.name}`).join('<br>');
-		return `<b>record ${i + 1}: ${value(s)} ${unit}</b> · ${shortDate(s.date)}<br>${names}<br><span style="opacity:.7">${s.eventName}${'match' in s ? ` · ${s.match}` : ''}</span>`;
+		return `<b>record #${i + 1}: ${value(s)} ${unit}</b> · ${shortDate(s.date)}<br>${names}<br><span style="opacity:.7">${s.eventName}${'match' in s ? ` · ${s.match}` : ''}</span>`;
 	};
 </script>
 
@@ -62,11 +62,11 @@
 			{#each steps.slice(hidden) as s, k (k)}
 				{@const i = k + hidden}
 				<li class="flex gap-3">
-					<div class="flex w-5 flex-col items-center" aria-hidden="true">
+					<div class="flex w-7 flex-col items-center" aria-hidden="true">
 						<span
-							class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold tabular-nums {i === steps.length - 1
+							class="mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums {i === steps.length - 1
 								? 'bg-accent text-bg'
-								: 'bg-surface-2 text-muted'}">{i + 1}</span
+								: 'bg-surface-2 text-muted'}">#{i + 1}</span
 						>
 						{#if i < steps.length - 1}<span class="w-px flex-1 bg-line"></span>{/if}
 					</div>

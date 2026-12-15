@@ -282,7 +282,7 @@ export function regionBars(t: ChartTheme, rows: RegionRow[]): EChartsCoreOption 
  * a burst of records at one big event doesn't bunch up.
  */
 export function recordSteps(t: ChartTheme, steps: { date: string; value: number }[], label: (i: number) => string): EChartsCoreOption {
-	const x = steps.map((s, i) => `${i + 1}\n${shortDate(s.date)}`);
+	const x = steps.map((s, i) => `#${i + 1}\n${shortDate(s.date)}`);
 	// Thin out labels when there are many records; every point still has a tooltip.
 	const every = Math.max(0, Math.ceil(steps.length / 14) - 1);
 	return {
