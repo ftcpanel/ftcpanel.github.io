@@ -1,0 +1,50 @@
+[Unit]
+Description=FTC Panel query proxy (shared FTC Scout cache for the site, live-event push listener)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Output goes to the journal: journalctl -u ftcpanel-api (-f to follow, -p warning for problems only).
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ftcpanel-api
+User=ftcpanel
+Group=ftcpanel
+WorkingDirectory=/srv/ftcpanel/app/server
+Environment=NODE_ENV=production
+Environment=FTCPANEL_DB=/srv/ftcpanel/data/stats.db
+Environment=FTCPANEL_OUT=/srv/ftcpanel/public-api/v1
+Environment=FTCPANEL_LOCK=/srv/ftcpanel/data/ingest.lock
+Environment=FTCPANEL_API_HOST=127.0.0.1
+Environment=FTCPANEL_API_PORT=8787
+ExecStart=/usr/bin/node --enable-source-maps dist/api.js
+# The service exits by itself when deploy/update.sh rebuilds dist/api.js; this starts the new build.
+Restart=always
+RestartSec=2
+# Sandbox: no view of /home or /root, read-only OS, no privilege escalation, no devices or kernel knobs.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0022
+# The cache (up to 200 MB of answers) plus the event ingests it starts, which run inside this unit.
+MemoryMax=1536M
+ReadWritePaths=/srv/ftcpanel/data /srv/ftcpanel/public-api

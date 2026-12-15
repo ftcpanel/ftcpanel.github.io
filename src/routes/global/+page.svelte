@@ -2,7 +2,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { fetchScope, fetchStats, seasonSummary, STALE_AFTER_MS, type AdvancedSummary, type Backtest, type Meta, type RegionRow } from '#lib/api/stats.ts';
+	import { fetchProxyStats, fetchScope, fetchStats, seasonSummary, STALE_AFTER_MS, type AdvancedSummary, type Backtest, type Meta, type RegionRow } from '#lib/api/stats.ts';
 	import Chart from '#lib/charts/Chart.svelte';
 	import AdvancedCard from '#lib/components/global/AdvancedCard.svelte';
 	import BackendStats from '#lib/components/global/BackendStats.svelte';
@@ -25,6 +25,8 @@
 	const fresh = { staleTime: 60_000, refetchInterval: 60_000, retry: 1 };
 
 	const meta = createQuery(() => ({ queryKey: ['stats', 'meta'], queryFn: ({ signal }) => fetchStats<Meta>('meta.json', signal), ...fresh }));
+	// Optional: servers without the query proxy have no proxy.json, and the card just leaves that part out.
+	const proxyStats = createQuery(() => ({ queryKey: ['stats', 'proxy'], queryFn: ({ signal }) => fetchProxyStats(signal), ...fresh, retry: false }));
 	// What the backend has for the chosen season; null = not pulled yet (past seasons backfill nightly).
 	const summary = $derived(meta.data ? seasonSummary(meta.data, season) : null);
 	const missing = $derived(!!meta.data && !summary);
@@ -148,7 +150,7 @@
 				seasons in <a class="text-accent underline underline-offset-2" href="/settings">settings</a>.
 			</p>
 		</section>
-		<div class="mt-4"><BackendStats meta={meta.data} {now} /></div>
+		<div class="mt-4"><BackendStats meta={meta.data} proxy={proxyStats.data} {now} /></div>
 	{:else if down}
 		<DogPage onretry={retry} retrying={meta.isFetching || stats.isFetching} detail={(meta.error ?? stats.error)?.message} />
 	{:else if !s}
@@ -238,7 +240,7 @@
 
 			{#if wildest}<WildestMatch match={wildest} {season} {where} />{/if}
 
-			{#if meta.data}<BackendStats meta={meta.data} {now} />{/if}
+			{#if meta.data}<BackendStats meta={meta.data} proxy={proxyStats.data} {now} />{/if}
 		</div>
 	{/if}
 </div>

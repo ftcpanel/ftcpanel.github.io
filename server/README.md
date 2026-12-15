@@ -5,6 +5,8 @@ The site itself stays on GitHub Pages; only this API runs on the home server.
 
 ```
 FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ──▶ JSON files ──▶ nginx /api/v1/
+FTC Scout push ──(new match at a live event)──▶ query proxy ──▶ event ingest + cache refresh
+FTC Scout GraphQL ◀──(cache misses)── query proxy (shared cache) ◀── nginx /api/v1/q/ ◀── site
 ```
 
 - `src/ingest.ts`: one run of the job. `--mode=quick` (every 5 min) refreshes current-season events that are live,
@@ -42,6 +44,7 @@ FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ─�
 | `{season}/ratings.json` | Every team-event's RS (FTC Scout), RP OPR, DPR, adj DPR and CWM (quals, fitted with `../src/lib/model/powerRatings.ts`), for the site's leaderboards, team cards and compare page |
 | `{season}/{scope}/advanced.json` | Per advanced stat: histogram, percentiles and top 10 of each team's best event (lowest DPR / adj DPR) |
 | `{season}/{scope}/backtest.json` | The site's match predictor replayed over every played match: accuracy, skew, calibration, upsets |
+| `proxy.json` | Query proxy usage, rewritten about once a minute by `ftcpanel-api`: requests in the last 24 h / 7 days / all time split into cache hits, FTC Scout requests, shared, stale, errors and invalid; per site page and per query (7 days); hourly counts (24 h); cache size; live events watched and the last re-ingest. Counts live in the `proxy_requests` table (per hour, page and query; kept forever) |
 | `raw/snapshot.json` | Manifest of the database snapshot: time, size, sha256, schema version, matches per season |
 | `raw/ftcpanel.sqlite.gz` | Gzipped read-only copy of the whole SQLite database (rewritten when a run adds matches, and nightly) |
 
@@ -49,6 +52,33 @@ RP flags and RS were added to the database in schema version 3. Rows stored befo
 full run refetches those events once (inside its normal budget), and until then their RP OPR and RS are null.
 
 Team OPR only counts from events where the team played at least 5 quals (`MIN_QUALS` in `src/stats/records.ts`).
+
+## Query proxy and live events
+
+`src/api.ts` (`ftcpanel-api.service`) is the one long-running process: a small HTTP server on `127.0.0.1:8787`
+that nginx forwards `/api/v1/q/` to. It does two things.
+
+**Shared cache for the site's FTC Scout queries.** The site asks `GET /api/v1/q/<Operation>?h=<hash>&v=<JSON vars>`
+(`../src/lib/api/proxyProtocol.ts`). Only the site's own queries are known (`src/api/operations.ts`), by name, so this
+is not an open relay; `h` is a hash of the query text, and a mismatch (site and server built from different commits)
+answers 409 so the site asks FTC Scout itself. Answers stay fresh for 15 s (live event) to 1 h (team search), 6 h for
+past seasons. Identical requests in flight share one upstream request; at most 4 upstream requests run at once,
+100 ms apart. When FTC Scout fails or answers 429 (which pauses every upstream request for its Retry-After), the last
+good answer up to a day old is served instead. Responses carry `X-Cache: HIT | MISS | STALE`.
+`/api/v1/q/_status` shows cache size, hit counts, the events being watched and re-ingest counts since the last
+restart. Every request is also counted by hour, site page (`p`, a route pattern such as `/teams/[number]`; anything
+else is stored as `other`) and query in the `proxy_requests` table, flushed once a minute, and summarized into
+`proxy.json` for the Global Breakdown backend card.
+
+**Live events.** Every minute it reads the events the ingest marked ongoing and keeps one FTC Scout push
+subscription (`NewMatches`, the same one the site's live view uses) per event. When a match is posted it marks the
+cached answers for that event and its teams stale, then runs `dist/ingest.js --events=<code>` under the ingest lock
+(a few seconds: one request, then a current-season export), so the Global Breakdown stats update within seconds
+instead of waiting for the 5-minute quick run. Pushes that arrive together share one run; if another run holds the
+lock it retries every 15 s for up to 10 minutes. Event runs don't rewrite the database snapshot.
+
+Live event pages in the browser keep their own direct push socket to FTC Scout, so a posted match still shows in
+about a second.
 
 ## Develop
 
@@ -144,11 +174,24 @@ Already done: `A` record for `ftc`, and the `ftcpanel` system user (`sudo adduse
    curl -s https://ftc.hunterdorrill.xyz/api/v1/meta.json
    ```
 
-7. **Turn on the timers**:
+7. **Turn on the timers and the query proxy**:
 
    ```sh
    sudo systemctl enable --now ftcpanel-ingest-quick.timer ftcpanel-ingest-full.timer ftcpanel-update.timer
+   sudo systemctl enable --now ftcpanel-api
    systemctl list-timers 'ftcpanel*'
+   ```
+
+   **Adding the query proxy to an existing install** (after the PR that adds it is merged):
+
+   ```sh
+   sudo systemctl start ftcpanel-update          # pulls main and builds dist/api.js
+   sudo cp /srv/ftcpanel/app/server/deploy/systemd/ftcpanel-api.service /etc/systemd/system/
+   sudo systemctl daemon-reload && sudo systemctl enable --now ftcpanel-api
+   sudo cp /srv/ftcpanel/app/server/deploy/nginx/ftcpanel-ratelimit.conf /etc/nginx/conf.d/
+   sudo cp /srv/ftcpanel/app/server/deploy/nginx/ftc.hunterdorrill.xyz.conf /etc/nginx/sites-available/ftc.hunterdorrill.xyz
+   sudo nginx -t && sudo systemctl reload nginx
+   curl -s https://ftc.hunterdorrill.xyz/api/v1/q/_status
    ```
 
 ## Locking down the ftcpanel user
@@ -168,16 +211,18 @@ That file-permission step is what protects data during the one-time `npm ci` run
 The systemd services are sandboxed on top of that: `ProtectHome=yes` hides `/home`, `/root` and `/run/user`
 entirely; `ProtectSystem=strict` makes the whole OS read-only except `/srv/ftcpanel/data` and
 `/srv/ftcpanel/public-api` (the update service can also write `/srv/ftcpanel`); no capabilities, no setuid,
-no new privileges, no devices, no kernel tunables, network limited to IPv4/IPv6/Unix sockets, 1 GB memory cap.
+no new privileges, no devices, no kernel tunables, network limited to IPv4/IPv6/Unix sockets, 1 GB memory cap
+(1.5 GB for the query proxy, whose cache holds up to 200 MB and whose event ingests run inside its unit).
 To hide another path (for example a data disk), add `InaccessiblePaths=/mnt/data` to each service.
-Check the result with `systemd-analyze security ftcpanel-ingest-quick` (lower is better). Nothing in this setup
-listens on a port: nginx serves the exported files read-only.
+Check the result with `systemd-analyze security ftcpanel-ingest-quick` (lower is better). The only listening
+port is the query proxy's, on localhost only (`127.0.0.1:8787`); nginx is the only way in from outside.
 
 ## Updating the code
 
 `ftcpanel-update.timer` runs `deploy/update.sh` at 3:00 AM Central. If `main` moved, it takes the ingest lock,
 resets the checkout to `origin/main`, runs `npm ci` and `npm run build`, and re-exports the JSON. Nothing needs
-stopping or restarting: there is no long-running process, and the next timer run uses the new build.
+stopping or restarting: the next timer run uses the new build, and the query proxy notices its rebuilt
+`dist/api.js` within 30 s, exits, and systemd starts the new build (its cache starts empty).
 To deploy right away: `sudo systemctl start ftcpanel-update`.
 
 Pushes to `main` still deploy the website to GitHub Pages as before.
@@ -188,6 +233,8 @@ Pushes to `main` still deploy the website to GitHub Pages as before.
   - `journalctl -u ftcpanel-ingest-quick -f` follows the 5-minute runs (one "listed / to refresh" line and one "done" line each).
   - `journalctl -u ftcpanel-ingest-full -f` follows the backfill / nightly run, with a progress line every 25 events.
   - `journalctl -u ftcpanel-update -n 50` shows the last code update (commits pulled, npm, build).
+  - `journalctl -u ftcpanel-api -f` follows the query proxy: events it starts and stops watching, each pushed
+    match, and the event ingests it starts (their output lands here too).
   - `journalctl -u 'ftcpanel-*' -p warning --since today` shows only problems: failed events and rate limits are
     warnings, crashes and failed updates are errors. A quick run skipped because another run held the lock logs
     "flock: failed to get lock".

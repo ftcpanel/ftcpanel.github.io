@@ -1,12 +1,82 @@
 import { createClient, type Client } from 'graphql-ws';
 import type { TypedDocumentString } from './gql/graphql.ts';
 import { describeFailure, parseRetryAfter, retryDelay, type Failure } from './errors.ts';
+import { PROXY_ORIGIN, pageKey, proxyPath } from './proxyProtocol.ts';
 import { formatArgs, operationName, requestLog } from './requestLog.ts';
 
 // GraphQL is the only FTC Scout API used by the client: it is served with `Cache-Control: no-store`,
 // whereas the REST API sits behind a 120 s CDN cache.
 export const GRAPHQL_HTTP = 'https://api.ftcscout.org/graphql';
 export const GRAPHQL_WS = 'wss://api.ftcscout.org/graphql';
+export const FTCSCOUT_HOST = 'api.ftcscout.org';
+export const PROXY_HOST = new URL(PROXY_ORIGIN).host;
+
+// Queries go through the shared cache on Hunter's server (server/src/api/) first, so FTC Scout sees one
+// client however many people use the site, and the site keeps working on cached answers while FTC Scout
+// is down or rate limiting. When the server can't help (down, slow, busy, or built from another commit),
+// the same query goes to FTC Scout directly, and the server is skipped for a while.
+
+/** Give up on the server and ask FTC Scout after this long (a cold answer can take FTC Scout a few seconds). */
+export const PROXY_TIMEOUT_MS = 10_000;
+/** After the server fails, go straight to FTC Scout for this long. */
+export const PROXY_COOLDOWN_MS = 60_000;
+
+const proxy = {
+	downUntil: 0,
+	/** Queries the server doesn't know in this version (409/404): FTC Scout for the rest of the visit. */
+	unknown: new Set<string>()
+};
+
+/** Test hook: forget earlier server failures. */
+export function resetProxyState() {
+	proxy.downUntil = 0;
+	proxy.unknown.clear();
+}
+
+type ProxyResult<R> = { kind: 'ok'; data: R; status: number; bytes: number } | { kind: 'graphqlError'; message: string; status: number } | { kind: 'unavailable' };
+
+async function viaProxy<R>(op: string, source: string, variables: unknown, signal?: AbortSignal): Promise<ProxyResult<R>> {
+	const timeout = AbortSignal.timeout(PROXY_TIMEOUT_MS);
+	let res: Response;
+	let text: string;
+	try {
+		const page = typeof location === 'undefined' ? undefined : pageKey(location.pathname);
+		res = await fetch(PROXY_ORIGIN + proxyPath(op, source, variables, page), {
+			signal: signal ? AbortSignal.any([signal, timeout]) : timeout
+		});
+		text = await res.text();
+	} catch (err) {
+		if (signal?.aborted) throw err;
+		proxy.downUntil = Date.now() + PROXY_COOLDOWN_MS;
+		return { kind: 'unavailable' };
+	}
+	if (res.status === 409 || res.status === 404) {
+		proxy.unknown.add(op);
+		return { kind: 'unavailable' };
+	}
+	if (!res.ok) {
+		// 5xx: the server or FTC Scout behind it is down, or nginx is shedding load. 400: a bug; FTC Scout
+		// will say what is wrong with the variables.
+		if (res.status >= 500) proxy.downUntil = Date.now() + PROXY_COOLDOWN_MS;
+		return { kind: 'unavailable' };
+	}
+	try {
+		const body = JSON.parse(text) as { data?: R; errors?: { message: string }[] };
+		if (body.errors?.length) return { kind: 'graphqlError', message: body.errors[0].message, status: res.status };
+		if (body.data) return { kind: 'ok', data: body.data, status: res.status, bytes: new TextEncoder().encode(text).length };
+	} catch {
+		// Falls through.
+	}
+	return { kind: 'unavailable' };
+}
+
+export interface QueryOptions {
+	/**
+	 * Skip the server and ask FTC Scout directly. For the live event view, which already reacts to FTC
+	 * Scout's push socket within a second; a cache in between could only make that slower.
+	 */
+	direct?: boolean;
+}
 
 export class ApiError extends Error {
 	constructor(
@@ -21,10 +91,33 @@ export class ApiError extends Error {
 export async function query<R, V>(
 	doc: TypedDocumentString<R, V>,
 	variables: V,
-	signal?: AbortSignal
+	signal?: AbortSignal,
+	opts: QueryOptions = {}
 ): Promise<R> {
 	const source = doc.toString();
-	const id = requestLog.begin(operationName(source), formatArgs(variables));
+	const op = operationName(source);
+	const useProxy = !opts.direct && Date.now() >= proxy.downUntil && !proxy.unknown.has(op);
+	const id = requestLog.begin(op, formatArgs(variables), useProxy ? PROXY_HOST : FTCSCOUT_HOST);
+	if (useProxy) {
+		let result: ProxyResult<R>;
+		try {
+			result = await viaProxy<R>(op, source, variables, signal);
+		} catch (err) {
+			requestLog.finish(id, { aborted: true });
+			throw err;
+		}
+		if (result.kind === 'ok') {
+			requestLog.finish(id, { status: result.status, bytes: result.bytes });
+			return result.data;
+		}
+		if (result.kind === 'graphqlError') {
+			// FTC Scout itself rejected the query; asking it again directly would get the same answer.
+			const failure = describeFailure({ status: result.status, graphqlMessage: result.message });
+			requestLog.finish(id, { status: result.status, error: failure.short, hint: failure.hint });
+			throw new ApiError(failure.message);
+		}
+		requestLog.reroute(id, FTCSCOUT_HOST);
+	}
 	for (let attempt = 0; ; attempt++) {
 		let failure: Failure;
 		let res: Response | null = null;

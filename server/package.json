@@ -12,10 +12,12 @@
 		"check": "tsc --noEmit -p .",
 		"test": "vitest run",
 		"ingest": "node --enable-source-maps dist/ingest.js",
+		"api": "node --enable-source-maps dist/api.js",
 		"lab": "node build.mjs && node --enable-source-maps dist/lab.js"
 	},
 	"dependencies": {
-		"better-sqlite3": "^13.2.0"
+		"better-sqlite3": "^13.2.0",
+		"graphql-ws": "^6.5.0"
 	},
 	"devDependencies": {
 		"@types/better-sqlite3": "^7.6.13",

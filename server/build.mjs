@@ -3,8 +3,8 @@
 import { build } from 'esbuild';
 
 await build({
-	// ingest: the systemd job. lab: the engine backtest CLI (src/lab/cli.ts).
-	entryPoints: { ingest: 'src/ingest.ts', lab: 'src/lab/cli.ts' },
+	// ingest: the systemd job. api: the query proxy service (src/api.ts). lab: the engine backtest CLI (src/lab/cli.ts).
+	entryPoints: { ingest: 'src/ingest.ts', api: 'src/api.ts', lab: 'src/lab/cli.ts' },
 	outdir: 'dist',
 	bundle: true,
 	platform: 'node',
