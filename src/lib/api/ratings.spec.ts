@@ -39,6 +39,22 @@ describe('RatingsIndex', () => {
 		expect(i.rank(3, 'ccwm', 'USTXNO')).toBeNull();
 	});
 
+	it('skips events with too few quals when asked', () => {
+		const i = new RatingsIndex({
+			metrics: ['rs', 'rpOpr', 'dpr', 'adjDpr', 'ccwm'],
+			columns,
+			events: { A: ['Alpha', 'USTXNO', null], B: ['Beta', 'USTXNO', null] },
+			rows: [
+				[1, 'A', 6, 50, 2, 1, 30, 0, 20],
+				[1, 'B', 3, 60, 3, 2, 25, 0, 90],
+				[2, 'A', 6, 40, 1, 1, 20, 0, 40]
+			]
+		});
+		expect(i.best(1, 'ccwm')).toMatchObject({ value: 90, event: 'B' });
+		expect(i.best(1, 'ccwm', null, 5)).toMatchObject({ value: 20, event: 'A' });
+		expect(i.rank(1, 'ccwm', null, 5)).toEqual({ rank: 2, count: 2 });
+	});
+
 	it('formats top percent', () => {
 		expect(topPercent({ rank: 5, count: 100 })).toBe('top 5.0%');
 		expect(topPercent({ rank: 30, count: 100 })).toBe('top 30%');

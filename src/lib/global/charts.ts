@@ -128,7 +128,7 @@ export function oprHistogram(
 	d: OprHistogram,
 	what = 'OPR',
 	/** `lower`: lower is better (DPR), so "top" marks sit at the low percentiles. `clickable`: bars open a drill-down. */
-	opts: { lower?: boolean; clickable?: boolean } = {}
+	opts: { lower?: boolean; clickable?: boolean; mine?: { label: string; value: number } } = {}
 ): EChartsCoreOption {
 	const labels = d.bins.map((b) => binLabel(b.from, d.binWidth));
 	const at = (v: number) => labels[binIndex(d.bins, d.binWidth, v)];
@@ -165,7 +165,18 @@ export function oprHistogram(
 					label: { show: false },
 					data: [
 						...marks.map(([name, v]) => ({ name: `${name} ${v}`, xAxis: at(v) })),
-						...(d.best ? [{ name: `best ${d.best.value}`, xAxis: at(d.best.value), lineStyle: { color: t.red, type: 'solid' } }] : [])
+						...(d.best ? [{ name: `best ${d.best.value}`, xAxis: at(d.best.value), lineStyle: { color: t.red, type: 'solid' } }] : []),
+						// The user's team gets the only label, so it reads at a glance.
+						...(opts.mine
+							? [
+									{
+										name: opts.mine.label,
+										xAxis: at(opts.mine.value),
+										lineStyle: { color: t.blue, type: 'solid', width: 2 },
+										label: { show: true, formatter: opts.mine.label, color: t.blue, fontWeight: 'bold', position: 'end' }
+									}
+								]
+							: [])
 					]
 				}
 			}

@@ -212,7 +212,7 @@
 				</section>
 			</div>
 
-			{#if advanced.data}<AdvancedCard summary={advanced.data} {season} />{/if}
+			{#if advanced.data}<AdvancedCard summary={advanced.data} {season} {scope} />{/if}
 
 			<section class="card p-5 sm:p-6" aria-labelledby="margin-h">
 				<h2 id="margin-h" class="text-lg font-semibold tracking-tight">how close are matches?</h2>
