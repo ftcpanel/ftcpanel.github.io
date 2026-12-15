@@ -9,7 +9,7 @@
 	import HeroChart from '#lib/components/HeroChart.svelte';
 	import { dateRange, eventType, num } from '#lib/format.ts';
 	import { acquireLiveEvent, type LiveEvent } from '#lib/live/liveEvent.svelte.ts';
-	import { isSupportedSeason, seasonInfo } from '#lib/seasons/index.ts';
+	import { isSupportedSeason, SEASONS, seasonInfo } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 
 	const season = $derived(Number(page.params.season));
@@ -51,7 +51,7 @@
 <div class="w-full px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	{#if !supported}
 		<p class="card p-6 text-sm">
-			season {page.params.season} isn't supported yet. FTCPanel currently covers {seasonInfo(2026).name} (2026).
+			season {page.params.season} isn't one FTC Scout has data for. FTCPanel covers {SEASONS.at(-1)} through {SEASONS[0]}.
 		</p>
 	{:else if feed?.notFound}
 		<p class="card p-6 text-sm">

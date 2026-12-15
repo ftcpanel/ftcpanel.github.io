@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { seasonLabel } from '#lib/model/advancement.ts';
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { tick } from 'svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
@@ -17,10 +19,10 @@
 	import TeamStatCard, { type LeaderScope } from '#lib/components/TeamStatCard.svelte';
 	import { dateRange, place } from '#lib/format.ts';
 	import { homeRegion, nationOf, nations, regionName, subregions, type RegionChoice } from '#lib/regions.ts';
-	import { CURRENT_SEASON, normalizeStats, seasonInfo } from '#lib/seasons/index.ts';
+	import { normalizeStats, seasonInfo } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 
-	const season = seasonInfo(CURRENT_SEASON);
+	const season = $derived(seasonInfo(activeSeason.current));
 	const NATIONS = nations();
 	// FIRST regions: US/Canadian subregions, and countries that are a single region (e.g. Kazakhstan).
 	const REGIONS = [...subregions(), ...NATIONS.filter((n) => n.code !== 'UnitedStates')].sort((a, b) => a.name.localeCompare(b.name));
@@ -63,8 +65,8 @@
 
 	// League lists: the region's leagues, defaulting to my team's league when it's in that region.
 	const leagues = createQuery(() => ({
-		queryKey: ['leagues', CURRENT_SEASON, region],
-		queryFn: ({ signal }) => fetchLeagues(CURRENT_SEASON, region, signal),
+		queryKey: ['leagues', activeSeason.current, region],
+		queryFn: ({ signal }) => fetchLeagues(activeSeason.current, region, signal),
 		enabled: scope === 'league' && !resolving,
 		staleTime: 10 * 60_000
 	}));
@@ -74,7 +76,7 @@
 			? leaguePick
 			: (leagues.data?.find((l) => l.code === mineLeague)?.code ?? leagues.data?.[0]?.code ?? null)
 	);
-	const leagueBoard = createQuery(() => leagueBoardOptions(CURRENT_SEASON, region, scope === 'league' ? leagueCode : null));
+	const leagueBoard = createQuery(() => leagueBoardOptions(activeSeason.current, region, scope === 'league' ? leagueCode : null));
 	const leagueRows = $derived(
 		(leagueBoard.data?.rows ?? []).map(
 			(r): LeaderRow => ({
@@ -115,7 +117,7 @@
 		let count = 0;
 		do {
 			const res = (
-				await query(LeaderboardQuery, { season: CURRENT_SEASON, region: regionArg, skip: at, take: PAGE - records.length }, signal)
+				await query(LeaderboardQuery, { season: activeSeason.current, region: regionArg, skip: at, take: PAGE - records.length }, signal)
 			).tepRecords;
 			count = res.count;
 			if (res.data.length === 0) break;
@@ -127,7 +129,7 @@
 
 	const boardRegion = $derived(scope === 'nation' ? nation : scope === 'region' ? region : undefined);
 	const board = createInfiniteQuery(() => ({
-		queryKey: ['leaderboard', CURRENT_SEASON, boardRegion ?? 'All'],
+		queryKey: ['leaderboard', activeSeason.current, boardRegion ?? 'All'],
 		queryFn: ({ pageParam, signal }) => fetchBoard(boardRegion, pageParam, signal),
 		initialPageParam: 0,
 		getNextPageParam: (last) => last.next ?? undefined,
@@ -148,7 +150,7 @@
 					name: d.team.name,
 					location: place(d.team.location),
 					stats: normalizeStats(d.stats),
-					event: { season: CURRENT_SEASON, code: d.eventCode, name: d.event.name },
+					event: { season: activeSeason.current, code: d.eventCode, name: d.event.name },
 					eventRank: null
 				});
 			}
@@ -158,8 +160,8 @@
 
 	// Event list: every team at the event by OPR (EventLive carries team names; EventTeamStats doesn't).
 	const event = createQuery(() => ({
-		queryKey: ['eventTeams', CURRENT_SEASON, eventCode],
-		queryFn: ({ signal }) => query(EventLiveQuery, { season: CURRENT_SEASON, code: eventCode! }, signal),
+		queryKey: ['eventTeams', activeSeason.current, eventCode],
+		queryFn: ({ signal }) => query(EventLiveQuery, { season: activeSeason.current, code: eventCode! }, signal),
 		enabled: scope === 'event' && eventCode !== null
 	}));
 	const ev = $derived(event.data?.eventByCode ?? null);
@@ -182,7 +184,7 @@
 	const eventRanked = $derived(eventRows.filter((r) => r.rank !== null).length);
 
 	// Advanced stats at each row's event (season lists: the best-OPR event; event list: that event).
-	const ratings = createQuery(() => ratingsQueryOptions(CURRENT_SEASON));
+	const ratings = createQuery(() => ratingsQueryOptions(activeSeason.current));
 	const rows = $derived.by(() => {
 		const base = scope === 'event' ? eventRows : scope === 'league' ? leagueRows : boardRows;
 		const idx = ratings.data;
@@ -231,7 +233,7 @@
 		return {
 			kind: 'event',
 			name: ev?.name ?? eventCode ?? 'this event',
-			href: eventCode ? `/events/${CURRENT_SEASON}/${eventCode}` : undefined,
+			href: eventCode ? `/events/${activeSeason.current}/${eventCode}` : undefined,
 			entry: row ? { rank: row.rank, count: eventRanked, eventRank: row.eventRank } : null
 		};
 	});
@@ -268,7 +270,7 @@
 <div class="w-full px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<header class="relative z-30 mb-6 flex flex-col gap-5 text-ink xl:flex-row xl:items-end xl:justify-between">
 		<div>
-			<p class="text-ink/75">{season.name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}</p>
+			<p class="text-ink/75">{season.name} · {seasonLabel(activeSeason.current)}</p>
 			<h1 class="mt-1 font-display text-5xl">teams</h1>
 			<p class="mt-2 max-w-lg text-ink/75">season OPR leaderboards, from the world down to one event.</p>
 		</div>
@@ -339,7 +341,7 @@
 			<div class="min-w-0">
 				{#if scope === 'event' && ev}
 					<h2 class="text-lg font-semibold tracking-tight break-words">
-						<a href="/events/{CURRENT_SEASON}/{ev.code}" class="hover:text-accent hover:underline">{scopeName}</a>
+						<a href="/events/{activeSeason.current}/{ev.code}" class="hover:text-accent hover:underline">{scopeName}</a>
 					</h2>
 				{:else}
 					<h2 class="text-lg font-semibold tracking-tight break-words">{scopeName}</h2>

@@ -2,7 +2,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { fetchScope, fetchStats, STALE_AFTER_MS, type AdvancedSummary, type Backtest, type Meta, type RegionRow } from '#lib/api/stats.ts';
+	import { fetchScope, fetchStats, seasonSummary, STALE_AFTER_MS, type AdvancedSummary, type Backtest, type Meta, type RegionRow } from '#lib/api/stats.ts';
 	import Chart from '#lib/charts/Chart.svelte';
 	import AdvancedCard from '#lib/components/global/AdvancedCard.svelte';
 	import BackendStats from '#lib/components/global/BackendStats.svelte';
@@ -15,17 +15,23 @@
 	import { binHref } from '#lib/global/bins.ts';
 	import { activity, marginHistogram, oprOverTime, oprPeriods, pointSources, regionBars, scoreTrend, shortDate } from '#lib/global/charts.ts';
 	import { regionName } from '#lib/regions.ts';
-	import { CURRENT_SEASON, seasonInfo } from '#lib/seasons/index.ts';
+	import { seasonLabel } from '#lib/model/advancement.ts';
+	import { seasonInfo } from '#lib/seasons/index.ts';
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 
-	const season = CURRENT_SEASON;
-	const components = seasonInfo(season).components.map((c) => ({ key: c.key, label: c.label.toLowerCase() }));
+	const season = $derived(activeSeason.current);
+	const components = $derived(seasonInfo(season).components.map((c) => ({ key: c.key, label: c.label.toLowerCase() })));
 	// The backend refreshes every 5 minutes; refetching each minute keeps "updated x min ago" honest.
 	const fresh = { staleTime: 60_000, refetchInterval: 60_000, retry: 1 };
 
 	const meta = createQuery(() => ({ queryKey: ['stats', 'meta'], queryFn: ({ signal }) => fetchStats<Meta>('meta.json', signal), ...fresh }));
+	// What the backend has for the chosen season; null = not pulled yet (past seasons backfill nightly).
+	const summary = $derived(meta.data ? seasonSummary(meta.data, season) : null);
+	const missing = $derived(!!meta.data && !summary);
 	const scopes = createQuery(() => ({
 		queryKey: ['stats', season, 'scopes'],
 		queryFn: ({ signal }) => fetchStats<string[]>(`${season}/scopes.json`, signal),
+		enabled: !!summary,
 		...fresh
 	}));
 	// The region lives in the URL so drill-down pages can link back to it.
@@ -37,18 +43,18 @@
 		if (url.search !== page.url.search) void goto(url, { replace: true, reset: false });
 	});
 	const stats = createQuery(() => ({
-		queryKey: ['stats', season, scope, meta.data?.generatedAt],
+		queryKey: ['stats', season, scope, summary?.generatedAt],
 		queryFn: ({ signal }) => fetchScope(season, scope, signal),
-		enabled: !!meta.data,
+		enabled: !!summary,
 		placeholderData: (prev) => prev,
 		...fresh,
 		refetchInterval: false
 	}));
 	// Its own request: servers that haven't updated yet don't have the file, and the rest of the tab must still load.
 	const backtest = createQuery(() => ({
-		queryKey: ['stats', season, scope, 'backtest', meta.data?.generatedAt],
+		queryKey: ['stats', season, scope, 'backtest', summary?.generatedAt],
 		queryFn: ({ signal }) => fetchStats<Backtest>(`${season}/${scope}/backtest.json`, signal),
-		enabled: !!meta.data,
+		enabled: !!summary,
 		placeholderData: (prev) => prev,
 		staleTime: 60_000,
 		retry: false
@@ -63,9 +69,9 @@
 		retry: false
 	}));
 	const regions = createQuery(() => ({
-		queryKey: ['stats', season, 'regions', meta.data?.generatedAt],
+		queryKey: ['stats', season, 'regions', summary?.generatedAt],
 		queryFn: ({ signal }) => fetchStats<RegionRow[]>(`${season}/regions.json`, signal),
-		enabled: !!meta.data && scope === 'all',
+		enabled: !!summary && scope === 'all',
 		placeholderData: (prev) => prev,
 		staleTime: 60_000
 	}));
@@ -91,7 +97,8 @@
 	const periods = $derived(s ? oprPeriods(s.opr) : []);
 	const weeklyOpr = $derived(!!s?.opr.byWeek?.length);
 	const wildest = $derived(s?.leaders.topPenalties?.[0]);
-	const where = $derived(scope === 'all' ? 'this season' : `in ${regionName(scope)} this season`);
+	const when = $derived(activeSeason.isPast ? `in ${seasonLabel(season)}` : 'this season');
+	const where = $derived(scope === 'all' ? when : `in ${regionName(scope)} ${when}`);
 
 	function openMargin(i: number) {
 		const bin = s?.margins.bins[i];
@@ -112,8 +119,10 @@
 		<div>
 			<h1 class="font-display text-4xl">global breakdown</h1>
 			<p class="mt-1 text-muted">
-				{#if meta.data}
-					{meta.data.matches.toLocaleString()} matches, {meta.data.teams.toLocaleString()} teams, {meta.data.events} events this season
+				{#if summary}
+					{summary.matches.toLocaleString()} matches, {summary.teams.toLocaleString()} teams, {summary.events} events {when}
+				{:else if missing}
+					{seasonInfo(season).name} · {seasonLabel(season)}
 				{:else}
 					season-wide stats across every match
 				{/if}
@@ -131,7 +140,16 @@
 		{/if}
 	</div>
 
-	{#if down}
+	{#if missing && meta.data}
+		<section class="card mt-6 p-5 sm:p-6" role="status">
+			<h2 class="text-lg font-semibold tracking-tight">{seasonLabel(season)} isn't on the server yet</h2>
+			<p class="mt-1 text-sm text-muted">
+				the stats server pulls past seasons a chunk at a time each night, newest first, so this one should show up soon. you can switch
+				seasons in <a class="text-accent underline underline-offset-2" href="/settings">settings</a>.
+			</p>
+		</section>
+		<div class="mt-4"><BackendStats meta={meta.data} {now} /></div>
+	{:else if down}
 		<DogPage onretry={retry} retrying={meta.isFetching || stats.isFetching} detail={(meta.error ?? stats.error)?.message} />
 	{:else if !s}
 		<div class="mt-6 space-y-4" aria-busy="true">

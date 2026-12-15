@@ -1,0 +1,794 @@
+{
+	"2019": {
+		"match": {
+			"id": 5,
+			"tournamentLevel": "Quals",
+			"series": 0,
+			"matchNum": 1,
+			"description": "Q-1",
+			"hasBeenPlayed": true,
+			"scheduledStartTime": null,
+			"actualStartTime": null,
+			"postResultTime": null,
+			"teams": [
+				{
+					"teamNumber": 15385,
+					"alliance": "Red",
+					"station": "Red0",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 14525,
+					"alliance": "Red",
+					"station": "Red1",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 13117,
+					"alliance": "Blue",
+					"station": "Blue2",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 5773,
+					"alliance": "Blue",
+					"station": "Blue3",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				}
+			],
+			"scores": {
+				"__typename": "MatchScores2019",
+				"red": {
+					"totalPoints": 55,
+					"totalPointsNp": 45,
+					"penaltyPointsByOpp": 10,
+					"autoPoints": 15,
+					"dcPoints": 5,
+					"egPoints": 25,
+					"autoNavPoints": 5,
+					"autoRepositioningPoints": 0,
+					"autoDeliveryPoints": 10,
+					"autoPlacementPoints": 0,
+					"dcDeliveryPoints": 3,
+					"dcPlacementPoints": 2,
+					"skyscraperBonusPoints": 0,
+					"cappingPoints": 0,
+					"egParkPoints": 10,
+					"egFoundationMovedPoints": 15
+				},
+				"blue": {
+					"totalPoints": 22,
+					"totalPointsNp": 22,
+					"penaltyPointsByOpp": 0,
+					"autoPoints": 10,
+					"dcPoints": 12,
+					"egPoints": 0,
+					"autoNavPoints": 0,
+					"autoRepositioningPoints": 0,
+					"autoDeliveryPoints": 10,
+					"autoPlacementPoints": 0,
+					"dcDeliveryPoints": 5,
+					"dcPlacementPoints": 3,
+					"skyscraperBonusPoints": 4,
+					"cappingPoints": 0,
+					"egParkPoints": 0,
+					"egFoundationMovedPoints": 0
+				}
+			}
+		},
+		"stats": {
+			"__typename": "TeamEventStats2019",
+			"rank": 23,
+			"rp": 0.8,
+			"tb1": 26.75,
+			"wins": 2,
+			"losses": 3,
+			"ties": 0,
+			"dqs": 0,
+			"qualMatchesPlayed": 5,
+			"opr": {
+				"totalPointsNp": 18.640051802703507,
+				"autoPoints": 12.402377361569208,
+				"dcPoints": 6.8494597430175865,
+				"egPoints": -0.6117853018832985
+			},
+			"avg": {
+				"totalPointsNp": 34.6,
+				"autoPoints": 15.8,
+				"dcPoints": 10.8,
+				"egPoints": 8
+			},
+			"max": {
+				"totalPointsNp": 0
+			}
+		}
+	},
+	"2020": {
+		"match": {
+			"id": 1,
+			"tournamentLevel": "Quals",
+			"series": 0,
+			"matchNum": 1,
+			"description": "Q-1",
+			"hasBeenPlayed": true,
+			"scheduledStartTime": null,
+			"actualStartTime": null,
+			"postResultTime": null,
+			"teams": [
+				{
+					"teamNumber": 17603,
+					"alliance": "Blue",
+					"station": "Blue0",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 15053,
+					"alliance": "Blue",
+					"station": "Blue1",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 12515,
+					"alliance": "Red",
+					"station": "Red2",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 12376,
+					"alliance": "Red",
+					"station": "Red3",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				}
+			],
+			"scores": {
+				"__typename": "MatchScores2020Trad",
+				"red": {
+					"totalPoints": 156,
+					"totalPointsNp": 156,
+					"autoPoints": 34,
+					"dcPoints": 72,
+					"egPoints": 50,
+					"autoNavPoints": 10,
+					"autoTowerPoints": 24,
+					"autoWobblePoints": 0,
+					"autoPowershotPoints": 0,
+					"egWobblePoints": 20,
+					"egPowershotPoints": 30,
+					"egWobbleRingPoints": 0
+				},
+				"blue": {
+					"totalPoints": 11,
+					"totalPointsNp": 11,
+					"autoPoints": 11,
+					"dcPoints": 0,
+					"egPoints": 0,
+					"autoNavPoints": 5,
+					"autoTowerPoints": 6,
+					"autoWobblePoints": 0,
+					"autoPowershotPoints": 0,
+					"egWobblePoints": 0,
+					"egPowershotPoints": 0,
+					"egWobbleRingPoints": 0
+				}
+			}
+		},
+		"stats": {
+			"__typename": "TeamEventStats2020Trad",
+			"rank": 4,
+			"rp": 749,
+			"tb1": 158,
+			"tb2": 105,
+			"wins": 4,
+			"losses": 1,
+			"ties": 0,
+			"dqs": 0,
+			"qualMatchesPlayed": 5,
+			"opr": {
+				"totalPointsNp": 86.32033842169348,
+				"autoPoints": 7.702926482293822,
+				"dcPoints": 69.51951567552585,
+				"egPoints": 9.097896263873826
+			},
+			"avg": {
+				"totalPointsNp": 149.8,
+				"autoPoints": 31.6,
+				"dcPoints": 97.2,
+				"egPoints": 21
+			},
+			"max": {
+				"totalPointsNp": 0
+			}
+		}
+	},
+	"2021": {
+		"match": {
+			"id": 2,
+			"tournamentLevel": "Quals",
+			"series": 0,
+			"matchNum": 1,
+			"description": "Q-1",
+			"hasBeenPlayed": true,
+			"scheduledStartTime": null,
+			"actualStartTime": null,
+			"postResultTime": null,
+			"teams": [
+				{
+					"teamNumber": 19692,
+					"alliance": "Red",
+					"station": "Red0",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 14941,
+					"alliance": "Red",
+					"station": "Red1",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 14670,
+					"alliance": "Blue",
+					"station": "Blue2",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 14033,
+					"alliance": "Blue",
+					"station": "Blue3",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				}
+			],
+			"scores": {
+				"__typename": "MatchScores2021Trad",
+				"red": {
+					"totalPoints": 18,
+					"totalPointsNp": 28,
+					"autoPoints": 3,
+					"dcPoints": 16,
+					"egPoints": 9,
+					"autoCarouselPoints": 0,
+					"autoNavPoints": 3,
+					"autoFreightPoints": 0,
+					"autoBonusPoints": 0,
+					"dcAllianceHubPoints": 8,
+					"dcSharedHubPoints": 8,
+					"dcStoragePoints": 0,
+					"egDuckPoints": 0,
+					"allianceBalancedPoints": 0,
+					"sharedUnbalancedPoints": 0,
+					"egParkPoints": 9,
+					"cappingPoints": 0
+				},
+				"blue": {
+					"totalPoints": 43,
+					"totalPointsNp": 43,
+					"autoPoints": 5,
+					"dcPoints": 20,
+					"egPoints": 18,
+					"autoCarouselPoints": 0,
+					"autoNavPoints": 5,
+					"autoFreightPoints": 0,
+					"autoBonusPoints": 0,
+					"dcAllianceHubPoints": 20,
+					"dcSharedHubPoints": 0,
+					"dcStoragePoints": 0,
+					"egDuckPoints": 12,
+					"allianceBalancedPoints": 0,
+					"sharedUnbalancedPoints": 0,
+					"egParkPoints": 6,
+					"cappingPoints": 0
+				}
+			}
+		},
+		"stats": {
+			"__typename": "TeamEventStats2021Trad",
+			"rank": 6,
+			"rp": 388,
+			"tb1": 111,
+			"tb2": 191,
+			"wins": 3,
+			"losses": 2,
+			"ties": 0,
+			"dqs": 0,
+			"qualMatchesPlayed": 5,
+			"opr": {
+				"totalPointsNp": 38.90584024516623,
+				"autoPoints": 13.720462137579464,
+				"dcPoints": 6.321777318539665,
+				"egPoints": 18.863600789047123
+			},
+			"avg": {
+				"totalPointsNp": 77.6,
+				"autoPoints": 22.2,
+				"dcPoints": 17.2,
+				"egPoints": 38.2
+			},
+			"max": {
+				"totalPointsNp": 0
+			}
+		}
+	},
+	"2022": {
+		"match": {
+			"id": 1,
+			"tournamentLevel": "Quals",
+			"series": 0,
+			"matchNum": 1,
+			"description": "Q-1",
+			"hasBeenPlayed": true,
+			"scheduledStartTime": null,
+			"actualStartTime": null,
+			"postResultTime": null,
+			"teams": [
+				{
+					"teamNumber": 13989,
+					"alliance": "Red",
+					"station": "Red0",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 10723,
+					"alliance": "Red",
+					"station": "Red1",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 15270,
+					"alliance": "Blue",
+					"station": "Blue2",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 17710,
+					"alliance": "Blue",
+					"station": "Blue3",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				}
+			],
+			"scores": {
+				"__typename": "MatchScores2022",
+				"red": {
+					"totalPoints": 55,
+					"totalPointsNp": 45,
+					"penaltyPointsByOpp": 10,
+					"autoPoints": 20,
+					"dcPoints": 16,
+					"egPoints": 9,
+					"autoNavPoints": 20,
+					"autoConePoints": 0,
+					"egNavPoints": 0,
+					"ownershipPoints": 9,
+					"circuitPoints": 0
+				},
+				"blue": {
+					"totalPoints": 43,
+					"totalPointsNp": 43,
+					"penaltyPointsByOpp": 0,
+					"autoPoints": 22,
+					"dcPoints": 12,
+					"egPoints": 9,
+					"autoNavPoints": 22,
+					"autoConePoints": 0,
+					"egNavPoints": 0,
+					"ownershipPoints": 9,
+					"circuitPoints": 0
+				}
+			}
+		},
+		"stats": {
+			"__typename": "TeamEventStats2022",
+			"rank": 8,
+			"rp": 0.8,
+			"tb1": 11.4,
+			"tb2": 16.2,
+			"wins": 2,
+			"losses": 3,
+			"ties": 0,
+			"dqs": 0,
+			"qualMatchesPlayed": 5,
+			"opr": {
+				"totalPointsNp": 5.5705052386949365,
+				"autoPoints": -3.8683107643171675,
+				"dcPoints": 6.1619870038819755,
+				"egPoints": 3.276828999130127
+			},
+			"avg": {
+				"totalPointsNp": 44.6,
+				"autoPoints": 11.4,
+				"dcPoints": 17,
+				"egPoints": 16.2
+			},
+			"max": {
+				"totalPointsNp": 0
+			}
+		}
+	},
+	"2023": {
+		"match": {
+			"id": 1,
+			"tournamentLevel": "Quals",
+			"series": 0,
+			"matchNum": 1,
+			"description": "Q-1",
+			"hasBeenPlayed": true,
+			"scheduledStartTime": null,
+			"actualStartTime": null,
+			"postResultTime": null,
+			"teams": [
+				{
+					"teamNumber": 15089,
+					"alliance": "Red",
+					"station": "Red0",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 17218,
+					"alliance": "Red",
+					"station": "Red1",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 17345,
+					"alliance": "Blue",
+					"station": "Blue2",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 22489,
+					"alliance": "Blue",
+					"station": "Blue3",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				}
+			],
+			"scores": {
+				"__typename": "MatchScores2023",
+				"red": {
+					"totalPoints": 47,
+					"totalPointsNp": 47,
+					"penaltyPointsByOpp": 0,
+					"autoPoints": 25,
+					"dcPoints": 2,
+					"egPoints": 20,
+					"autoNavPoints": 5,
+					"purplePoints": 20,
+					"yellowPoints": 0,
+					"autoPixelPoints": 0,
+					"mosaicPoints": 0,
+					"setLinePoints": 0,
+					"dronePoints": 0,
+					"egNavPoints": 20
+				},
+				"blue": {
+					"totalPoints": 124,
+					"totalPointsNp": 114,
+					"penaltyPointsByOpp": 10,
+					"autoPoints": 50,
+					"dcPoints": 39,
+					"egPoints": 25,
+					"autoNavPoints": 5,
+					"purplePoints": 20,
+					"yellowPoints": 20,
+					"autoPixelPoints": 5,
+					"mosaicPoints": 20,
+					"setLinePoints": 0,
+					"dronePoints": 0,
+					"egNavPoints": 25
+				}
+			}
+		},
+		"stats": {
+			"__typename": "TeamEventStats2023",
+			"rank": 18,
+			"rp": 0.4,
+			"tb1": 18.6,
+			"tb2": 19,
+			"wins": 1,
+			"losses": 4,
+			"ties": 0,
+			"dqs": 0,
+			"qualMatchesPlayed": 5,
+			"opr": {
+				"totalPointsNp": 7.365083853484601,
+				"autoPoints": 4.266879028384527,
+				"dcPoints": -2.069949479064114,
+				"egPoints": 5.168154304164196
+			},
+			"avg": {
+				"totalPointsNp": 48.4,
+				"autoPoints": 18.6,
+				"dcPoints": 10.8,
+				"egPoints": 19
+			},
+			"max": {
+				"totalPointsNp": 0
+			}
+		}
+	},
+	"2024": {
+		"match": {
+			"id": 1,
+			"tournamentLevel": "Quals",
+			"series": 0,
+			"matchNum": 1,
+			"description": "Q-1",
+			"hasBeenPlayed": true,
+			"scheduledStartTime": null,
+			"actualStartTime": null,
+			"postResultTime": null,
+			"teams": [
+				{
+					"teamNumber": 26455,
+					"alliance": "Red",
+					"station": "Red0",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 26656,
+					"alliance": "Red",
+					"station": "Red1",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 10132,
+					"alliance": "Blue",
+					"station": "Blue2",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 26050,
+					"alliance": "Blue",
+					"station": "Blue3",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				}
+			],
+			"scores": {
+				"__typename": "MatchScores2024",
+				"red": {
+					"totalPoints": 44,
+					"totalPointsNp": 44,
+					"penaltyPointsByOpp": 0,
+					"autoPoints": 12,
+					"dcPoints": 32,
+					"autoParkPoints": 0,
+					"autoSamplePoints": 2,
+					"autoSpecimenPoints": 10,
+					"dcSamplePoints": 2,
+					"dcSpecimenPoints": 30,
+					"dcParkPoints": 0
+				},
+				"blue": {
+					"totalPoints": 57,
+					"totalPointsNp": 47,
+					"penaltyPointsByOpp": 10,
+					"autoPoints": 13,
+					"dcPoints": 34,
+					"autoParkPoints": 3,
+					"autoSamplePoints": 10,
+					"autoSpecimenPoints": 0,
+					"dcSamplePoints": 28,
+					"dcSpecimenPoints": 0,
+					"dcParkPoints": 6
+				}
+			}
+		},
+		"stats": {
+			"__typename": "TeamEventStats2024",
+			"rank": 12,
+			"rp": 0.8,
+			"tb1": 7.8,
+			"tb2": 4.8,
+			"wins": 2,
+			"losses": 3,
+			"ties": 0,
+			"dqs": 0,
+			"qualMatchesPlayed": 5,
+			"opr": {
+				"totalPointsNp": 23.08762558033047,
+				"autoPoints": 2.9936812971560154,
+				"dcPoints": 20.09394428317446,
+				"dcParkPoints": 2.2181364969333908
+			},
+			"avg": {
+				"totalPointsNp": 61,
+				"autoPoints": 7.8,
+				"dcPoints": 53.2,
+				"dcParkPoints": 4.8
+			},
+			"max": {
+				"totalPointsNp": 0
+			}
+		}
+	},
+	"2025": {
+		"match": {
+			"id": 1,
+			"tournamentLevel": "Quals",
+			"series": 0,
+			"matchNum": 1,
+			"description": "Q-1",
+			"hasBeenPlayed": true,
+			"scheduledStartTime": null,
+			"actualStartTime": null,
+			"postResultTime": null,
+			"teams": [
+				{
+					"teamNumber": 10448,
+					"alliance": "Red",
+					"station": "Red0",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 27162,
+					"alliance": "Red",
+					"station": "Red1",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 5899,
+					"alliance": "Blue",
+					"station": "Blue2",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				},
+				{
+					"teamNumber": 25674,
+					"alliance": "Blue",
+					"station": "Blue3",
+					"allianceRole": "Solo",
+					"surrogate": false,
+					"noShow": false,
+					"dq": false
+				}
+			],
+			"scores": {
+				"__typename": "MatchScores2025",
+				"red": {
+					"totalPoints": 148,
+					"totalPointsNp": 118,
+					"penaltyPointsByOpp": 30,
+					"autoPoints": 42,
+					"dcPoints": 76,
+					"autoLeavePoints": 6,
+					"autoArtifactPoints": 24,
+					"autoPatternPoints": 12,
+					"dcArtifactPoints": 42,
+					"dcPatternPoints": 4,
+					"dcDepotPoints": 0,
+					"dcBasePoints": 30,
+					"movementRp": true,
+					"goalRp": false,
+					"patternRp": false
+				},
+				"blue": {
+					"totalPoints": 61,
+					"totalPointsNp": 61,
+					"penaltyPointsByOpp": 0,
+					"autoPoints": 21,
+					"dcPoints": 40,
+					"autoLeavePoints": 3,
+					"autoArtifactPoints": 12,
+					"autoPatternPoints": 6,
+					"dcArtifactPoints": 28,
+					"dcPatternPoints": 2,
+					"dcDepotPoints": 0,
+					"dcBasePoints": 10,
+					"movementRp": false,
+					"goalRp": false,
+					"patternRp": false
+				}
+			}
+		},
+		"stats": {
+			"__typename": "TeamEventStats2025",
+			"rank": 6,
+			"rp": 3.1666666666666665,
+			"tb1": 65.33333333333333,
+			"tb2": 11.666666666666666,
+			"wins": 4,
+			"losses": 2,
+			"ties": 0,
+			"dqs": 0,
+			"qualMatchesPlayed": 6,
+			"opr": {
+				"totalPointsNp": 32.863237431780284,
+				"autoPoints": 6.656344074205184,
+				"dcPoints": 26.206893357575094,
+				"dcBasePoints": 5.045855827606037,
+				"movementRp": 0.41065617132041127,
+				"goalRp": 0.023940313301334983,
+				"patternRp": 0.45495627549148765
+			},
+			"avg": {
+				"totalPointsNp": 65.33333333333333,
+				"autoPoints": 19.833333333333332,
+				"dcPoints": 45.5,
+				"dcBasePoints": 11.666666666666666,
+				"movementRp": 0.6666666666666666,
+				"goalRp": 0,
+				"patternRp": 0.5
+			},
+			"max": {
+				"totalPointsNp": 0
+			}
+		}
+	}
+}

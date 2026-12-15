@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { query } from '#lib/api/client.ts';
 	import { TeamScopeRanksQuery } from '#lib/api/queries.ts';
@@ -24,7 +25,7 @@
 	import { teamQueryOptions } from '#lib/components/TeamOverview.svelte';
 	import { num, place } from '#lib/format.ts';
 	import { homeRegion, nationOf, regionName } from '#lib/regions.ts';
-	import { CURRENT_SEASON, normalizeStats } from '#lib/seasons/index.ts';
+	import { normalizeStats } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 
 	let {
@@ -49,9 +50,9 @@
 
 	// Same query shape and key as ScopeRanks on the team page.
 	const home = createQuery(() => ({
-		queryKey: ['scopeRanks', number, CURRENT_SEASON, region, nation],
+		queryKey: ['scopeRanks', number, activeSeason.current, region, nation],
 		queryFn: ({ signal }) =>
-			query(TeamScopeRanksQuery, { number, season: CURRENT_SEASON, region: region!, nation: nation ?? region! }, signal),
+			query(TeamScopeRanksQuery, { number, season: activeSeason.current, region: region!, nation: nation ?? region! }, signal),
 		enabled: region !== null
 	}));
 
@@ -60,9 +61,9 @@
 		(scope.kind === 'nation' || scope.kind === 'region') && scope.code !== region && scope.code !== nation ? scope.code : null
 	);
 	const away = createQuery(() => ({
-		queryKey: ['scopeRanks', number, CURRENT_SEASON, other, other],
+		queryKey: ['scopeRanks', number, activeSeason.current, other, other],
 		queryFn: ({ signal }) =>
-			query(TeamScopeRanksQuery, { number, season: CURRENT_SEASON, region: other!, nation: other! }, signal),
+			query(TeamScopeRanksQuery, { number, season: activeSeason.current, region: other!, nation: other! }, signal),
 		enabled: other !== null && qs !== null
 	}));
 
@@ -178,7 +179,7 @@
 				{/each}
 			</div>
 			<div class="mt-3">
-				<AdvancedTiles team={number} season={CURRENT_SEASON} {region} compact />
+				<AdvancedTiles team={number} season={activeSeason.current} {region} compact />
 			</div>
 
 			<ul class="mt-4 flex flex-wrap gap-2" aria-label="season OPR rank by area">

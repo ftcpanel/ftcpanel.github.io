@@ -22,8 +22,12 @@ export interface TeamMatchRecord {
 	rpHits: Record<string, boolean>;
 }
 
-/** Ranking points an alliance earned in a match: win/tie RP plus each bonus RP it hit. */
+/**
+ * Ranking points an alliance earned in a match: win/tie RP plus each bonus RP it hit, or its own score
+ * in seasons ranked by score (2020, 2021).
+ */
 export function allianceRp(own: AllianceScore, opp: AllianceScore, season: SeasonInfo): number {
+	if (season.scoreRanking) return own.total;
 	const result = own.total > opp.total ? 'W' : own.total < opp.total ? 'L' : 'T';
 	return (
 		(result === 'W' ? season.winRp.win : result === 'T' ? season.winRp.tie : 0) +
@@ -86,11 +90,13 @@ export function liveStandings(
 		extended = true;
 		const played = n + extra.length;
 		const mean = (baseMean: number, add: number) => (baseMean * n + add) / played;
+		// Score-ranked seasons report RS and tiebreakers as sums over quals.
+		const aggregate = season.scoreRanking ? (baseSum: number, add: number) => baseSum + add : mean;
 		rows.push({
 			team,
 			rank: base?.rank ?? Infinity,
-			rs: mean(base?.rs ?? 0, extra.reduce((s, r) => s + r.rp, 0)),
-			tb: season.tiebreakers.map((_, i) => mean(base?.tb[i] ?? 0, extra.reduce((s, r) => s + r.tb[i], 0))),
+			rs: aggregate(base?.rs ?? 0, extra.reduce((s, r) => s + r.rp, 0)),
+			tb: season.tiebreakers.map((_, i) => aggregate(base?.tb[i] ?? 0, extra.reduce((s, r) => s + r.tb[i], 0))),
 			wins: (base?.wins ?? 0) + extra.filter((r) => r.result === 'W').length,
 			losses: (base?.losses ?? 0) + extra.filter((r) => r.result === 'L').length,
 			ties: (base?.ties ?? 0) + extra.filter((r) => r.result === 'T').length,

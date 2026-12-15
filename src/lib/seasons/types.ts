@@ -19,4 +19,9 @@ export interface SeasonInfo {
 	winRp: { win: number; tie: number };
 	/** Labels of the per-match values averaged as tiebreakers after ranking score. */
 	tiebreakers: string[];
+	/**
+	 * 2020 and 2021 ranked by score instead of win/tie RP: a match's RP is the alliance's own score,
+	 * and FTC Scout's RS and tiebreakers are sums over quals, not means.
+	 */
+	scoreRanking?: boolean;
 }

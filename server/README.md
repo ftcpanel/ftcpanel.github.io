@@ -7,11 +7,17 @@ The site itself stays on GitHub Pages; only this API runs on the home server.
 FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ──▶ JSON files ──▶ nginx /api/v1/
 ```
 
-- `src/ingest.ts`: one run of the job. `--mode=quick` (every 5 min) refreshes events that are live, changed, or
-  finished in the last 2 days; `--mode=full` (nightly, and the first backfill) checks the whole season.
-  `--all` refetches every event; `--export-only` rebuilds the JSON from the DB without calling FTC Scout.
+- `src/ingest.ts`: one run of the job. `--mode=quick` (every 5 min) refreshes current-season events that are live,
+  changed, or finished in the last 2 days; `--mode=full` (nightly) checks every season FTC Scout has (2019 on),
+  current season first, then newest to oldest. Past-season events are fetched once and again only if FTC Scout's
+  `updatedAt` for them moves. Remote events (2020, 2021) are skipped: they have no head-to-head matches and no stat
+  uses them. `--season=2025` (or `2025,2024`) limits a run; `--all` refetches every event; `--export-only` rebuilds
+  every season's JSON from the DB without calling FTC Scout.
 - `src/ftcscout.ts`: polite client. Quick runs: 2 requests in flight, 500 ms apart, 60 requests max.
-  Full runs: 1 at a time, 1 s apart. Any 429 stops the run; the next run picks up where it stopped.
+  Full runs: 1 at a time, 1 s apart, at most 5000 requests and 100 minutes of fetching (so the export still runs
+  inside the unit's 2 h timeout). Any 429, budget or time cut stops the run; the next run picks up where it stopped.
+- Exports are per season (`{season}/...`); a run rewrites a season only when it got new data or has no files yet,
+  so the site loads only the season someone picked.
 - `src/stats/`: the statistics, pure functions over rows loaded from SQLite.
 - Reuses `../src/lib` (season adapters, types, GraphQL documents) so the site and the backend agree on
   every number. esbuild bundles it into `dist/ingest.js`.
@@ -20,7 +26,8 @@ FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ─�
 
 | Path | Contents |
 | --- | --- |
-| `meta.json` | `generatedAt`, season counts; `lastRun` (mode, requests, events refreshed, new matches, fetch and compute ms, error); `backend` (matches in DB, DB size, export files and bytes, FTC Scout's own match/team counts); `last24h` (runs, failures, new matches, requests, average run time, last full run) |
+| `meta.json` | `generatedAt`, current season counts; `seasons` (every exported season: matches, teams, events, export time); `lastRun` (mode, requests, events refreshed, new matches, fetch and compute ms, error); `backend` (matches in DB, DB size, export files and bytes, FTC Scout's own match/team counts); `last24h` (runs, failures, new matches, requests, average run time, last full run) |
+| `{season}/summary.json` | That season's matches, teams, events and export time (written last, so it marks a complete export) |
 | `{season}/scopes.json` | `"all"` plus every region code with data |
 | `{season}/regions.json` | Median and p90 best OPR per region |
 | `{season}/{scope}/weekly.json` | Per week: matches, events, teams, np score p25–p90/max, component averages, penalties |
@@ -107,7 +114,9 @@ Already done: `A` record for `ftc`, and the `ftcpanel` system user (`sudo adduse
    sudo systemctl daemon-reload
    ```
 
-4. **First backfill** (about 700 events at one request per second, roughly 15 minutes):
+4. **First backfill** (about 6,500 events across 2019-2026 at one request per second, roughly 2.5 hours, so it
+   takes two runs: the first stops at the 100-minute cap and the nightly run finishes the rest. The current season
+   comes first, about 15 minutes):
 
    ```sh
    sudo systemctl start ftcpanel-ingest-full     # returns when finished
@@ -184,3 +193,5 @@ Pushes to `main` still deploy the website to GitHub Pages as before.
 - Rebuild everything from FTC Scout: `sudo systemctl stop ftcpanel-ingest-quick.timer`,
   `sudo rm /srv/ftcpanel/data/stats.db*`, `sudo systemctl start ftcpanel-ingest-full`, then start the timer again.
 - The database can always be rebuilt from FTC Scout, so it needs no backups.
+- Size with every season (Dec 2026 estimate): about 210,000 matches, an SQLite file of roughly 90 MB (the
+  snapshot gzips to about 25 MB) and roughly 200-300 MB of exported JSON. A past season exports in a few seconds.

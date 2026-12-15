@@ -35,12 +35,25 @@ export interface TeamRef {
 	name: string;
 }
 
-export interface Meta {
-	generatedAt: string;
+/** What the backend holds for one season (meta.json `seasons`, newest first). */
+export interface SeasonSummary {
 	season: number;
 	matches: number;
 	teams: number;
 	events: number;
+	/** When this season's files were last exported. */
+	generatedAt: string;
+}
+
+export interface Meta {
+	generatedAt: string;
+	/** The current season; matches / teams / events below are its totals. */
+	season: number;
+	matches: number;
+	teams: number;
+	events: number;
+	/** Every season with exported files. Absent on servers older than multi-season support. */
+	seasons?: SeasonSummary[];
 	lastRun: {
 		mode: string;
 		ok: boolean;
@@ -283,4 +296,13 @@ export interface Backtest extends BacktestRecord {
 		match: string;
 		date: string;
 	}[];
+}
+
+/**
+ * The backend's totals for `season`, or null when it has no files for that season yet (a past season
+ * the nightly backfill hasn't reached, or a server that only knows the current season).
+ */
+export function seasonSummary(meta: Meta, season: number): SeasonSummary | null {
+	if (meta.seasons) return meta.seasons.find((s) => s.season === season) ?? null;
+	return meta.season === season ? { season, matches: meta.matches, teams: meta.teams, events: meta.events, generatedAt: meta.generatedAt } : null;
 }

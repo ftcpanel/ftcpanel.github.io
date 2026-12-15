@@ -1,6 +1,9 @@
 <script lang="ts">
 	import TeamPicker from '#lib/components/TeamPicker.svelte';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
+	import { seasonLabel } from '#lib/model/advancement.ts';
+	import { CURRENT_SEASON, SEASONS, seasonInfo } from '#lib/seasons/index.ts';
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 
 	let changingTeam = $state(false);
 </script>
@@ -11,7 +14,27 @@
 	<h1 class="font-display text-4xl">settings</h1>
 	<p class="mt-1 text-muted">saved on this device only.</p>
 
-	<section class="card mt-8 p-5 sm:p-6" aria-labelledby="team-h">
+	<section class="card mt-8 p-5 sm:p-6" aria-labelledby="season-h">
+		<h2 id="season-h" class="text-lg font-semibold tracking-tight">season</h2>
+		<p class="text-sm text-muted">look back at an older game. team pages, events, leaderboards, compare and the global breakdown all switch over.</p>
+		<select
+			aria-labelledby="season-h"
+			value={String(activeSeason.current)}
+			onchange={(e) => activeSeason.set(Number(e.currentTarget.value))}
+			class="mt-4 h-11 w-full max-w-sm rounded-full bg-surface-2 px-4 text-sm font-medium text-ink"
+		>
+			{#each SEASONS as s (s)}
+				<option value={String(s)}>{seasonLabel(s)} · {seasonInfo(s).name}{s === CURRENT_SEASON ? ' (this season)' : ''}</option>
+			{/each}
+		</select>
+		{#if activeSeason.isPast}
+			<p class="mt-2 text-sm text-muted">
+				live stuff (live now, upcoming events, predictions for matches still to play) only exists for this season.
+				{#if activeSeason.current <= 2021}{seasonLabel(activeSeason.current)} had remote events too; those show stats but no match scores.{/if}
+			</p>
+		{/if}
+	</section>
+	<section class="card mt-4 p-5 sm:p-6" aria-labelledby="team-h">
 		<h2 id="team-h" class="text-lg font-semibold tracking-tight">my team</h2>
 		{#if myTeam.current && !changingTeam}
 			<div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3">

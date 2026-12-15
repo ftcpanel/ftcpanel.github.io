@@ -32,7 +32,7 @@ function components(g: Pick<Group2026, 'autoPoints' | 'dcPoints' | 'dcParkPoints
 	return { auto: g.autoPoints, teleop: g.dcPoints - g.dcParkPoints, endgame: g.dcParkPoints };
 }
 
-export function allianceScore(a: Alliance2026Fragment): AllianceScore {
+export function allianceScore(a: Alliance2026Fragment, _opp?: Alliance2026Fragment): AllianceScore {
 	return {
 		total: a.totalPoints,
 		np: a.totalPointsNp,

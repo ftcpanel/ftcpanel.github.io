@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { seasonLabel } from '#lib/model/advancement.ts';
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { query } from '#lib/api/client.ts';
 	import { SeasonEventsQuery } from '#lib/api/queries.ts';
@@ -7,7 +9,7 @@
 	import EventsNearYou from '#lib/components/EventsNearYou.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { searchEvents } from '#lib/search/events.ts';
-	import { CURRENT_SEASON, seasonInfo } from '#lib/seasons/index.ts';
+	import { seasonInfo } from '#lib/seasons/index.ts';
 
 	let text = $state('');
 	let debounced = $state('');
@@ -20,8 +22,8 @@
 	// The whole season's event list, loaded on the first search and filtered locally (name, code,
 	// city, state/province, country). The 250 ms debounce only keeps typing smooth.
 	const all = createQuery(() => ({
-		queryKey: ['seasonEvents', CURRENT_SEASON],
-		queryFn: ({ signal }) => query(SeasonEventsQuery, { season: CURRENT_SEASON }, signal),
+		queryKey: ['seasonEvents', activeSeason.current],
+		queryFn: ({ signal }) => query(SeasonEventsQuery, { season: activeSeason.current }, signal),
 		enabled: debounced.length > 0,
 		staleTime: 30 * 60_000
 	}));
@@ -49,7 +51,7 @@
 	<header class="relative mb-8 flex flex-col gap-5 text-ink sm:flex-row sm:items-end sm:justify-between">
 		<div>
 			<p class="text-ink/75">
-				{seasonInfo(CURRENT_SEASON).name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}
+				{seasonInfo(activeSeason.current).name} · {seasonLabel(activeSeason.current)}
 			</p>
 			<h1 class="mt-1 font-display text-5xl">events</h1>
 		</div>
@@ -96,6 +98,7 @@
 		{/if}
 	{:else}
 		<EventsNearYou />
-		<EventLists />
+		<!-- Live / upcoming / recent are about today, so they only make sense for the current season. -->
+		{#if !activeSeason.isPast}<EventLists />{/if}
 	{/if}
 </div>
