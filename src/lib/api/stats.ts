@@ -2,7 +2,10 @@
 // Hunter's server. Separate from query(): FTC Scout is never involved, and an outage here must only
 // affect the Global Breakdown tab.
 
+import type { ProxyStats } from './proxyProtocol.ts';
 import { requestLog } from './requestLog.ts';
+
+export type { ProxyStats, ProxyTotals } from './proxyProtocol.ts';
 
 export const STATS_API = ((import.meta.env.VITE_STATS_API as string | undefined) ?? 'https://ftc.hunterdorrill.xyz/api/v1').replace(/\/$/, '');
 
@@ -305,4 +308,9 @@ export interface Backtest extends BacktestRecord {
 export function seasonSummary(meta: Meta, season: number): SeasonSummary | null {
 	if (meta.seasons) return meta.seasons.find((s) => s.season === season) ?? null;
 	return meta.season === season ? { season, matches: meta.matches, teams: meta.teams, events: meta.events, generatedAt: meta.generatedAt } : null;
+}
+
+/** Query proxy usage (`proxy.json`, rewritten about once a minute). Missing on servers without the proxy. */
+export function fetchProxyStats(signal?: AbortSignal): Promise<ProxyStats> {
+	return fetchStats<ProxyStats>('proxy.json', signal);
 }

@@ -41,10 +41,14 @@ export const DEFAULT_OPTIONS: Omit<ProxyOptions, 'userAgent'> = {
 	defaultCooldownMs: 30_000
 };
 
+export type Outcome = 'hit' | 'miss' | 'coalesced' | 'stale' | 'error' | 'invalid';
+
 export interface ProxyResponse {
 	status: number;
 	body: string;
 	headers: Record<string, string>;
+	/** For the usage stats (src/api/usage.ts). */
+	outcome: Outcome;
 }
 
 interface Entry {
@@ -102,6 +106,7 @@ export class QueryProxy {
 		}
 
 		let pending = this.inflight.get(key);
+		const joined = !!pending;
 		if (pending) this.stats.coalesced++;
 		else {
 			if (this.waiting.length >= this.opts.maxQueue) {
@@ -115,13 +120,14 @@ export class QueryProxy {
 		const result = await pending;
 
 		if (result.kind === 'ok') {
+			const outcome: Outcome = joined ? 'coalesced' : 'miss';
 			if (!result.cacheable) {
-				return { status: 200, body: result.body, headers: { 'cache-control': 'no-store', 'x-cache': 'MISS' } };
+				return { outcome, status: 200, body: result.body, headers: { 'cache-control': 'no-store', 'x-cache': 'MISS' } };
 			}
 			// Coalesced requests find the entry the first one stored.
 			const entry = this.cache.get(key);
-			if (entry) return this.reply(entry, 'MISS');
-			return { status: 200, body: result.body, headers: { 'cache-control': 'no-store', 'x-cache': 'MISS' } };
+			if (entry) return this.reply(entry, 'MISS', outcome);
+			return { outcome, status: 200, body: result.body, headers: { 'cache-control': 'no-store', 'x-cache': 'MISS' } };
 		}
 		if (result.kind === 'rateLimited') {
 			return this.fallback(key, cached, 503, 'FTC Scout asked us to slow down', result.retryAfterMs);
@@ -162,9 +168,10 @@ export class QueryProxy {
 		};
 	}
 
-	private reply(entry: Entry, source: 'HIT' | 'MISS' | 'STALE'): ProxyResponse {
+	private reply(entry: Entry, source: 'HIT' | 'MISS' | 'STALE', outcome: Outcome = source === 'HIT' ? 'hit' : source === 'MISS' ? 'miss' : 'stale'): ProxyResponse {
 		const maxAge = Math.max(0, Math.floor((entry.freshUntil - this.now()) / 1000));
 		return {
+			outcome,
 			status: 200,
 			body: entry.body,
 			headers: {
@@ -303,5 +310,10 @@ function parseVariables(raw: string | null): Record<string, unknown> | null {
 }
 
 function error(status: number, message: string): ProxyResponse {
-	return { status, body: JSON.stringify({ error: message }), headers: { 'cache-control': 'no-store' } };
+	return {
+		outcome: status >= 500 ? 'error' : 'invalid',
+		status,
+		body: JSON.stringify({ error: message }),
+		headers: { 'cache-control': 'no-store' }
+	};
 }

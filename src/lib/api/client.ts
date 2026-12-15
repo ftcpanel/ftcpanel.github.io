@@ -1,7 +1,7 @@
 import { createClient, type Client } from 'graphql-ws';
 import type { TypedDocumentString } from './gql/graphql.ts';
 import { describeFailure, parseRetryAfter, retryDelay, type Failure } from './errors.ts';
-import { PROXY_ORIGIN, proxyPath } from './proxyProtocol.ts';
+import { PROXY_ORIGIN, pageKey, proxyPath } from './proxyProtocol.ts';
 import { formatArgs, operationName, requestLog } from './requestLog.ts';
 
 // GraphQL is the only FTC Scout API used by the client: it is served with `Cache-Control: no-store`,
@@ -40,7 +40,8 @@ async function viaProxy<R>(op: string, source: string, variables: unknown, signa
 	let res: Response;
 	let text: string;
 	try {
-		res = await fetch(PROXY_ORIGIN + proxyPath(op, source, variables), {
+		const page = typeof location === 'undefined' ? undefined : pageKey(location.pathname);
+		res = await fetch(PROXY_ORIGIN + proxyPath(op, source, variables, page), {
 			signal: signal ? AbortSignal.any([signal, timeout]) : timeout
 		});
 		text = await res.text();

@@ -84,6 +84,23 @@ const MIGRATIONS = [
 	`
 	ALTER TABLE alliances ADD COLUMN rp TEXT;
 	ALTER TABLE team_event_stats ADD COLUMN rs REAL;
+	`,
+	// Query proxy usage (src/api/usage.ts): request counts per hour (UTC, `2026-12-15T05`), site page
+	// (route pattern) and query. Kept 90 days.
+	`
+	CREATE TABLE proxy_requests (
+		hour TEXT NOT NULL,
+		page TEXT NOT NULL,
+		query TEXT NOT NULL,
+		hits INTEGER NOT NULL DEFAULT 0,
+		misses INTEGER NOT NULL DEFAULT 0,
+		coalesced INTEGER NOT NULL DEFAULT 0,
+		stale INTEGER NOT NULL DEFAULT 0,
+		errors INTEGER NOT NULL DEFAULT 0,
+		invalid INTEGER NOT NULL DEFAULT 0,
+		bytes INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (hour, page, query)
+	);
 	`
 ];
 

@@ -1,18 +1,20 @@
 // The query proxy service (ftcpanel-api.service): a small always-on HTTP server on localhost that nginx
 // forwards /api/v1/q/ to. See src/api/proxy.ts and server/README.md.
 
-import { existsSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Database from 'better-sqlite3';
 import { createClient } from 'graphql-ws';
 import { PROXY_PREFIX } from '../../src/lib/api/proxyProtocol.ts';
 import { NewMatchesSubscription } from '../../src/lib/api/queries.ts';
 import { CURRENT_SEASON } from '../../src/lib/seasons/index.ts';
 import { LiveWatcher, Reingest, spawnIngest, type LiveEvent } from './api/live.ts';
+import { OPERATIONS } from './api/operations.ts';
 import { QueryProxy } from './api/proxy.ts';
-import { ongoingEvents } from './db.ts';
+import { cleanPage, summarize, UsageRecorder } from './api/usage.ts';
+import { ongoingEvents, openDb } from './db.ts';
+import { writeJson } from './export.ts';
 import { log } from './log.ts';
 
 const port = Number(process.env.FTCPANEL_API_PORT ?? 8787);
@@ -21,8 +23,13 @@ const proxy = new QueryProxy({
 	userAgent: process.env.FTCPANEL_USER_AGENT ?? 'ftcpanel-proxy (+https://ftcpanel.github.io)'
 });
 
-// Live events: one push subscription per ongoing event (listed from the ingest's database).
+// The ingest's database: ongoing events come from it, usage stats go into it (proxy_requests).
 const dbPath = process.env.FTCPANEL_DB ?? 'stats.db';
+const out = process.env.FTCPANEL_OUT ?? 'out/v1';
+const db = openDb(dbPath);
+const usage = new UsageRecorder();
+
+// Live events: one push subscription per ongoing event.
 const lockFile = process.env.FTCPANEL_LOCK ?? join(dirname(dbPath), 'ingest.lock');
 const self = fileURLToPath(import.meta.url);
 const reingest = new Reingest(spawnIngest({ ingestJs: join(dirname(self), 'ingest.js'), lockFile }));
@@ -40,15 +47,7 @@ const ws = createClient({
 	}
 });
 const live = new LiveWatcher({
-	ongoing: () => {
-		if (!existsSync(dbPath)) return [];
-		const db = new Database(dbPath, { readonly: true, fileMustExist: true });
-		try {
-			return ongoingEvents(db, CURRENT_SEASON);
-		} finally {
-			db.close();
-		}
-	},
+	ongoing: () => ongoingEvents(db, CURRENT_SEASON),
 	subscribe: (event, onMatches) =>
 		ws.subscribe<{ newMatches: { teams: { teamNumber: number }[] }[] }>(
 			{ query: NewMatchesSubscription.toString(), variables: { season: event.season, code: event.code } },
@@ -85,14 +84,36 @@ const server = createServer(async (req, res) => {
 		return send(200, JSON.stringify(status), { 'cache-control': 'no-store' });
 	}
 	try {
-		const out = await proxy.handle(name, url.searchParams.get('h'), url.searchParams.get('v'));
-		if (out.status >= 500) log.warn(`${name}: ${out.status} ${out.body}`);
-		send(out.status, out.body, out.headers);
+		const res = await proxy.handle(name, url.searchParams.get('h'), url.searchParams.get('v'));
+		if (res.status >= 500) log.warn(`${name}: ${res.status} ${res.body}`);
+		const query = OPERATIONS.has(name) ? name : 'unknown';
+		usage.record(Date.now(), cleanPage(url.searchParams.get('p')), query, res.outcome, Buffer.byteLength(res.body));
+		send(res.status, res.body, res.headers);
 	} catch (err) {
 		log.error(`${name}: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`);
 		send(500, '{"error":"proxy error"}', { 'cache-control': 'no-store' });
 	}
 });
+
+/** Adds the counted requests to the database and rewrites proxy.json (shown on the backend card). */
+function flushUsage() {
+	try {
+		const now = Date.now();
+		usage.flush(db, now);
+		const s = proxy.status();
+		writeJson(
+			join(out, 'proxy.json'),
+			summarize(db, now, {
+				cache: { entries: s.entries, bytes: s.bytes },
+				live: { watching: live.watching, reingestRuns: reingest.stats.runs, lastReingestAt: reingest.stats.lastRunAt }
+			})
+		);
+	} catch (err) {
+		log.warn(`usage stats: ${(err as Error).message}`);
+	}
+}
+flushUsage();
+setInterval(flushUsage, 60_000).unref();
 
 server.listen(port, host, () => log.info(`query proxy listening on http://${host}:${port}${PROXY_PREFIX}`));
 
@@ -103,6 +124,7 @@ setInterval(() => {
 	try {
 		if (statSync(self).mtimeMs !== builtAt) {
 			log.info('new build found; restarting');
+			flushUsage();
 			server.close(() => process.exit(0));
 			setTimeout(() => process.exit(0), 5_000).unref();
 		}
@@ -115,6 +137,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 	process.on(signal, () => {
 		live.stop();
 		void ws.dispose();
+		flushUsage();
 		server.close(() => process.exit(0));
 	});
 }
