@@ -24,7 +24,7 @@ import {
 import { exportAll, seasonSummaries, writeMeta } from './export.ts';
 import { snapshotDue, writeSnapshot } from './snapshot.ts';
 import { BudgetExhausted, FtcScout, RateLimited } from './ftcscout.ts';
-import { isoDate, needsRefresh } from './selection.ts';
+import { isoDate, refreshReason, type RefreshReason } from './selection.ts';
 import { loadSeason } from './stats/load.ts';
 import { log } from './log.ts';
 
@@ -104,8 +104,12 @@ async function refreshEvents(api: FtcScout, db: DB, season: number, events: Even
 				log.warn(`event ${e.code} failed: ${(err as Error).message}`);
 				if (++failedInRow >= MAX_CONSECUTIVE_FAILURES) stop ??= new Error(`${failedInRow} events failed in a row`);
 			} finally {
-				if (++done % PROGRESS_EVERY === 0 && done < events.length) {
-					log.info(`progress: season ${season}, ${done}/${events.length} events (${Math.round((100 * done) / events.length)}%), ${matches} matches, ${api.requests} requests`);
+				// No progress lines once the run is stopping: the remaining events fail fast and fetch nothing.
+				if (++done % PROGRESS_EVERY === 0 && done < events.length && !stop) {
+					log.info(
+						`progress: season ${season}, ${done}/${events.length} events (${Math.round((100 * done) / events.length)}%), ` +
+							`${refreshed} stored, ${matches} played matches in them, ${api.requests} requests`
+					);
 				}
 			}
 		})
@@ -134,7 +138,15 @@ async function main() {
 	const db = openDb(cfg.db);
 	const runId = startRun(db, mode, now.toISOString());
 	const limits = LIMITS[cfg.mode];
-	const api = new FtcScout({ userAgent: cfg.userAgent, ...limits });
+	const api = new FtcScout({
+		userAgent: cfg.userAgent,
+		...limits,
+		onRateLimit: ({ waitMs, attempt, spacingMs }) =>
+			log.warn(
+				`FTC Scout rate limited the ingest (429 #${attempt} in a row); waiting ${Math.round(waitMs / 1000)} s, then ` +
+					`continuing at one request per ${(spacingMs / 1000).toFixed(1)} s`
+			)
+	});
 	const matchesBefore = matchCount(db);
 
 	let refreshed = 0;
@@ -149,12 +161,24 @@ async function main() {
 				const listed = await fetchEventList(api, cfg, season, now);
 				upsertEvents(db, listed);
 				const local = localEvents(db, season);
-				const todo = listed
+				const reasons = new Map<string, RefreshReason>();
+				for (const e of listed) {
 					// Remote events (2020, 2021) have one team per match and are left out of every stat.
-					.filter((e) => !e.remote && needsRefresh(e, local.get(e.code), now, cfg.all, cfg.mode === 'full'))
+					const why = e.remote ? null : refreshReason(e, local.get(e.code), now, cfg.all, cfg.mode === 'full');
+					if (why) reasons.set(e.code, why);
+				}
+				const todo = listed
+					.filter((e) => reasons.has(e.code))
 					// Live events first, so a budget cut never starves them.
 					.sort((a, b) => +b.ongoing - +a.ongoing || b.end.localeCompare(a.end));
-				log.info(`${cfg.mode} run, season ${season}: ${listed.length} events listed, ${todo.length} to refresh`);
+				const counts = new Map<RefreshReason, number>();
+				for (const why of reasons.values()) counts.set(why, (counts.get(why) ?? 0) + 1);
+				const why = [...counts].map(([r, n]) => `${n} ${r}`).join(', ');
+				const stored = [...local.values()].filter((l) => l.fetchedAt).length;
+				log.info(
+					`${cfg.mode} run, season ${season}: ${listed.length} events listed, ${stored} already stored, ` +
+						`${todo.length} to refresh${why ? ` (${why})` : ''}`
+				);
 				const result = await refreshEvents(api, db, season, todo, deadline);
 				refreshed += result.refreshed;
 				refreshedBySeason.set(season, result.refreshed);
@@ -247,7 +271,8 @@ async function main() {
 	});
 	db.close();
 	log.info(
-		`done in ${fetchMs + computeMs} ms: ${refreshed} events refreshed, ${newMatches} new matches, ${api.requests} requests; ` +
+		`done in ${fetchMs + computeMs} ms: ${refreshed} events stored, ${newMatches} matches not in the database before, ` +
+			`${api.requests} requests${api.rateLimits ? ` (${api.rateLimits} rate limited)` : ''}; ` +
 			`exported ${exportedFiles} files for ${toExport.length ? toExport.join(', ') : 'no seasons'}`
 	);
 	// A rate limit, budget or time cut is expected now and then; only real failures fail the unit.
