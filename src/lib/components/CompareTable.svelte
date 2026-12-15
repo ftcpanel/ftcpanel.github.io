@@ -108,7 +108,7 @@
 	<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 		<h2 class="text-lg font-semibold tracking-tight">stats</h2>
 		<p class="flex items-center gap-1.5 text-xs text-muted">
-			<span class="size-1.5 rounded-full bg-accent"></span> best in row · OPR, DPR and CCWM are non-penalty
+			<span class="size-1.5 rounded-full bg-accent"></span> best in row · OPR, DPR and CWM are non-penalty
 		</p>
 	</div>
 	<!-- Phones: stacked blocks, one stat per block with the teams side by side underneath. -->

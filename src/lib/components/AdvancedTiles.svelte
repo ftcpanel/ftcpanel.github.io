@@ -1,5 +1,5 @@
 <script lang="ts">
-	// A team's season-best advanced stats (RS, RP OPR, DPR, adj DPR, CCWM) with world and regional
+	// A team's season-best advanced stats (RS, RP OPR, DPR, adj DPR, CWM) with world and regional
 	// ranks, next to the OPR tiles on the team page and the Teams lookup card. Values and ranks come
 	// from the stats backend; without it, `local` (fitted from the team's own event matches) still
 	// gives the values, just without ranks.

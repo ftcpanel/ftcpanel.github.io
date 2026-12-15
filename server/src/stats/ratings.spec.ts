@@ -57,7 +57,7 @@ function season(withRp: boolean): SeasonData {
 }
 
 describe('teamEventAdv', () => {
-	it('fits CCWM, DPR and RP OPR per team-event, and keeps FTC Scout RS', () => {
+	it('fits CWM, DPR and RP OPR per team-event, and keeps FTC Scout RS', () => {
 		const rows = teamEventAdv(season(true));
 		const by = new Map(rows.map((r) => [r.team, r.values]));
 		expect(by.get(6)!.ccwm!).toBeGreaterThan(by.get(1)!.ccwm!);
@@ -75,7 +75,7 @@ describe('teamEventAdv', () => {
 });
 
 describe('advancedSummary', () => {
-	it('ranks DPR lowest first and CCWM highest first', () => {
+	it('ranks DPR lowest first and CWM highest first', () => {
 		const data = season(true);
 		const rows = teamEventAdv(data);
 		const s = advancedSummary(data, rows);

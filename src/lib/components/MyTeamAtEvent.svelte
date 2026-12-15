@@ -20,7 +20,7 @@
 		rankings: RankingRow[];
 		/** LiveEvent.predictions: live for upcoming matches, pre-match for played ones. */
 		predictions: Map<number, MatchPrediction>;
-		/** LiveEvent.powerRatings: RP OPR, DPR, adj DPR and CCWM fitted on this event's quals. */
+		/** LiveEvent.powerRatings: RP OPR, DPR, adj DPR and CWM fitted on this event's quals. */
 		power?: Map<number, PowerRatings>;
 		eventPath: string;
 	} = $props();

@@ -18,7 +18,7 @@
 		 * earlier one (red), and that latest event's name.
 		 */
 		peak?: { latest: boolean; latestName: string } | null;
-		/** RP OPR, DPR, adj DPR and CCWM at the same event (stats backend); RS comes from `stats`. */
+		/** RP OPR, DPR, adj DPR and CWM at the same event (stats backend); RS comes from `stats`. */
 		adv?: AdvValues | null;
 	}
 

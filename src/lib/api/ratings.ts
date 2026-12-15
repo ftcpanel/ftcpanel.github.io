@@ -1,4 +1,4 @@
-// Advanced stats (RS, RP OPR, DPR, adj DPR, CCWM) for every team at every event, from the stats
+// Advanced stats (RS, RP OPR, DPR, adj DPR, CWM) for every team at every event, from the stats
 // backend's `{season}/ratings.json` (server/src/stats/ratings.ts). FTC Scout only has OPR, so this is
 // what lets leaderboards, team cards and the compare page show them next to OPR, with world and
 // regional ranks. Pages that have an event's matches loaded (event and team pages) fit them locally

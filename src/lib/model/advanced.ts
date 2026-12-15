@@ -26,7 +26,7 @@ export const ADV_METRICS: AdvMetric[] = [
 	},
 	{ key: 'dpr', label: 'DPR', title: 'defensive power rating: estimated opponent points allowed (no penalties). lower is better.', lower: true, digits: 1 },
 	{ key: 'adjDpr', label: 'adj DPR', title: 'opponent points allowed beyond what their OPR predicts. negative is better.', lower: true, digits: 1 },
-	{ key: 'ccwm', label: 'CCWM', title: 'calculated contribution to winning margin (no penalties).', lower: false, digits: 1 }
+	{ key: 'ccwm', label: 'CWM', title: 'contribution to winning margin (no penalties).', lower: false, digits: 1 }
 ];
 
 export const ADV_BY_KEY = Object.fromEntries(ADV_METRICS.map((m) => [m.key, m])) as Record<AdvKey, AdvMetric>;

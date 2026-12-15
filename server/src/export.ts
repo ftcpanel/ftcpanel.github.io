@@ -20,7 +20,7 @@ export function writeJson(path: string, value: unknown): number {
  *   meta.json                         freshness, run status and backend numbers (written by writeMeta, last)
  *   {season}/scopes.json              'all' plus every region code with data
  *   {season}/regions.json             region comparison
- *   {season}/ratings.json             every team-event's RS, RP OPR, DPR, adj DPR and CCWM (site-wide tables)
+ *   {season}/ratings.json             every team-event's RS, RP OPR, DPR, adj DPR and CWM (site-wide tables)
  *   {season}/{scope}/weekly.json, opr-distribution.json, margins.json, leaders.json, record-timelines.json,
  *     opr-teams.json, margin-matches.json, backtest.json, advanced.json
  */

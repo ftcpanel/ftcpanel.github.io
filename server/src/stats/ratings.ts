@@ -1,4 +1,4 @@
-// Advanced stats per team per event (RS, RP OPR, DPR, adjusted DPR, CCWM), fitted with the site's own
+// Advanced stats per team per event (RS, RP OPR, DPR, adjusted DPR, CWM), fitted with the site's own
 // model (src/lib/model/powerRatings.ts) so the leaderboards, team pages and Global Breakdown agree with
 // the event pages. Quals only, like FTC Scout's OPR.
 //

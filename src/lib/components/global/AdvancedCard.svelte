@@ -1,5 +1,5 @@
 <script lang="ts">
-	// RS, RP OPR, DPR, adj DPR and CCWM across the field: each team's best event as a histogram with
+	// RS, RP OPR, DPR, adj DPR and CWM across the field: each team's best event as a histogram with
 	// percentiles, and the top 10 teams. From `{scope}/advanced.json` (server/src/stats/ratings.ts).
 	import type { AdvancedSummary, OprHistogram } from '#lib/api/stats.ts';
 	import Chart from '#lib/charts/Chart.svelte';

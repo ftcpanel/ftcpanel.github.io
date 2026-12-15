@@ -211,7 +211,7 @@ export interface AdvancedHistogram {
 	top: OprLeader[];
 }
 
-/** `{season}/{scope}/advanced.json`: RS, RP OPR, DPR, adj DPR and CCWM, keyed by metric. */
+/** `{season}/{scope}/advanced.json`: RS, RP OPR, DPR, adj DPR and CWM, keyed by metric. */
 export interface AdvancedSummary {
 	minQuals: number;
 	metrics: Record<string, AdvancedHistogram>;

@@ -14,7 +14,7 @@
 		{ href: '#rankings', label: 'rankings' },
 		{ href: '#opr', label: 'OPR' },
 		{ href: '#dpr', label: 'DPR' },
-		{ href: '#ccwm', label: 'CCWM' },
+		{ href: '#cwm', label: 'CWM' },
 		{ href: '#adj-dpr', label: 'adj DPR' },
 		{ href: '#which', label: 'which to use' },
 		{ href: '#predictions', label: 'predictions' },
@@ -196,26 +196,26 @@ team (1 if the team was on that alliance, else 0), b holds the scores:
 		</p>
 	</section>
 
-	<!-- CCWM -->
-	<section id="ccwm" class="card mt-4 scroll-mt-6 p-5 sm:p-6">
-		<h2 class="text-xl font-semibold tracking-tight">CCWM: calculated contribution to winning margin</h2>
+	<!-- CWM -->
+	<section id="cwm" class="card mt-4 scroll-mt-6 p-5 sm:p-6">
+		<h2 class="text-xl font-semibold tracking-tight">CWM: contribution to winning margin</h2>
 		{@render part('for teams')}
 		<p class="mt-1">
-			CCWM estimates how much a team adds to its alliance's <strong>winning margin</strong>: points scored minus points allowed.
-			higher is better. matches are won on margin, not on raw score, so CCWM is a good single number for "how much does this team
+			CWM estimates how much a team adds to its alliance's <strong>winning margin</strong>: points scored minus points allowed.
+			higher is better. matches are won on margin, not on raw score, so CWM is a good single number for "how much does this team
 			help us win", especially in alliance selection.
 		</p>
 		{@render part('the math')}
 		<p class="mt-1">the same fit again, with the margin on the right-hand side:</p>
 		{@render math(
 			`for each alliance result r:
-  CCWM_i + CCWM_j ≈ s_r − o_r
+  CWM_i + CWM_j ≈ s_r − o_r
 
-  (AᵀA + εI) · CCWM = Aᵀ(s − o)`
+  (AᵀA + εI) · CWM = Aᵀ(s − o)`
 		)}
 		<p class="mt-3">
-			the fit is linear in the scores, so <span class="font-mono text-sm">CCWM = OPR − DPR</span> exactly. that also means CCWM inherits
-			DPR's noise: treat small CCWM differences between teams as ties.
+			the fit is linear in the scores, so <span class="font-mono text-sm">CWM = OPR − DPR</span> exactly. that also means CWM inherits
+			DPR's noise: treat small CWM differences between teams as ties.
 		</p>
 	</section>
 
@@ -268,7 +268,7 @@ Adj DPR = d`
 					<tr class="border-t border-line"><td class="py-2.5 pr-3">how many points will this team score for us?</td><td class="py-2.5 font-medium">OPR</td></tr>
 					<tr class="border-t border-line"><td class="py-2.5 pr-3">does it cover the phase we're weak in?</td><td class="py-2.5 font-medium">{phases} OPR</td></tr>
 					<tr class="border-t border-line"><td class="py-2.5 pr-3">will it help us earn bonus RPs?</td><td class="py-2.5 font-medium">RP rates</td></tr>
-					<tr class="border-t border-line"><td class="py-2.5 pr-3">how much does it help us win overall?</td><td class="py-2.5 font-medium">CCWM</td></tr>
+					<tr class="border-t border-line"><td class="py-2.5 pr-3">how much does it help us win overall?</td><td class="py-2.5 font-medium">CWM</td></tr>
 					<tr class="border-t border-line"><td class="py-2.5 pr-3">does it actually hold opponents down?</td><td class="py-2.5 font-medium">adj DPR (with care)</td></tr>
 					<tr class="border-t border-line"><td class="py-2.5 pr-3">who wins a specific matchup?</td><td class="py-2.5 font-medium">win probability</td></tr>
 				</tbody>
