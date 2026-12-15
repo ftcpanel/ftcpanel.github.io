@@ -45,7 +45,7 @@
 <svelte:head><title>events · FTCPanel</title></svelte:head>
 <svelte:window {onkeydown} />
 
-<div class="mx-auto max-w-screen-2xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 lg:px-10 lg:pt-10">
 	<header class="relative mb-8 flex flex-col gap-5 text-ink sm:flex-row sm:items-end sm:justify-between">
 		<div>
 			<p class="text-ink/75">

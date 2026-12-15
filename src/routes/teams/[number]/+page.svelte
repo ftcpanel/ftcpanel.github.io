@@ -31,7 +31,7 @@
 
 <svelte:head><title>{number ?? raw}{t ? ` ${t.name}` : ''} · FTCPanel</title></svelte:head>
 
-<div class="mx-auto max-w-6xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<!-- Page header -->
 	<header class="flex items-center justify-between gap-3 text-ink">
 		<a href="/" onclick={back} class="chip grid size-11 shrink-0 place-items-center rounded-full" aria-label="back">

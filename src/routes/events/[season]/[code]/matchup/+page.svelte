@@ -109,7 +109,7 @@
 
 <svelte:head><title>matchup · {code} · FTCPanel</title></svelte:head>
 
-<div class="mx-auto max-w-screen-xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	{#if !supported || !info}
 		<p class="card p-6 text-sm">season {page.params.season} isn't supported yet.</p>
 	{:else if feed}

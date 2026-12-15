@@ -13,7 +13,7 @@
 
 <svelte:head><title>{myTeam.current ? `${myTeam.current.number} · ` : ''}FTCPanel</title></svelte:head>
 
-<div class="mx-auto max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<!-- Page header -->
 	<header class="flex items-center justify-between gap-3 text-ink">
 		<div class="flex items-center gap-2.5 lg:hidden">

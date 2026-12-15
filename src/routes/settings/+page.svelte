@@ -13,7 +13,7 @@
 
 <svelte:head><title>settings · FTCPanel</title></svelte:head>
 
-<div class="mx-auto max-w-3xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<h1 class="font-display text-4xl">settings</h1>
 	<p class="mt-1 text-muted">saved on this device only.</p>
 

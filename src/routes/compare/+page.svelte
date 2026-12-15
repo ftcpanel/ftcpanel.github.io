@@ -89,7 +89,7 @@
 <svelte:head><title>compare{teams.length ? ` ${teams.join(' · ')}` : ''} · FTCPanel</title></svelte:head>
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (adding = false)} />
 
-<div class="mx-auto max-w-screen-2xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<header class="mb-8 text-ink">
 		<p class="text-ink/75">
 			{season.name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}
