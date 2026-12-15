@@ -1,4 +1,4 @@
-// Event power ratings beyond OPR: DPR, CCWM and adjusted DPR.
+// Event power ratings beyond OPR: DPR, CWM and adjusted DPR.
 //
 // FTC Scout's schema only has OPR, so these are fitted in the browser from the event's played
 // matches, all in no-penalty points (AllianceScore.np). One row per alliance per played match;
@@ -11,7 +11,7 @@
 // with a tiny ε so AᵀA is never singular early in an event:
 //   OPR  b = own alliance score          (local check only; the UI shows FTC Scout's OPR)
 //   DPR  b = opposing alliance score     (points allowed; lower is better)
-//   CCWM b = own − opposing score        (= OPR − DPR, since the fit is linear in b)
+//   CWM b = own − opposing score        (= OPR − DPR, since the fit is linear in b)
 //   RP OPR b = ranking points the alliance earned (win/tie RP + bonus RPs), when a season is given
 //
 // Adjusted DPR is a joint offense/defense fit with 2n unknowns (o_1..o_n, d_1..d_n), one row per
@@ -42,7 +42,7 @@ export interface PowerRatings {
 	oprNp: number;
 	/** Opponent points allowed per alliance share (no penalties). Lower is better. */
 	dpr: number;
-	/** Calculated contribution to winning margin (no penalties). */
+	/** Contribution to winning margin (no penalties). */
 	ccwm: number;
 	/** Opponent points allowed beyond what their offense predicts. Negative is better. */
 	adjDpr: number;

@@ -134,7 +134,7 @@ async function main() {
 			upsertEvents(db, listed);
 			const local = localEvents(db, cfg.season);
 			const todo = listed
-				.filter((e) => needsRefresh(e, local.get(e.code), now, cfg.all))
+				.filter((e) => needsRefresh(e, local.get(e.code), now, cfg.all, cfg.mode === 'full'))
 				// Live events first, so a budget cut never starves them.
 				.sort((a, b) => +b.ongoing - +a.ongoing || b.end.localeCompare(a.end));
 			log.info(`${cfg.mode} run, season ${cfg.season}: ${listed.length} events listed, ${todo.length} to refresh`);

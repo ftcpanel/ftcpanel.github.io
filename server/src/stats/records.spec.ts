@@ -36,6 +36,7 @@ const alliance = (over: Partial<AllianceRow>): AllianceRow => ({
 	components: { auto: 0, teleop: 0, endgame: 0 },
 	oppTotal: 0,
 	region: 'R',
+	rp: {},
 	...over
 });
 
@@ -84,6 +85,7 @@ describe('OPR record timeline', () => {
 		qualPlayed: 6,
 		oprNp: 0,
 		opr: { auto: 0, teleop: 0, endgame: 0 },
+		rs: null,
 		...over
 	});
 

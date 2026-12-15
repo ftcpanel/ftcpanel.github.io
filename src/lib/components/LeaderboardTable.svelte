@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { AdvValues } from '#lib/model/advanced.ts';
 	import type { TeamEventStats } from '#lib/types.ts';
 
 	export interface LeaderRow {
@@ -17,6 +18,8 @@
 		 * earlier one (red), and that latest event's name.
 		 */
 		peak?: { latest: boolean; latestName: string } | null;
+		/** RP OPR, DPR, adj DPR and CWM at the same event (stats backend); RS comes from `stats`. */
+		adv?: AdvValues | null;
 	}
 
 	/** Tooltip text for the best-event peak marker. */
@@ -30,6 +33,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { num, record } from '#lib/format.ts';
+	import { ADV_METRICS, blankAdv, goodness, type AdvKey } from '#lib/model/advanced.ts';
 	import type { SeasonInfo } from '#lib/seasons/index.ts';
 
 	let {
@@ -48,6 +52,26 @@
 		head: Snippet;
 	} = $props();
 
+	/** RS from FTC Scout's event stats; the rest from the stats backend. */
+	const advOf = (r: LeaderRow) => ({ ...(r.adv ?? blankAdv()), rs: r.stats?.rs ?? r.adv?.rs ?? NaN });
+
+	// Sorting: OPR (the list's own order) or any advanced stat. The # column keeps the OPR rank.
+	type SortKey = 'opr' | AdvKey;
+	let sort = $state<SortKey>('opr');
+	const sortOptions: { value: SortKey; label: string }[] = [
+		{ value: 'opr', label: 'OPR' },
+		...ADV_METRICS.map((m) => ({ value: m.key, label: m.label }))
+	];
+	const sorted = $derived.by(() => {
+		if (sort === 'opr') return rows;
+		const m = ADV_METRICS.find((x) => x.key === sort)!;
+		const key = (r: LeaderRow) => {
+			const v = advOf(r)[m.key];
+			return Number.isFinite(v) ? goodness(m, v) : -Infinity;
+		};
+		return [...rows].sort((a, b) => key(b) - key(a));
+	});
+
 	const maxOpr = $derived(Math.max(1, ...rows.map((r) => r.stats?.oprNp ?? 0).filter((v) => !Number.isNaN(v))));
 	const barWidth = (v: number | undefined) => `${Math.max(0, ((v ?? 0) / maxOpr) * 100)}%`;
 </script>
@@ -60,16 +84,27 @@
 	{#if rows.length === 0}
 		<p class="px-4 py-10 text-center text-sm text-muted">no teams with results here yet.</p>
 	{:else}
-		<!-- md+: table with a sticky header -->
-		<table class="hidden w-full text-sm md:table">
+		<!-- md+: table. Below 2xl it scrolls sideways so the advanced stats stay visible.
+		     At 2xl everything fits and the header sticks to the top of the page. -->
+		<div class="hidden overflow-x-auto md:block 2xl:overflow-visible">
+		<table class="w-full min-w-[60rem] text-sm">
 			<thead class="text-left text-xs text-muted">
 				<tr class="[&>th]:sticky [&>th]:top-0 [&>th]:z-10 [&>th]:bg-surface [&>th]:py-2.5 [&>th]:font-medium">
 					<th class="w-14 pl-5" title="rank">#</th>
 					<th class="px-2">team</th>
-					<th class="px-2 text-right" title="offensive power rating (no penalties)">OPR</th>
+					<th class="px-2 text-right" title="offensive power rating (no penalties)" aria-sort={sort === 'opr' ? 'descending' : undefined}>
+						<button type="button" class="font-medium hover:text-ink {sort === 'opr' ? 'text-accent' : ''}" onclick={() => (sort = 'opr')}>OPR{sort === 'opr' ? ' ▾' : ''}</button>
+					</th>
 					{#each season.components as c (c.key)}
 						<th class="px-2 text-right" title="{c.label} OPR">
-							<span class="xl:hidden">{c.short}</span><span class="hidden xl:inline">{c.label}</span>
+							<span class="2xl:hidden">{c.short}</span><span class="hidden 2xl:inline">{c.label}</span>
+						</th>
+					{/each}
+					{#each ADV_METRICS as m, i (m.key)}
+						<th class="px-2 text-right whitespace-nowrap {i === 0 ? 'border-l border-line pl-3' : ''}" title={m.title} aria-sort={sort === m.key ? 'descending' : undefined}>
+							<button type="button" class="font-medium hover:text-ink {sort === m.key ? 'text-accent' : ''}" onclick={() => (sort = sort === m.key ? 'opr' : m.key)}>
+								{m.label}{sort === m.key ? ' ▾' : ''}
+							</button>
 						</th>
 					{/each}
 					<th class="hidden px-2 text-right lg:table-cell" title="wins-losses-ties at that event">W-L-T</th>
@@ -82,8 +117,9 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each rows as r (r.team)}
+				{#each sorted as r (r.team)}
 					{@const mine = r.team === highlight}
+					{@const adv = advOf(r)}
 					<tr
 						data-team={r.team}
 						class="scroll-mt-16 transition {mine ? 'bg-accent-soft' : 'hover:bg-surface-2'} [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
@@ -91,7 +127,7 @@
 						<td class="py-3 pl-5">
 							<span class="font-display text-xl {mine ? 'text-accent' : ''}">{r.rank ?? '–'}</span>
 						</td>
-						<td class="w-1/2 max-w-0 px-2 py-3 lg:w-[34%]">
+						<td class="w-[26%] max-w-0 min-w-44 px-2 py-3">
 							<a href="/teams/{r.team}" class="flex min-w-0 items-baseline gap-2 hover:text-accent hover:underline">
 								<span class="font-semibold">{r.team}</span>
 								<span class="truncate">{r.name}</span>
@@ -100,7 +136,7 @@
 						</td>
 						<td class="px-2 py-3">
 							<span class="flex items-center justify-end gap-2.5">
-								<span class="hidden h-1.5 w-14 overflow-hidden rounded-full bg-surface-2 xl:block" aria-hidden="true">
+								<span class="hidden h-1.5 w-14 overflow-hidden rounded-full bg-surface-2 2xl:block" aria-hidden="true">
 									<span class="block h-full rounded-full bg-accent" style:width={barWidth(r.stats?.oprNp)}></span>
 								</span>
 								<span class="w-12 text-right font-semibold">{num(r.stats?.oprNp)}</span>
@@ -108,6 +144,9 @@
 						</td>
 						{#each season.components as c (c.key)}
 							<td class="px-2 py-3 text-right text-muted">{num(r.stats?.opr[c.key])}</td>
+						{/each}
+						{#each ADV_METRICS as m, i (m.key)}
+							<td class="px-2 py-3 text-right tabular-nums {sort === m.key ? 'font-semibold' : ''} {i === 0 ? 'border-l border-line pl-3' : ''}">{num(adv[m.key], m.digits)}</td>
 						{/each}
 						<td class="hidden px-2 py-3 text-right whitespace-nowrap text-muted lg:table-cell">{r.stats ? record(r.stats) : '–'}</td>
 						<td class="hidden px-2 py-3 text-right text-muted lg:table-cell">{num(r.stats?.avgNp)}</td>
@@ -147,11 +186,19 @@
 				{/each}
 			</tbody>
 		</table>
+		</div>
 
-		<!-- Phones: compact row cards -->
+		<!-- Phones: compact row cards, with a sort picker in place of clickable headers -->
+		<label class="flex items-center justify-end gap-2 px-3 pb-1 text-xs text-muted md:hidden">
+			sort by
+			<select bind:value={sort} class="h-9 rounded-full bg-surface-2 px-3 text-sm font-medium text-ink">
+				{#each sortOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+			</select>
+		</label>
 		<ul class="md:hidden">
-			{#each rows as r (r.team)}
+			{#each sorted as r (r.team)}
 				{@const mine = r.team === highlight}
+				{@const adv = advOf(r)}
 				<li data-team={r.team} class="scroll-mt-4 rounded-2xl {mine ? 'bg-accent-soft' : ''}">
 					<a
 						href="/teams/{r.team}"
@@ -170,6 +217,9 @@
 							{#if r.stats}
 								<span class="mt-0.5 block text-xs text-muted">
 									{#each season.components as c, i (c.key)}{i ? ' · ' : ''}{c.short}&nbsp;<span class="text-ink">{num(r.stats.opr[c.key])}</span>{/each}
+								</span>
+								<span class="mt-0.5 block text-xs text-muted">
+									{#each ADV_METRICS as m, i (m.key)}{i ? ' · ' : ''}<span class="whitespace-nowrap {sort === m.key ? 'font-semibold text-accent' : ''}">{m.label}&nbsp;<span class={sort === m.key ? '' : 'text-ink'}>{num(adv[m.key], m.digits)}</span></span>{/each}
 								</span>
 							{/if}
 						</span>

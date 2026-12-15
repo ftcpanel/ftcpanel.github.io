@@ -34,6 +34,11 @@ describe('needsRefresh', () => {
 	it('refetches when FTC Scout updatedAt moved', () => {
 		expect(needsRefresh(event({ updatedAt: '2026-12-01T00:00:00Z' }), fetched('2026-11-03T00:00:00Z'), now)).toBe(true);
 	});
+	it('refetches events stored without RP flags in full runs only', () => {
+		const old = { ...fetched('2026-11-03T00:00:00Z'), missingRp: true };
+		expect(needsRefresh(event(), old, now, false, true)).toBe(true);
+		expect(needsRefresh(event(), old, now)).toBe(false);
+	});
 	it('leaves old unchanged events alone', () => {
 		expect(needsRefresh(event(), fetched('2026-11-03T00:00:00Z'), now)).toBe(false);
 	});

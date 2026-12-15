@@ -1,15 +1,20 @@
 <script lang="ts">
+	import type { RatingsIndex } from '#lib/api/ratings.ts';
 	import { num, record } from '#lib/format.ts';
+	import { ADV_METRICS } from '#lib/model/advanced.ts';
 	import { slotColor, type CompareTeam } from '#lib/model/compare.ts';
 	import type { SeasonInfo } from '#lib/seasons/index.ts';
 
 	let {
 		columns,
-		season
+		season,
+		ratings = null
 	}: {
 		/** One column per compared team; `team` is null while loading. */
 		columns: { number: number; slot: number; team: CompareTeam | null }[];
 		season: SeasonInfo;
+		/** Advanced stats from the stats backend (null while loading or if it's down). */
+		ratings?: RatingsIndex | null;
 	} = $props();
 
 	interface Cell {
@@ -23,6 +28,9 @@
 		cell: (t: CompareTeam) => Cell;
 		/** Highlight the best value (false for rows where more isn't better). */
 		best: boolean;
+		/** Lower is better (DPR, adj DPR). */
+		lower?: boolean;
+		title?: string;
 	}
 
 	const seasonCell = (s: { value: number; rank: number } | undefined, count: number | undefined): Cell =>
@@ -58,6 +66,26 @@
 				return { main: record(t.record), sub: rate === null ? undefined : `${Math.round(rate * 100)}% wins`, score: rate };
 			}
 		},
+		// Season best per advanced stat (lowest DPR / adj DPR), ranked worldwide like the OPR rows.
+		...ADV_METRICS.map(
+			(m): Row => ({
+				label: `season ${m.label}`,
+				title: m.title,
+				best: true,
+				lower: m.lower,
+				cell: (t) => {
+					const b = ratings?.best(t.number, m.key);
+					if (!b && m.key === 'rs') {
+						// RS is in FTC Scout's own event stats, so it doesn't need the backend.
+						const top = t.events.reduce<CompareTeam['events'][number] | null>((a, e) => (!a || e.stats.rs > a.stats.rs ? e : a), null);
+						return top ? { main: num(top.stats.rs, m.digits), sub: top.name, score: top.stats.rs } : { main: '–', score: null };
+					}
+					if (!b) return { main: '–', score: null };
+					const r = ratings!.rank(t.number, m.key);
+					return { main: num(b.value, m.digits), sub: r ? `#${r.rank.toLocaleString()} of ${r.count.toLocaleString()}` : b.eventName, score: b.value };
+				}
+			})
+		),
 		{ label: 'events played', best: false, cell: (t) => ({ main: String(t.events.length), score: null }) },
 		{
 			label: 'best score',
@@ -70,8 +98,8 @@
 		rows.map((row) => {
 			const cells = columns.map((c) => (c.team ? row.cell(c.team) : null));
 			const scores = cells.map((c) => c?.score).filter((s): s is number => s != null);
-			const top = row.best && scores.length >= 2 ? Math.max(...scores) : null;
-			return { label: row.label, cells: cells.map((c) => (c ? { ...c, best: top !== null && c.score === top } : null)) };
+			const top = row.best && scores.length >= 2 ? (row.lower ? Math.min(...scores) : Math.max(...scores)) : null;
+			return { label: row.label, title: row.title, cells: cells.map((c) => (c ? { ...c, best: top !== null && c.score === top } : null)) };
 		})
 	);
 </script>
@@ -80,7 +108,7 @@
 	<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 		<h2 class="text-lg font-semibold tracking-tight">stats</h2>
 		<p class="flex items-center gap-1.5 text-xs text-muted">
-			<span class="size-1.5 rounded-full bg-accent"></span> Best in row · OPR is non-penalty
+			<span class="size-1.5 rounded-full bg-accent"></span> best in row · OPR, DPR and CWM are non-penalty
 		</p>
 	</div>
 	<!-- Phones: stacked blocks, one stat per block with the teams side by side underneath. -->
@@ -95,7 +123,7 @@
 		</div>
 		{#each grid as row (row.label)}
 			<div class="mt-3 border-t border-line pt-2.5">
-				<p class="mb-1 text-xs font-medium text-muted">{row.label}</p>
+				<p class="mb-1 text-xs font-medium text-muted" title={row.title}>{row.label}</p>
 				<div class="grid grid-cols-[repeat(var(--n),minmax(0,1fr))] gap-1.5">
 					{#each row.cells as cell, i (columns[i].number)}
 						<div class="min-w-0 px-0.5">
@@ -134,7 +162,7 @@
 			<tbody>
 				{#each grid as row (row.label)}
 					<tr>
-						<th scope="row" class="sticky left-0 z-10 border-t border-line bg-surface py-3 pr-2 text-left align-top text-xs font-medium text-muted sm:text-sm">
+						<th scope="row" title={row.title} class="sticky left-0 z-10 border-t border-line bg-surface py-3 pr-2 text-left align-top text-xs font-medium text-muted sm:text-sm">
 							{row.label}
 						</th>
 						{#each row.cells as cell, i (columns[i].number)}

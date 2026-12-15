@@ -102,7 +102,7 @@ describe('computePowerRatings', () => {
 		for (const t of teams) expect(Math.abs(r.get(t)!.adjDpr - truth[t].d)).toBeLessThan(1.5);
 	});
 
-	it('gives CCWM = OPR − DPR', () => {
+	it('gives CWM = OPR − DPR', () => {
 		for (const t of teams) {
 			const r = ratings.get(t)!;
 			expect(r.ccwm).toBeCloseTo(r.oprNp - r.dpr, 6);

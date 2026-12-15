@@ -124,7 +124,7 @@ export class LiveEvent {
 			seasonInfo(this.season).components.map((c) => c.key)
 		)
 	);
-	/** DPR / adjusted DPR / CCWM from no-penalty scores, and RP OPR; refit on every pushed match like `model`. */
+	/** DPR / adjusted DPR / CWM from no-penalty scores, and RP OPR; refit on every pushed match like `model`. */
 	powerRatings: Map<number, PowerRatings> = $derived.by(() =>
 		computePowerRatings(this.matches, this.#teamRows.map((r) => r.team), 'quals', undefined, seasonInfo(this.season))
 	);

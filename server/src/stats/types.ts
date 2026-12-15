@@ -13,6 +13,8 @@ export interface AllianceRow {
 	components: Record<string, number>;
 	oppTotal: number;
 	region: string | null;
+	/** RP flags keyed by the season's RP keys; null for rows stored before they were kept. */
+	rp: Record<string, boolean> | null;
 }
 
 /** One team's final stats at one event. */
@@ -25,6 +27,8 @@ export interface TeamEventRow {
 	qualPlayed: number;
 	oprNp: number;
 	opr: Record<string, number>;
+	/** FTC Scout's ranking score; null for rows stored before it was kept. */
+	rs: number | null;
 }
 
 export interface EventMeta {

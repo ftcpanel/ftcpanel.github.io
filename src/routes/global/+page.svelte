@@ -2,8 +2,9 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { fetchScope, fetchStats, STALE_AFTER_MS, type Backtest, type Meta, type RegionRow } from '#lib/api/stats.ts';
+	import { fetchScope, fetchStats, STALE_AFTER_MS, type AdvancedSummary, type Backtest, type Meta, type RegionRow } from '#lib/api/stats.ts';
 	import Chart from '#lib/charts/Chart.svelte';
+	import AdvancedCard from '#lib/components/global/AdvancedCard.svelte';
 	import BackendStats from '#lib/components/global/BackendStats.svelte';
 	import BacktestCard from '#lib/components/global/BacktestCard.svelte';
 	import DogPage from '#lib/components/global/DogPage.svelte';
@@ -47,6 +48,15 @@
 	const backtest = createQuery(() => ({
 		queryKey: ['stats', season, scope, 'backtest', meta.data?.generatedAt],
 		queryFn: ({ signal }) => fetchStats<Backtest>(`${season}/${scope}/backtest.json`, signal),
+		enabled: !!meta.data,
+		placeholderData: (prev) => prev,
+		staleTime: 60_000,
+		retry: false
+	}));
+	// Also its own request, for the same reason.
+	const advanced = createQuery(() => ({
+		queryKey: ['stats', season, scope, 'advanced', meta.data?.generatedAt],
+		queryFn: ({ signal }) => fetchStats<AdvancedSummary>(`${season}/${scope}/advanced.json`, signal),
 		enabled: !!meta.data,
 		placeholderData: (prev) => prev,
 		staleTime: 60_000,
@@ -183,6 +193,8 @@
 					<div class="mt-3"><Chart option={(t) => oprOverTime(t, periods, weeklyOpr)} height={300} label="event OPR by {weeklyOpr ? 'week' : 'month'}: median, middle half, top 10% and best" /></div>
 				</section>
 			</div>
+
+			{#if advanced.data}<AdvancedCard summary={advanced.data} {season} />{/if}
 
 			<section class="card p-5 sm:p-6" aria-labelledby="margin-h">
 				<h2 id="margin-h" class="text-lg font-semibold tracking-tight">how close are matches?</h2>
