@@ -2,9 +2,10 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { fetchScope, fetchStats, STALE_AFTER_MS, type Meta, type RegionRow } from '#lib/api/stats.ts';
+	import { fetchScope, fetchStats, STALE_AFTER_MS, type Backtest, type Meta, type RegionRow } from '#lib/api/stats.ts';
 	import Chart from '#lib/charts/Chart.svelte';
 	import BackendStats from '#lib/components/global/BackendStats.svelte';
+	import BacktestCard from '#lib/components/global/BacktestCard.svelte';
 	import DogPage from '#lib/components/global/DogPage.svelte';
 	import Leaders from '#lib/components/global/Leaders.svelte';
 	import OprDistributionCard from '#lib/components/global/OprDistributionCard.svelte';
@@ -41,6 +42,15 @@
 		placeholderData: (prev) => prev,
 		...fresh,
 		refetchInterval: false
+	}));
+	// Its own request: servers that haven't updated yet don't have the file, and the rest of the tab must still load.
+	const backtest = createQuery(() => ({
+		queryKey: ['stats', season, scope, 'backtest', meta.data?.generatedAt],
+		queryFn: ({ signal }) => fetchStats<Backtest>(`${season}/${scope}/backtest.json`, signal),
+		enabled: !!meta.data,
+		placeholderData: (prev) => prev,
+		staleTime: 60_000,
+		retry: false
 	}));
 	const regions = createQuery(() => ({
 		queryKey: ['stats', season, 'regions', meta.data?.generatedAt],
@@ -193,6 +203,8 @@
 			{/if}
 
 			<Leaders leaders={s.leaders} {season} />
+
+			{#if backtest.data && backtest.data.matches > 0}<BacktestCard backtest={backtest.data} {season} />{/if}
 
 			{#if wildest}<WildestMatch match={wildest} {season} {where} />{/if}
 

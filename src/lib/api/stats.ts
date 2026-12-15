@@ -221,3 +221,40 @@ export async function fetchScope(season: number, scope: string, signal?: AbortSi
 	]);
 	return { weekly, opr, margins, leaders, records };
 }
+
+export interface BacktestRecord {
+	matches: number;
+	called: number;
+	accuracy: number | null;
+}
+
+export interface BacktestUpsetSide {
+	teams: TeamRef[];
+	predicted: number;
+	actual: number;
+}
+
+/** Every played match re-predicted from only the matches before it (server/src/stats/backtest.ts). */
+export interface Backtest extends BacktestRecord {
+	ties: number;
+	brier: number;
+	/** How sure the model was of its favorite on average vs how often the favorite won (percent). */
+	favorite: { predicted: number; actual: number; skew: number };
+	red: { predicted: number; actual: number | null };
+	/** Predicted minus actual no-penalty alliance score. */
+	score: { bias: number; meanAbsError: number };
+	calibration: { from: number; to: number; matches: number; predicted: number | null; actual: number | null }[];
+	byConfidence: (BacktestRecord & { confidence: 'low' | 'medium' | 'high' })[];
+	byLevel: (BacktestRecord & { level: string })[];
+	byWeek: (BacktestRecord & { week: string })[];
+	upsets: {
+		favorite: 'red' | 'blue';
+		chance: number;
+		red: BacktestUpsetSide;
+		blue: BacktestUpsetSide;
+		event: string;
+		eventName: string;
+		match: string;
+		date: string;
+	}[];
+}

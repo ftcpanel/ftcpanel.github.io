@@ -1,7 +1,7 @@
 // ECharts options for the Global Breakdown tab. Each takes the theme first so Chart.svelte can rebuild
 // it when the color scheme flips.
 import type { EChartsCoreOption } from 'echarts/core';
-import type { Margins, OprDistribution, OprHistogram, OprPeriod, RegionRow, WeekRow } from '#lib/api/stats.ts';
+import type { Backtest, Margins, OprDistribution, OprHistogram, OprPeriod, RegionRow, WeekRow } from '#lib/api/stats.ts';
 import { axisStyle, baseOption, type ChartTheme } from '#lib/charts/theme.ts';
 import { regionName } from '#lib/regions.ts';
 
@@ -296,5 +296,55 @@ export function recordSteps(t: ChartTheme, steps: { date: string; value: number 
 		},
 		yAxis: { ...valAxis(t), scale: true },
 		series: [{ type: 'line', step: 'end', data: steps.map((s) => s.value), symbolSize: 8, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } }]
+	};
+}
+
+/** Predicted favorite chance vs how often the favorite won, per 10-point bucket. */
+export function calibrationBars(t: ChartTheme, b: Backtest['calibration']): EChartsCoreOption {
+	const rows = b.filter((r) => r.matches > 0);
+	return {
+		...baseOption(t),
+		grid,
+		legend: { ...legend(t), data: ['predicted', 'favorite won'] },
+		tooltip: {
+			...baseOption(t).tooltip,
+			trigger: 'axis',
+			formatter: (items: { dataIndex: number }[]) => {
+				const r = rows[items[0].dataIndex];
+				return `<b>favorite at ${r.from}–${r.to}%</b><br>predicted ${r.predicted}% · won ${r.actual}%<br>${r.matches.toLocaleString()} matches`;
+			}
+		},
+		xAxis: catAxis(
+			t,
+			rows.map((r) => `${r.from}–${r.to}%`)
+		),
+		yAxis: { ...valAxis(t), min: 0, max: 100, axisLabel: { ...axisStyle(t).axisLabel, formatter: '{value}%' } },
+		series: [
+			{ name: 'predicted', type: 'bar', barMaxWidth: 26, data: rows.map((r) => r.predicted), itemStyle: { color: `${t.accent}55`, borderRadius: [4, 4, 0, 0] } },
+			{ name: 'favorite won', type: 'bar', barMaxWidth: 26, data: rows.map((r) => r.actual), itemStyle: { color: t.accent, borderRadius: [4, 4, 0, 0] } }
+		]
+	};
+}
+
+/** Share of decided matches the model called right, by week. */
+export function accuracyByWeek(t: ChartTheme, weeks: Backtest['byWeek']): EChartsCoreOption {
+	const rows = weeks.filter((w) => w.matches > 0);
+	return {
+		...baseOption(t),
+		grid,
+		tooltip: {
+			...baseOption(t).tooltip,
+			trigger: 'axis',
+			formatter: (items: { dataIndex: number }[]) => {
+				const w = rows[items[0].dataIndex];
+				return `<b>week of ${shortDate(w.week)}</b><br>called ${w.called.toLocaleString()} of ${w.matches.toLocaleString()} (${w.accuracy}%)`;
+			}
+		},
+		xAxis: catAxis(
+			t,
+			rows.map((w) => shortDate(w.week))
+		),
+		yAxis: { ...valAxis(t), min: (v: { min: number }) => Math.min(50, Math.floor(v.min / 10) * 10), max: 100, axisLabel: { ...axisStyle(t).axisLabel, formatter: '{value}%' } },
+		series: [{ type: 'line', data: rows.map((w) => w.accuracy), symbolSize: 6, lineStyle: { width: 2.5 }, itemStyle: { color: t.accent } }]
 	};
 }
