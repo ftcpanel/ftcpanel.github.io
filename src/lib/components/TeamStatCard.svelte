@@ -8,6 +8,8 @@
 		| {
 				kind: 'event' | 'league';
 				name: string;
+				/** Event page link, when the list is one event. */
+				href?: string;
 				/** The team's place in the event/league list: OPR rank among teams with results, and (events) its event rank. */
 				entry: { rank: number | null; count: number; eventRank: number | null } | null;
 		  };
@@ -195,7 +197,11 @@
 				{/each}
 				{#if scope.kind === 'event' || scope.kind === 'league'}
 					<li class="flex min-h-10 min-w-0 flex-wrap items-center gap-x-1.5 rounded-3xl bg-accent-soft px-3.5 py-1.5 text-sm text-accent">
-						<span class="min-w-0 wrap-anywhere">{scope.name}</span>
+						{#if scope.href}
+							<a href={scope.href} class="min-w-0 font-medium wrap-anywhere underline decoration-current/30 underline-offset-2 hover:decoration-current">{scope.name}</a>
+						{:else}
+							<span class="min-w-0 wrap-anywhere">{scope.name}</span>
+						{/if}
 						{#if scope.entry?.rank}
 							<span class="shrink-0 font-semibold">#{scope.entry.rank}</span>
 							<span class="shrink-0 text-xs opacity-70">/ {scope.entry.count} by OPR</span>

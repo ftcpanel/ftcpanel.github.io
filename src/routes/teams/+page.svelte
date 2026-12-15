@@ -220,6 +220,7 @@
 		return {
 			kind: 'event',
 			name: ev?.name ?? eventCode ?? 'This event',
+			href: eventCode ? `/events/${CURRENT_SEASON}/${eventCode}` : undefined,
 			entry: row ? { rank: row.rank, count: eventRanked, eventRank: row.eventRank } : null
 		};
 	});
@@ -325,7 +326,13 @@
 	{#snippet head()}
 		<div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
 			<div class="min-w-0">
-				<h2 class="text-lg font-semibold tracking-tight break-words">{scopeName}</h2>
+				{#if scope === 'event' && ev}
+					<h2 class="text-lg font-semibold tracking-tight break-words">
+						<a href="/events/{CURRENT_SEASON}/{ev.code}" class="hover:text-accent hover:underline">{scopeName}</a>
+					</h2>
+				{:else}
+					<h2 class="text-lg font-semibold tracking-tight break-words">{scopeName}</h2>
+				{/if}
 				{#if scope === 'event' && ev}
 					<p class="text-sm break-words text-muted">{ev.code} · {dateRange(ev.start, ev.end)} · {place(ev.location)}</p>
 				{:else if scope === 'league'}

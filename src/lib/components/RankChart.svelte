@@ -18,11 +18,14 @@
 	let {
 		event,
 		eventName,
+		eventHref = null,
 		season
 	}: {
 		/** Rank after each match at the current / latest event. */
 		event: RankPoint[];
 		eventName: string | null;
+		/** Event page link for `eventName`. */
+		eventHref?: string | null;
 		/** Final (or current) rank at each event this season. */
 		season: EventRank[];
 	} = $props();
@@ -46,7 +49,14 @@
 		<div>
 			<h2 class="text-lg font-semibold tracking-tight">Rank</h2>
 			<p class="text-sm text-muted">
-				{view === 'event' ? `After each match${eventName ? ` · ${eventName}` : ''}` : 'Qualification rank at each event this season'}
+				{#if view === 'event'}
+					After each match{#if eventName}
+						·
+						{#if eventHref}<a href={eventHref} class="hover:text-accent hover:underline">{eventName}</a>{:else}{eventName}{/if}
+					{/if}
+				{:else}
+					Qualification rank at each event this season
+				{/if}
 			</p>
 		</div>
 		<Segmented

@@ -178,7 +178,7 @@
 							<ul class="mt-2 space-y-1 text-sm">
 								{#each entries as e (e.event.code)}
 									<li class="flex flex-wrap items-baseline justify-between gap-x-3">
-										<span class="min-w-0">{e.event.name}</span>
+										<a class="min-w-0 hover:text-accent hover:underline" href="/events/{CURRENT_SEASON}/{e.event.code}">{e.event.name}</a>
 										<span class="shrink-0 text-xs font-medium {e.eligible ? 'text-accent' : 'text-muted'}">
 											{e.eligible ? `Can advance · ${statusOf(e.event)}` : e.reason === 'out-of-region' ? 'Out of region: not eligible' : `Not eligible: after your first ${ELIGIBLE_ENTRY_EVENTS}`}
 										</span>
@@ -199,7 +199,7 @@
 						<ul class="mt-2 space-y-1 text-sm">
 							{#each step.events as e (e.code)}
 								<li class="flex flex-wrap items-baseline justify-between gap-x-3">
-									<span class="min-w-0">{e.name}</span>
+									<a class="min-w-0 hover:text-accent hover:underline" href="/events/{CURRENT_SEASON}/{e.code}">{e.name}</a>
 									<span class="shrink-0 text-xs font-medium text-accent">{statusOf(e)}</span>
 								</li>
 							{/each}

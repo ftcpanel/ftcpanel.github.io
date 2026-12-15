@@ -152,11 +152,11 @@
 		<ul class="md:hidden">
 			{#each rows as r (r.team)}
 				{@const mine = r.team === highlight}
-				<li data-team={r.team} class="scroll-mt-4">
+				<li data-team={r.team} class="scroll-mt-4 rounded-2xl {mine ? 'bg-accent-soft' : ''}">
 					<a
 						href="/teams/{r.team}"
 						class="grid min-h-16 grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 rounded-2xl px-3 py-2.5 transition {mine
-							? 'bg-accent-soft'
+							? ''
 							: 'active:bg-surface-2'}"
 					>
 						<span class="font-display text-xl {mine ? 'text-accent' : ''}">{r.rank ?? '–'}</span>
@@ -172,23 +172,28 @@
 									{#each season.components as c, i (c.key)}{i ? ' · ' : ''}{c.short}&nbsp;<span class="text-ink">{num(r.stats.opr[c.key])}</span>{/each}
 								</span>
 							{/if}
-							{#if mode === 'season' && r.event && r.peak}
-								<span
-									class="line-clamp-2 text-[11px] font-medium wrap-anywhere {r.peak.latest ? 'text-live' : 'text-red-al'}"
-									title={peakNote(r.event.name, r.peak)}
-									><span class="mr-1 inline-block size-1.5 rounded-full bg-current align-middle" aria-hidden="true"></span>{r.event.name}<span
-										class="sr-only">. {peakNote(r.event.name, r.peak)}</span
-									></span
-								>
-							{:else if mode === 'season' && r.event}
-								<span class="line-clamp-2 text-[11px] text-muted wrap-anywhere">{r.event.name}</span>
-							{/if}
 						</span>
 						<span class="shrink-0 text-right">
 							<span class="block font-display text-2xl leading-7">{num(r.stats?.oprNp)}</span>
 							<span class="block text-[11px] text-muted">OPR</span>
 						</span>
 					</a>
+					<!-- The event links to its page, so it sits below the row link (links can't nest). -->
+					{#if mode === 'season' && r.event && r.peak}
+						<a
+							href="/events/{r.event.season}/{r.event.code}"
+							class="-mt-2 mb-1 line-clamp-2 block pr-3 pl-14 text-[11px] font-medium wrap-anywhere hover:underline {r.peak.latest ? 'text-live' : 'text-red-al'}"
+							title={peakNote(r.event.name, r.peak)}
+							><span class="mr-1 inline-block size-1.5 rounded-full bg-current align-middle" aria-hidden="true"></span>{r.event.name}<span
+								class="sr-only">. {peakNote(r.event.name, r.peak)}</span
+							></a
+						>
+					{:else if mode === 'season' && r.event}
+						<a
+							href="/events/{r.event.season}/{r.event.code}"
+							class="-mt-2 mb-1 line-clamp-2 block pr-3 pl-14 text-[11px] text-muted wrap-anywhere hover:text-accent hover:underline">{r.event.name}</a
+						>
+					{/if}
 				</li>
 			{/each}
 		</ul>
