@@ -1,13 +1,13 @@
 <script lang="ts">
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { page } from '$app/state';
 	import { fetchStats, type MarginMatchesFile, type OprTeamsFile } from '#lib/api/stats.ts';
 	import { binHref, inBin, parseBin, type BinRef } from '#lib/global/bins.ts';
 	import { shortDate } from '#lib/global/charts.ts';
 	import { regionName } from '#lib/regions.ts';
-	import { CURRENT_SEASON } from '#lib/seasons/index.ts';
 
-	const season = CURRENT_SEASON;
+	const season = $derived(activeSeason.current);
 	const bin = $derived(parseBin(page.url.searchParams));
 	const file = $derived(bin?.kind === 'margin' ? 'margin-matches.json' : 'opr-teams.json');
 

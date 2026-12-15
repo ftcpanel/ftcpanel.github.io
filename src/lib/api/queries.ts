@@ -4,6 +4,221 @@ import { graphql } from './gql/index.ts';
 // branches here plus a normalizer in src/lib/seasons.
 
 graphql(`
+	fragment Alliance2019 on MatchScores2019Alliance {
+		totalPoints
+		totalPointsNp
+		penaltyPointsByOpp
+		autoPoints
+		dcPoints
+		egPoints
+		autoNavPoints
+		autoRepositioningPoints
+		autoDeliveryPoints
+		autoPlacementPoints
+		dcDeliveryPoints
+		dcPlacementPoints
+		skyscraperBonusPoints
+		cappingPoints
+		egParkPoints
+		egFoundationMovedPoints
+	}
+`);
+
+graphql(`
+	fragment Alliance2020 on MatchScores2020Alliance {
+		totalPoints
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+		autoNavPoints
+		autoTowerPoints
+		autoWobblePoints
+		autoPowershotPoints
+		egWobblePoints
+		egPowershotPoints
+		egWobbleRingPoints
+	}
+`);
+
+graphql(`
+	fragment Alliance2021 on MatchScores2021Alliance {
+		totalPoints
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+		autoCarouselPoints
+		autoNavPoints
+		autoFreightPoints
+		autoBonusPoints
+		dcAllianceHubPoints
+		dcSharedHubPoints
+		dcStoragePoints
+		egDuckPoints
+		allianceBalancedPoints
+		sharedUnbalancedPoints
+		egParkPoints
+		cappingPoints
+	}
+`);
+
+graphql(`
+	fragment Alliance2022 on MatchScores2022Alliance {
+		totalPoints
+		totalPointsNp
+		penaltyPointsByOpp
+		autoPoints
+		dcPoints
+		egPoints
+		autoNavPoints
+		autoConePoints
+		egNavPoints
+		ownershipPoints
+		circuitPoints
+	}
+`);
+
+graphql(`
+	fragment Alliance2023 on MatchScores2023Alliance {
+		totalPoints
+		totalPointsNp
+		penaltyPointsByOpp
+		autoPoints
+		dcPoints
+		egPoints
+		autoNavPoints
+		purplePoints
+		yellowPoints
+		autoPixelPoints
+		mosaicPoints
+		setLinePoints
+		dronePoints
+		egNavPoints
+	}
+`);
+
+graphql(`
+	fragment Alliance2024 on MatchScores2024Alliance {
+		totalPoints
+		totalPointsNp
+		penaltyPointsByOpp
+		autoPoints
+		dcPoints
+		autoParkPoints
+		autoSamplePoints
+		autoSpecimenPoints
+		dcSamplePoints
+		dcSpecimenPoints
+		dcParkPoints
+	}
+`);
+
+graphql(`
+	fragment Alliance2025 on MatchScores2025Alliance {
+		totalPoints
+		totalPointsNp
+		penaltyPointsByOpp
+		autoPoints
+		dcPoints
+		autoLeavePoints
+		autoArtifactPoints
+		autoPatternPoints
+		dcArtifactPoints
+		dcPatternPoints
+		dcDepotPoints
+		dcBasePoints
+		movementRp
+		goalRp
+		patternRp
+	}
+`);
+
+graphql(`
+	fragment StatGroup2019 on TeamEventStats2019Group {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2020 on TeamEventStats2020TradGroup {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2021 on TeamEventStats2021TradGroup {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2022 on TeamEventStats2022Group {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2023 on TeamEventStats2023Group {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		egPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2024 on TeamEventStats2024Group {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		dcParkPoints
+	}
+`);
+
+graphql(`
+	fragment StatGroup2025 on TeamEventStats2025Group {
+		totalPointsNp
+		autoPoints
+		dcPoints
+		dcBasePoints
+		movementRp
+		goalRp
+		patternRp
+	}
+`);
+
+graphql(`
 	fragment Alliance2026 on MatchScores2026Alliance {
 		totalPoints
 		totalPointsNp
@@ -41,6 +256,173 @@ graphql(`
 graphql(`
 	fragment TeamStats on TeamEventStats {
 		__typename
+		... on TeamEventStats2019 {
+			rank
+			rp
+			tb1
+			qualMatchesPlayed
+			opr {
+				...StatGroup2019
+			}
+			avg {
+				...StatGroup2019
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2020Trad {
+			rank
+			rp
+			tb1
+			tb2
+			wins
+			losses
+			ties
+			dqs
+			qualMatchesPlayed
+			opr {
+				...StatGroup2020
+			}
+			avg {
+				...StatGroup2020
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2020Remote {
+			rank
+			rp
+			tb1
+			tb2
+			qualMatchesPlayed
+			opr {
+				...StatGroup2020Remote
+			}
+			avg {
+				...StatGroup2020Remote
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2021Trad {
+			rank
+			rp
+			tb1
+			tb2
+			wins
+			losses
+			ties
+			dqs
+			qualMatchesPlayed
+			opr {
+				...StatGroup2021
+			}
+			avg {
+				...StatGroup2021
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2021Remote {
+			rank
+			rp
+			tb1
+			tb2
+			qualMatchesPlayed
+			opr {
+				...StatGroup2021Remote
+			}
+			avg {
+				...StatGroup2021Remote
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2022 {
+			rank
+			rp
+			tb1
+			tb2
+			wins
+			losses
+			ties
+			dqs
+			qualMatchesPlayed
+			opr {
+				...StatGroup2022
+			}
+			avg {
+				...StatGroup2022
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2023 {
+			rank
+			rp
+			tb1
+			tb2
+			wins
+			losses
+			ties
+			dqs
+			qualMatchesPlayed
+			opr {
+				...StatGroup2023
+			}
+			avg {
+				...StatGroup2023
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2024 {
+			rank
+			rp
+			tb1
+			tb2
+			wins
+			losses
+			ties
+			dqs
+			qualMatchesPlayed
+			opr {
+				...StatGroup2024
+			}
+			avg {
+				...StatGroup2024
+			}
+			max {
+				totalPointsNp
+			}
+		}
+		... on TeamEventStats2025 {
+			rank
+			rp
+			tb1
+			tb2
+			wins
+			losses
+			ties
+			dqs
+			qualMatchesPlayed
+			opr {
+				...StatGroup2025
+			}
+			avg {
+				...StatGroup2025
+			}
+			max {
+				totalPointsNp
+			}
+		}
 		... on TeamEventStats2026 {
 			rank
 			rp
@@ -86,6 +468,62 @@ graphql(`
 		}
 		scores {
 			__typename
+			... on MatchScores2019 {
+				red {
+					...Alliance2019
+				}
+				blue {
+					...Alliance2019
+				}
+			}
+			... on MatchScores2020Trad {
+				red {
+					...Alliance2020
+				}
+				blue {
+					...Alliance2020
+				}
+			}
+			... on MatchScores2021Trad {
+				red {
+					...Alliance2021
+				}
+				blue {
+					...Alliance2021
+				}
+			}
+			... on MatchScores2022 {
+				red {
+					...Alliance2022
+				}
+				blue {
+					...Alliance2022
+				}
+			}
+			... on MatchScores2023 {
+				red {
+					...Alliance2023
+				}
+				blue {
+					...Alliance2023
+				}
+			}
+			... on MatchScores2024 {
+				red {
+					...Alliance2024
+				}
+				blue {
+					...Alliance2024
+				}
+			}
+			... on MatchScores2025 {
+				red {
+					...Alliance2025
+				}
+				blue {
+					...Alliance2025
+				}
+			}
 			... on MatchScores2026 {
 				red {
 					...Alliance2026

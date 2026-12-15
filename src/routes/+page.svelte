@@ -1,14 +1,16 @@
 <script lang="ts">
+	import { seasonLabel } from '#lib/model/advancement.ts';
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import EventLists from '#lib/components/EventLists.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import TeamOverview from '#lib/components/TeamOverview.svelte';
 	import TeamPicker from '#lib/components/TeamPicker.svelte';
-	import { CURRENT_SEASON, seasonInfo } from '#lib/seasons/index.ts';
+	import { seasonInfo } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 
 	let changing = $state(false);
-	const season = seasonInfo(CURRENT_SEASON);
+	const season = $derived(seasonInfo(activeSeason.current));
 </script>
 
 <svelte:head><title>{myTeam.current ? `${myTeam.current.number} · ` : ''}FTCPanel</title></svelte:head>
@@ -34,7 +36,7 @@
 
 	{#if !myTeam.current || changing}
 		<section class="hero relative mt-10 text-ink">
-			<p class="text-ink/75">{season.name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}</p>
+			<p class="text-ink/75">{season.name} · {seasonLabel(activeSeason.current)}</p>
 			<h2 class="mt-2 max-w-xl font-display text-4xl leading-tight sm:text-6xl">your team's live panel</h2>
 			<p class="mt-3 mb-8 max-w-md text-ink/80">
 				live rankings, match predictions and matchups for your team. saved on this device only.
@@ -54,12 +56,14 @@
 				</button>
 			{/if}
 		</section>
-		<div class="mt-12"><EventLists compact /></div>
+		{#if !activeSeason.isPast}<div class="mt-12"><EventLists compact /></div>{/if}
 	{:else}
 		<TeamOverview number={myTeam.current.number} name={myTeam.current.name}>
-			<section class="pt-4">
-				<EventLists compact />
-			</section>
+			{#if !activeSeason.isPast}
+				<section class="pt-4">
+					<EventLists compact />
+				</section>
+			{/if}
 		</TeamOverview>
 	{/if}
 </div>

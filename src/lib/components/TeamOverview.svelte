@@ -1,16 +1,16 @@
 <script lang="ts" module>
 	import { query } from '#lib/api/client.ts';
 	import { MyTeamQuery } from '#lib/api/queries.ts';
-	import { CURRENT_SEASON } from '#lib/seasons/index.ts';
 
 	/** One team's current-season overview; shared so pages reading the same team hit one cache entry. */
 	export const teamQueryOptions = (number: number) => ({
-		queryKey: ['team', number, CURRENT_SEASON],
-		queryFn: ({ signal }: { signal: AbortSignal }) => query(MyTeamQuery, { number, season: CURRENT_SEASON }, signal)
+		queryKey: ['team', number, activeSeason.current],
+		queryFn: ({ signal }: { signal: AbortSignal }) => query(MyTeamQuery, { number, season: activeSeason.current }, signal)
 	});
 </script>
 
 <script lang="ts">
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import type { Snippet } from 'svelte';
 	import { createQueries, createQuery } from '@tanstack/svelte-query';
 	import { EventMatchesQuery } from '#lib/api/queries.ts';
@@ -73,7 +73,7 @@
 			: []
 	);
 	const topPct = $derived(qs ? (qs.tot.rank / qs.count) * 100 : null);
-	const season = seasonInfo(CURRENT_SEASON);
+	const season = $derived(seasonInfo(activeSeason.current));
 
 	const shortDate = (d: string) =>
 		new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -84,7 +84,7 @@
 	let focusFeed = $state<LiveEvent | null>(null);
 	$effect(() => {
 		if (!focusCode) return;
-		const { feed, release } = acquireLiveEvent(CURRENT_SEASON, focusCode);
+		const { feed, release } = acquireLiveEvent(activeSeason.current, focusCode);
 		focusFeed = feed;
 		return () => {
 			focusFeed = null;
@@ -99,9 +99,9 @@
 	const pastEvents = $derived(played.filter((e) => e.event.code !== focusCode));
 	const pastMatches = createQueries(() => ({
 		queries: pastEvents.map((e) => ({
-			queryKey: ['eventMatches', CURRENT_SEASON, e.event.code],
+			queryKey: ['eventMatches', activeSeason.current, e.event.code],
 			queryFn: ({ signal }: { signal: AbortSignal }) =>
-				query(EventMatchesQuery, { season: CURRENT_SEASON, code: e.event.code }, signal),
+				query(EventMatchesQuery, { season: activeSeason.current, code: e.event.code }, signal),
 			staleTime: e.event.finished ? Infinity : 60_000
 		}))
 	}));
@@ -227,7 +227,9 @@
 						<p class="mt-1 text-sm text-muted">#{tile.stat.rank.toLocaleString()} of {qs!.count.toLocaleString()}</p>
 					</div>
 				{:else}
-					<p class="card col-span-full p-5 text-sm text-muted">no matches played this season yet.</p>
+					<p class="card col-span-full p-5 text-sm text-muted">
+						{#if activeSeason.isPast}no matches played that season{activeSeason.current <= 2021 ? ' (remote events have no head-to-head matches)' : ''}.{:else}no matches played this season yet.{/if}
+					</p>
 				{/each}
 			{/if}
 		</section>
@@ -235,7 +237,7 @@
 		{#if !team.isPending && played.length}
 			<section aria-labelledby="adv-h">
 				<h2 id="adv-h" class="sr-only">advanced stats</h2>
-				<AdvancedTiles team={number} season={CURRENT_SEASON} region={home} local={advLocal} />
+				<AdvancedTiles team={number} season={activeSeason.current} region={home} local={advLocal} />
 				<p class="mt-2 px-1 text-xs text-ink/70">
 					best event this season for each stat (lowest for DPR and adj DPR), ranked against every team's best. hover a tile for what it means.
 				</p>
@@ -249,7 +251,7 @@
 		{#if !team.isPending && t}
 			<ScopeRanks
 				team={t.number}
-				season={CURRENT_SEASON}
+				season={activeSeason.current}
 				country={t.location.country}
 				events={events.map((e) => e.event)}
 				global={qs ? { rank: qs.tot.rank, count: qs.count } : null}
@@ -257,10 +259,11 @@
 		{/if}
 
 		{#if !team.isPending && (played.length > 0 || liveEvent)}
-			<RankChart event={eventRanks} eventName={focus?.event.name ?? null} eventHref={focusCode ? `/events/${CURRENT_SEASON}/${focusCode}` : null} season={seasonRanks} />
+			<RankChart event={eventRanks} eventName={focus?.event.name ?? null} eventHref={focusCode ? `/events/${activeSeason.current}/${focusCode}` : null} season={seasonRanks} />
 		{/if}
 
-		{#if !team.isPending && played.length}
+		<!-- Only games with bonus RPs (2025 on); earlier seasons ranked on win/tie RP or plain score. -->
+		{#if !team.isPending && played.length && season.rps.length}
 			<TeamRpCard
 				events={played.map((e) => ({ code: e.event.code, name: e.event.name, stats: e.stats! }))}
 				rpOpr={rpOprByEvent}
@@ -269,7 +272,8 @@
 		{/if}
 
 		{#if !team.isPending && t}
-			<AdvancementPath team={t.number} events={events.map((e) => e.event)} />
+			<!-- Advancement is about this season's path, so it stays out of past-season views. -->
+			{#if !activeSeason.isPast}<AdvancementPath team={t.number} events={events.map((e) => e.event)} />{/if}
 		{/if}
 
 		<section class="pt-4">

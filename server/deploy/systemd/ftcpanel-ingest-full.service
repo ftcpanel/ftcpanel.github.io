@@ -1,5 +1,5 @@
 [Unit]
-Description=FTC Panel stats ingest (whole season reconcile; also the first backfill)
+Description=FTC Panel stats ingest (every season: nightly reconcile and past-season backfill)
 After=network-online.target
 Wants=network-online.target
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { seasonLabel } from '#lib/model/advancement.ts';
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { createQueries, createQuery } from '@tanstack/svelte-query';
 	import { ratingsQueryOptions } from '#lib/api/ratings.ts';
 	import { goto } from '$app/navigation';
@@ -13,10 +15,10 @@
 	import TeamPicker from '#lib/components/TeamPicker.svelte';
 	import { num } from '#lib/format.ts';
 	import { compareTeam, MAX_COMPARE, meetings, parseTeams, slotColor, type CompareTeam } from '#lib/model/compare.ts';
-	import { CURRENT_SEASON, normalizeMatch, seasonInfo } from '#lib/seasons/index.ts';
+	import { normalizeMatch, seasonInfo } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 
-	const season = seasonInfo(CURRENT_SEASON);
+	const season = $derived(seasonInfo(activeSeason.current));
 
 	// `?teams=` is the source of truth. With no parameter at all, start from my team.
 	const teams = $derived.by(() => {
@@ -37,7 +39,7 @@
 		if (!teams.includes(n)) setTeams([...teams, n].slice(0, MAX_COMPARE));
 	}
 
-	const ratings = createQuery(() => ratingsQueryOptions(CURRENT_SEASON));
+	const ratings = createQuery(() => ratingsQueryOptions(activeSeason.current));
 	const teamResults = createQueries(() => ({ queries: teams.map((n) => teamQueryOptions(n)) }));
 
 	const columns = $derived(
@@ -61,8 +63,8 @@
 	const shownNumbers = $derived(shown.map((c) => c.number));
 	const matchResults = createQueries(() => ({
 		queries: shownNumbers.map((n, i) => ({
-			queryKey: ['teamMatches', n, CURRENT_SEASON],
-			queryFn: ({ signal }: { signal: AbortSignal }) => query(TeamMatchesQuery, { number: n, season: CURRENT_SEASON }, signal),
+			queryKey: ['teamMatches', n, activeSeason.current],
+			queryFn: ({ signal }: { signal: AbortSignal }) => query(TeamMatchesQuery, { number: n, season: activeSeason.current }, signal),
 			enabled: i < shownNumbers.length - 1,
 			staleTime: 5 * 60_000
 		}))
@@ -94,7 +96,7 @@
 <div class="w-full px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<header class="mb-8 text-ink">
 		<p class="text-ink/75">
-			{season.name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}
+			{season.name} · {seasonLabel(activeSeason.current)}
 		</p>
 		<h1 class="mt-1 font-display text-5xl">compare</h1>
 

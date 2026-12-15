@@ -264,6 +264,11 @@ export function finishRun(db: DB, id: number, r: RunResult) {
 	).run(r.at, r.requests, r.eventsRefreshed, r.newMatches, r.fetchMs, r.computeMs, r.error, id);
 }
 
+/** Seasons with at least one stored played match, newest first. */
+export function storedSeasons(db: DB): number[] {
+	return (db.prepare('SELECT DISTINCT season FROM alliances ORDER BY season DESC').all() as { season: number }[]).map((r) => r.season);
+}
+
 /** Played matches stored (both alliances count as one match); all seasons when `season` is omitted. */
 export function matchCount(db: DB, season?: number): number {
 	const where = season === undefined ? '' : 'WHERE season = ?';

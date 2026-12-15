@@ -1,4 +1,4 @@
-import { CURRENT_SEASON } from '../../src/lib/seasons/index.ts';
+import { CURRENT_SEASON, SEASONS } from '../../src/lib/seasons/index.ts';
 
 export type Mode = 'quick' | 'full';
 
@@ -6,7 +6,11 @@ export interface Config {
 	mode: Mode;
 	/** Refetch every event with matches, not only changed ones (full mode only). */
 	all: boolean;
-	season: number;
+	/**
+	 * Seasons to fetch, current first. Quick runs: the current season only. Full runs: every season FTC
+	 * Scout has (past seasons are fetched once, then only when FTC Scout says an event changed).
+	 */
+	seasons: number[];
 	/** SQLite file. */
 	db: string;
 	/** Directory the JSON API is written to; nginx serves it as /api/v1/. */
@@ -17,11 +21,12 @@ export interface Config {
 }
 
 /** Politeness limits per mode. FTC Scout publishes no rate limit, so stay well under any plausible one. */
-export const LIMITS: Record<Mode, { concurrency: number; spacingMs: number; budget: number }> = {
+export const LIMITS: Record<Mode, { concurrency: number; spacingMs: number; budget: number; maxFetchMs: number }> = {
 	// Every 5 minutes: only live or just-changed events.
-	quick: { concurrency: 2, spacingMs: 500, budget: 60 },
-	// Nightly reconcile and first backfill: one request at a time, one per second.
-	full: { concurrency: 1, spacingMs: 1000, budget: 5000 }
+	quick: { concurrency: 2, spacingMs: 500, budget: 60, maxFetchMs: 3 * 60_000 },
+	// Nightly reconcile and backfills: one request at a time, one per second. The time cap stops fetching
+	// well inside the unit's 2 h timeout so the export still runs; a backfill continues the next night.
+	full: { concurrency: 1, spacingMs: 1000, budget: 5000, maxFetchMs: 100 * 60_000 }
 };
 
 export function loadConfig(argv: string[] = process.argv.slice(2), env = process.env): Config {
@@ -35,9 +40,22 @@ export function loadConfig(argv: string[] = process.argv.slice(2), env = process
 		mode,
 		all: !!flag('all'),
 		exportOnly: !!flag('export-only'),
-		season: Number(value('season') ?? env.FTCPANEL_SEASON ?? CURRENT_SEASON),
+		seasons: seasonList(mode, value('season') ?? env.FTCPANEL_SEASON),
 		db: env.FTCPANEL_DB ?? 'stats.db',
 		out: env.FTCPANEL_OUT ?? 'out/v1',
 		userAgent: env.FTCPANEL_USER_AGENT ?? 'ftcpanel-stats (+https://ftcpanel.github.io)'
 	};
+}
+
+/** `--season=2024` (or 2024,2023) narrows a run; otherwise quick = current season, full = all seasons. */
+function seasonList(mode: Mode, arg: string | undefined): number[] {
+	if (arg) {
+		const list = arg.split(',').map(Number);
+		const bad = list.find((s) => !SEASONS.includes(s));
+		if (bad !== undefined) throw new Error(`--season must be one of ${SEASONS.join(', ')}, got ${bad}`);
+		return list;
+	}
+	// SEASONS is newest first, so the current season always goes first and last season's data (wanted as
+	// prediction priors) arrives next.
+	return mode === 'quick' ? [CURRENT_SEASON] : [...SEASONS];
 }

@@ -1,13 +1,16 @@
 // Stats ingest: refreshes changed events from FTC Scout into SQLite, then exports precomputed JSON.
-// Runs as a oneshot (systemd timer): `--mode=quick` every 5 minutes, `--mode=full` nightly.
+// Runs as a oneshot (systemd timer): `--mode=quick` every 5 minutes (current season, events around
+// today), `--mode=full` nightly (every season; past seasons backfill once, then only changed events).
 // See server/README.md.
 
-import { statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { IngestEventQuery, IngestEventsQuery, IngestSeasonCountsQuery } from '../../src/lib/api/queries.ts';
-import { normalizeMatch, normalizeStats, isSupportedSeason } from '../../src/lib/seasons/index.ts';
+import { CURRENT_SEASON, normalizeMatch, normalizeStats } from '../../src/lib/seasons/index.ts';
 import { LIMITS, loadConfig, type Config } from './config.ts';
 import {
 	finishRun,
+	storedSeasons,
 	localEvents,
 	matchCount,
 	openDb,
@@ -18,7 +21,7 @@ import {
 	type DB,
 	type EventInfo
 } from './db.ts';
-import { exportAll, writeMeta } from './export.ts';
+import { exportAll, seasonSummaries, writeMeta } from './export.ts';
 import { snapshotDue, writeSnapshot } from './snapshot.ts';
 import { BudgetExhausted, FtcScout, RateLimited } from './ftcscout.ts';
 import { isoDate, needsRefresh } from './selection.ts';
@@ -29,10 +32,10 @@ import { log } from './log.ts';
 /** Stop a run after this many events fail in a row (FTC Scout is probably down). */
 const MAX_CONSECUTIVE_FAILURES = 3;
 
-async function fetchEventList(api: FtcScout, cfg: Config, now: Date): Promise<EventInfo[]> {
-	// Quick runs look only at events around today; full runs list the whole season (~400 kB once a night).
+async function fetchEventList(api: FtcScout, cfg: Config, season: number, now: Date): Promise<EventInfo[]> {
+	// Quick runs look only at events around today; full runs list the whole season (~400 kB per season once a night).
 	const window = cfg.mode === 'quick' ? { start: isoDate(now, -3), end: isoDate(now, 1) } : { start: null, end: null };
-	const data = await api.query(IngestEventsQuery, { season: cfg.season, ...window });
+	const data = await api.query(IngestEventsQuery, { season, ...window });
 	return data.eventsSearch.map((e) => ({
 		season: e.season,
 		code: e.code,
@@ -53,7 +56,14 @@ async function fetchEventList(api: FtcScout, cfg: Config, now: Date): Promise<Ev
 /** Progress line every this many events (full runs and backfills take minutes). */
 const PROGRESS_EVERY = 25;
 
-async function refreshEvents(api: FtcScout, db: DB, cfg: Config, events: EventInfo[]) {
+/** The run's fetch time ran out; the remaining events wait for the next run (resumable like a budget cut). */
+class TimeUp extends Error {
+	constructor() {
+		super('Fetch time budget used up');
+	}
+}
+
+async function refreshEvents(api: FtcScout, db: DB, season: number, events: EventInfo[], deadline: number) {
 	let refreshed = 0;
 	let done = 0;
 	let matches = 0;
@@ -62,12 +72,16 @@ async function refreshEvents(api: FtcScout, db: DB, cfg: Config, events: EventIn
 	await Promise.all(
 		events.map(async (e) => {
 			if (stop) return;
+			if (Date.now() >= deadline) {
+				stop ??= new TimeUp();
+				return;
+			}
 			try {
-				const data = await api.query(IngestEventQuery, { season: cfg.season, code: e.code });
+				const data = await api.query(IngestEventQuery, { season, code: e.code });
 				const ev = data.eventByCode;
 				if (!ev) throw new Error('event not found');
 				storeEvent(db, {
-					season: cfg.season,
+					season,
 					code: e.code,
 					updatedAt: ev.updatedAt,
 					end: e.end,
@@ -91,7 +105,7 @@ async function refreshEvents(api: FtcScout, db: DB, cfg: Config, events: EventIn
 				if (++failedInRow >= MAX_CONSECUTIVE_FAILURES) stop ??= new Error(`${failedInRow} events failed in a row`);
 			} finally {
 				if (++done % PROGRESS_EVERY === 0 && done < events.length) {
-					log.info(`progress: ${done}/${events.length} events (${Math.round((100 * done) / events.length)}%), ${matches} matches, ${api.requests} requests`);
+					log.info(`progress: season ${season}, ${done}/${events.length} events (${Math.round((100 * done) / events.length)}%), ${matches} matches, ${api.requests} requests`);
 				}
 			}
 		})
@@ -115,52 +129,77 @@ function dbBytes(path: string): number | null {
 
 async function main() {
 	const cfg = loadConfig();
-	if (!isSupportedSeason(cfg.season)) throw new Error(`Season ${cfg.season} has no adapter in src/lib/seasons`);
 	const now = new Date();
 	const mode = cfg.exportOnly ? 'export' : cfg.mode;
 	const db = openDb(cfg.db);
 	const runId = startRun(db, mode, now.toISOString());
 	const limits = LIMITS[cfg.mode];
 	const api = new FtcScout({ userAgent: cfg.userAgent, ...limits });
-	const matchesBefore = matchCount(db, cfg.season);
+	const matchesBefore = matchCount(db);
 
 	let refreshed = 0;
+	const refreshedBySeason = new Map<number, number>();
 	let error: string | null = null;
 	let ftcScout: { matchesPlayed: number; activeTeams: number } | null = null;
 	const fetchStart = performance.now();
+	const deadline = Date.now() + limits.maxFetchMs;
 	if (!cfg.exportOnly) {
-		try {
-			const listed = await fetchEventList(api, cfg, now);
-			upsertEvents(db, listed);
-			const local = localEvents(db, cfg.season);
-			const todo = listed
-				.filter((e) => needsRefresh(e, local.get(e.code), now, cfg.all, cfg.mode === 'full'))
-				// Live events first, so a budget cut never starves them.
-				.sort((a, b) => +b.ongoing - +a.ongoing || b.end.localeCompare(a.end));
-			log.info(`${cfg.mode} run, season ${cfg.season}: ${listed.length} events listed, ${todo.length} to refresh`);
-			const result = await refreshEvents(api, db, cfg, todo);
-			refreshed = result.refreshed;
-			if (result.stop) error = result.stop.message;
-			if (!error) {
-				const counts = await api.query(IngestSeasonCountsQuery, { season: cfg.season });
-				ftcScout = { matchesPlayed: counts.matchesPlayedCount, activeTeams: counts.activeTeamsCount };
+		for (const season of cfg.seasons) {
+			try {
+				const listed = await fetchEventList(api, cfg, season, now);
+				upsertEvents(db, listed);
+				const local = localEvents(db, season);
+				const todo = listed
+					// Remote events (2020, 2021) have one team per match and are left out of every stat.
+					.filter((e) => !e.remote && needsRefresh(e, local.get(e.code), now, cfg.all, cfg.mode === 'full'))
+					// Live events first, so a budget cut never starves them.
+					.sort((a, b) => +b.ongoing - +a.ongoing || b.end.localeCompare(a.end));
+				log.info(`${cfg.mode} run, season ${season}: ${listed.length} events listed, ${todo.length} to refresh`);
+				const result = await refreshEvents(api, db, season, todo, deadline);
+				refreshed += result.refreshed;
+				refreshedBySeason.set(season, result.refreshed);
+				if (result.stop) error = result.stop.message;
+			} catch (err) {
+				error ??= (err as Error).message;
 			}
-		} catch (err) {
-			error ??= (err as Error).message;
+			// A rate limit, budget or time cut ends the run; the next run picks up where this one stopped.
+			if (error) break;
+		}
+		if (!error && cfg.seasons.includes(CURRENT_SEASON)) {
+			try {
+				const counts = await api.query(IngestSeasonCountsQuery, { season: CURRENT_SEASON });
+				ftcScout = { matchesPlayed: counts.matchesPlayedCount, activeTeams: counts.activeTeamsCount };
+			} catch (err) {
+				error = (err as Error).message;
+			}
 		}
 	}
 	const fetchMs = Math.round(performance.now() - fetchStart);
+	const expected = /rate limited|budget/i;
 	if (error) {
-		// A rate limit or budget cut is expected now and then (warning); anything else is an error.
-		(/rate limited|budget/i.test(error) ? log.warn : log.error)(`stopped early: ${error}`);
+		// A rate limit, budget or time cut is expected now and then (warning); anything else is an error.
+		(expected.test(error) ? log.warn : log.error)(`stopped early: ${error}`);
 	}
 
+	// Re-export a season when its data changed or its files are missing. Export-only runs (after a code
+	// update) redo every season in the database, since the stats code itself may have changed.
 	const computeStart = performance.now();
-	const data = loadSeason(db, cfg.season);
-	const exported = exportAll(cfg.out, data);
+	let exportedFiles = 0;
+	let exportedBytes = 0;
+	const stored = storedSeasons(db);
+	const toExport = stored.filter(
+		(s) => cfg.exportOnly || (refreshedBySeason.get(s) ?? 0) > 0 || !existsSync(join(cfg.out, String(s), 'summary.json')) || (s === CURRENT_SEASON && cfg.seasons.includes(s))
+	);
+	for (const season of toExport) {
+		const t = performance.now();
+		const exported = exportAll(cfg.out, loadSeason(db, season), new Date().toISOString());
+		exportedFiles += exported.files;
+		exportedBytes += exported.bytes;
+		if (season !== CURRENT_SEASON) log.info(`exported season ${season}: ${exported.files} files in ${Math.round(performance.now() - t)} ms`);
+	}
 	const computeMs = Math.round(performance.now() - computeStart);
 
-	const matches = matchCount(db, cfg.season);
+	const matches = matchCount(db);
 	const newMatches = Math.max(0, matches - matchesBefore);
 	let snapshotBytes: number | null = null;
 	if (snapshotDue(cfg.out, { newMatches, mode })) {
@@ -173,13 +212,16 @@ async function main() {
 	const finishedAt = new Date().toISOString();
 	finishRun(db, runId, { at: finishedAt, requests: api.requests, eventsRefreshed: refreshed, newMatches, fetchMs, computeMs, error });
 
-	// Everything the Global Breakdown status card shows.
+	// Everything the Global Breakdown status card shows. Top-level counts are the current season's.
+	const seasons = seasonSummaries(cfg.out);
+	const current = seasons.find((s) => s.season === CURRENT_SEASON);
 	writeMeta(cfg.out, {
 		generatedAt: finishedAt,
-		season: cfg.season,
-		matches,
-		teams: new Set(data.teamEvents.map((t) => t.team)).size,
-		events: new Set(data.alliances.map((a) => a.event)).size,
+		season: CURRENT_SEASON,
+		matches: current?.matches ?? 0,
+		teams: current?.teams ?? 0,
+		events: current?.events ?? 0,
+		seasons,
 		lastRun: {
 			mode,
 			ok: !error,
@@ -192,13 +234,13 @@ async function main() {
 			computeMs
 		},
 		backend: {
-			matchesInDb: matchCount(db),
+			matchesInDb: matches,
 			dbBytes: dbBytes(cfg.db),
-			exportFiles: exported.files,
-			exportBytes: exported.bytes,
+			exportFiles: exportedFiles,
+			exportBytes: exportedBytes,
 			// Gzipped database copy at raw/ftcpanel.sqlite.gz (null when this run didn't rewrite it).
 			snapshotBytes,
-			// FTC Scout's own counts, to compare coverage (null when this run didn't ask).
+			// FTC Scout's own counts for the current season, to compare coverage (null when this run didn't ask).
 			ftcScout
 		},
 		last24h: runHistory(db, new Date(now.getTime() - 86_400_000).toISOString())
@@ -206,10 +248,10 @@ async function main() {
 	db.close();
 	log.info(
 		`done in ${fetchMs + computeMs} ms: ${refreshed} events refreshed, ${newMatches} new matches, ${api.requests} requests; ` +
-			`exported ${exported.files} files from ${matches} matches`
+			`exported ${exportedFiles} files for ${toExport.length ? toExport.join(', ') : 'no seasons'}`
 	);
-	// A rate limit or budget cut is expected now and then; only real failures fail the unit.
-	if (error && !/rate limited|budget/i.test(error)) process.exitCode = 1;
+	// A rate limit, budget or time cut is expected now and then; only real failures fail the unit.
+	if (error && !expected.test(error)) process.exitCode = 1;
 }
 
 main().catch((err) => {

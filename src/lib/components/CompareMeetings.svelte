@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { record } from '#lib/format.ts';
 	import { slotColor, type Meetings } from '#lib/model/compare.ts';
-	import { CURRENT_SEASON } from '#lib/seasons/index.ts';
 	import type { AllianceColor } from '#lib/types.ts';
 	import Icon from './Icon.svelte';
 
@@ -74,7 +74,7 @@
 							{@const blue = m.match.blue.score?.total}
 							<li>
 								<a
-									href="/events/{CURRENT_SEASON}/{m.eventCode}/matchup?match={m.match.id}"
+									href="/events/{activeSeason.current}/{m.eventCode}/matchup?match={m.match.id}"
 									class="-mx-2 flex min-h-14 items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-surface-2"
 								>
 									<span class="w-16 shrink-0">

@@ -178,27 +178,59 @@ export type TournamentLevel =
   | 'Quals'
   | 'Semis';
 
+export type Alliance2019Fragment = { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number };
+
+export type Alliance2020Fragment = { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number };
+
+export type Alliance2021Fragment = { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number };
+
+export type Alliance2022Fragment = { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number };
+
+export type Alliance2023Fragment = { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number };
+
+export type Alliance2024Fragment = { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number };
+
+export type Alliance2025Fragment = { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean };
+
+export type StatGroup2019Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number };
+
+export type StatGroup2020Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number };
+
+export type StatGroup2020RemoteFragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number };
+
+export type StatGroup2021Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number };
+
+export type StatGroup2021RemoteFragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number };
+
+export type StatGroup2022Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number };
+
+export type StatGroup2023Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number };
+
+export type StatGroup2024Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number };
+
+export type StatGroup2025Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number };
+
 export type Alliance2026Fragment = { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number };
 
 export type StatGroup2026Fragment = { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number };
 
-type TeamStats_TeamEventStats2019_Fragment = { __typename: 'TeamEventStats2019' };
+type TeamStats_TeamEventStats2019_Fragment = { __typename: 'TeamEventStats2019', rank: number, rp: number, tb1: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2020Remote_Fragment = { __typename: 'TeamEventStats2020Remote' };
+type TeamStats_TeamEventStats2020Remote_Fragment = { __typename: 'TeamEventStats2020Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2020Trad_Fragment = { __typename: 'TeamEventStats2020Trad' };
+type TeamStats_TeamEventStats2020Trad_Fragment = { __typename: 'TeamEventStats2020Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2021Remote_Fragment = { __typename: 'TeamEventStats2021Remote' };
+type TeamStats_TeamEventStats2021Remote_Fragment = { __typename: 'TeamEventStats2021Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2021Trad_Fragment = { __typename: 'TeamEventStats2021Trad' };
+type TeamStats_TeamEventStats2021Trad_Fragment = { __typename: 'TeamEventStats2021Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2022_Fragment = { __typename: 'TeamEventStats2022' };
+type TeamStats_TeamEventStats2022_Fragment = { __typename: 'TeamEventStats2022', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2023_Fragment = { __typename: 'TeamEventStats2023' };
+type TeamStats_TeamEventStats2023_Fragment = { __typename: 'TeamEventStats2023', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2024_Fragment = { __typename: 'TeamEventStats2024' };
+type TeamStats_TeamEventStats2024_Fragment = { __typename: 'TeamEventStats2024', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, max: { totalPointsNp: number } };
 
-type TeamStats_TeamEventStats2025_Fragment = { __typename: 'TeamEventStats2025' };
+type TeamStats_TeamEventStats2025_Fragment = { __typename: 'TeamEventStats2025', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, max: { totalPointsNp: number } };
 
 type TeamStats_TeamEventStats2026_Fragment = { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } };
 
@@ -216,15 +248,15 @@ export type TeamStatsFragment =
 ;
 
 export type MatchFieldsFragment = { id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
-    | { __typename: 'MatchScores2019' }
+    | { __typename: 'MatchScores2019', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number } }
     | { __typename: 'MatchScores2020Remote' }
-    | { __typename: 'MatchScores2020Trad' }
+    | { __typename: 'MatchScores2020Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number } }
     | { __typename: 'MatchScores2021Remote' }
-    | { __typename: 'MatchScores2021Trad' }
-    | { __typename: 'MatchScores2022' }
-    | { __typename: 'MatchScores2023' }
-    | { __typename: 'MatchScores2024' }
-    | { __typename: 'MatchScores2025' }
+    | { __typename: 'MatchScores2021Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number } }
+    | { __typename: 'MatchScores2022', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number } }
+    | { __typename: 'MatchScores2023', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number } }
+    | { __typename: 'MatchScores2024', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number } }
+    | { __typename: 'MatchScores2025', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean } }
     | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
    | null };
 
@@ -237,37 +269,37 @@ export type EventLiveQueryVariables = Exact<{
 
 
 export type EventLiveQuery = { eventByCode: { timezone: string, liveStreamURL: string | null, webcasts: Array<string>, season: number, code: string, name: string, type: EventType, start: string, end: string, started: boolean, ongoing: boolean, finished: boolean, hasMatches: boolean, remote: boolean, location: { venue: string | null, city: string, state: string, country: string }, teams: Array<{ teamNumber: number, team: { name: string, location: { city: string, state: string, country: string } }, stats:
-        | { __typename: 'TeamEventStats2019' }
-        | { __typename: 'TeamEventStats2020Remote' }
-        | { __typename: 'TeamEventStats2020Trad' }
-        | { __typename: 'TeamEventStats2021Remote' }
-        | { __typename: 'TeamEventStats2021Trad' }
-        | { __typename: 'TeamEventStats2022' }
-        | { __typename: 'TeamEventStats2023' }
-        | { __typename: 'TeamEventStats2024' }
-        | { __typename: 'TeamEventStats2025' }
+        | { __typename: 'TeamEventStats2019', rank: number, rp: number, tb1: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2022', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2023', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2024', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2025', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, max: { totalPointsNp: number } }
         | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
        | null }>, matches: Array<{ id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
-        | { __typename: 'MatchScores2019' }
+        | { __typename: 'MatchScores2019', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number } }
         | { __typename: 'MatchScores2020Remote' }
-        | { __typename: 'MatchScores2020Trad' }
+        | { __typename: 'MatchScores2020Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number } }
         | { __typename: 'MatchScores2021Remote' }
-        | { __typename: 'MatchScores2021Trad' }
-        | { __typename: 'MatchScores2022' }
-        | { __typename: 'MatchScores2023' }
-        | { __typename: 'MatchScores2024' }
-        | { __typename: 'MatchScores2025' }
+        | { __typename: 'MatchScores2021Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number } }
+        | { __typename: 'MatchScores2022', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number } }
+        | { __typename: 'MatchScores2023', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number } }
+        | { __typename: 'MatchScores2024', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number } }
+        | { __typename: 'MatchScores2025', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean } }
         | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
        | null }>, previewStats: Array<{ teamNumber: number, stats:
-        | { __typename: 'TeamEventStats2019' }
-        | { __typename: 'TeamEventStats2020Remote' }
-        | { __typename: 'TeamEventStats2020Trad' }
-        | { __typename: 'TeamEventStats2021Remote' }
-        | { __typename: 'TeamEventStats2021Trad' }
-        | { __typename: 'TeamEventStats2022' }
-        | { __typename: 'TeamEventStats2023' }
-        | { __typename: 'TeamEventStats2024' }
-        | { __typename: 'TeamEventStats2025' }
+        | { __typename: 'TeamEventStats2019', rank: number, rp: number, tb1: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2022', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2023', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2024', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2025', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, max: { totalPointsNp: number } }
         | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
        | null }> | null } | null };
 
@@ -278,15 +310,15 @@ export type NewMatchesSubscriptionVariables = Exact<{
 
 
 export type NewMatchesSubscription = { newMatches: Array<{ id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
-      | { __typename: 'MatchScores2019' }
+      | { __typename: 'MatchScores2019', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number } }
       | { __typename: 'MatchScores2020Remote' }
-      | { __typename: 'MatchScores2020Trad' }
+      | { __typename: 'MatchScores2020Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number } }
       | { __typename: 'MatchScores2021Remote' }
-      | { __typename: 'MatchScores2021Trad' }
-      | { __typename: 'MatchScores2022' }
-      | { __typename: 'MatchScores2023' }
-      | { __typename: 'MatchScores2024' }
-      | { __typename: 'MatchScores2025' }
+      | { __typename: 'MatchScores2021Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number } }
+      | { __typename: 'MatchScores2022', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number } }
+      | { __typename: 'MatchScores2023', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number } }
+      | { __typename: 'MatchScores2024', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number } }
+      | { __typename: 'MatchScores2025', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean } }
       | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
      | null }> | null };
 
@@ -315,15 +347,15 @@ export type LeaderboardQueryVariables = Exact<{
 
 
 export type LeaderboardQuery = { tepRecords: { count: number, offset: number, data: Array<{ filterSkipRank: number, data: { teamNumber: number, eventCode: string, team: { name: string, location: { city: string, state: string, country: string } }, event: { name: string, start: string }, stats:
-          | { __typename: 'TeamEventStats2019' }
-          | { __typename: 'TeamEventStats2020Remote' }
-          | { __typename: 'TeamEventStats2020Trad' }
-          | { __typename: 'TeamEventStats2021Remote' }
-          | { __typename: 'TeamEventStats2021Trad' }
-          | { __typename: 'TeamEventStats2022' }
-          | { __typename: 'TeamEventStats2023' }
-          | { __typename: 'TeamEventStats2024' }
-          | { __typename: 'TeamEventStats2025' }
+          | { __typename: 'TeamEventStats2019', rank: number, rp: number, tb1: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2020Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2020Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2021Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2021Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2022', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2023', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2024', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, max: { totalPointsNp: number } }
+          | { __typename: 'TeamEventStats2025', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, max: { totalPointsNp: number } }
           | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
          | null } }> } };
 
@@ -334,15 +366,15 @@ export type EventMatchesQueryVariables = Exact<{
 
 
 export type EventMatchesQuery = { eventByCode: { code: string, matches: Array<{ id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
-        | { __typename: 'MatchScores2019' }
+        | { __typename: 'MatchScores2019', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number } }
         | { __typename: 'MatchScores2020Remote' }
-        | { __typename: 'MatchScores2020Trad' }
+        | { __typename: 'MatchScores2020Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number } }
         | { __typename: 'MatchScores2021Remote' }
-        | { __typename: 'MatchScores2021Trad' }
-        | { __typename: 'MatchScores2022' }
-        | { __typename: 'MatchScores2023' }
-        | { __typename: 'MatchScores2024' }
-        | { __typename: 'MatchScores2025' }
+        | { __typename: 'MatchScores2021Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number } }
+        | { __typename: 'MatchScores2022', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number } }
+        | { __typename: 'MatchScores2023', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number } }
+        | { __typename: 'MatchScores2024', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number } }
+        | { __typename: 'MatchScores2025', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean } }
         | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
        | null }> } | null };
 
@@ -361,15 +393,15 @@ export type TeamMatchesQueryVariables = Exact<{
 
 
 export type TeamMatchesQuery = { teamByNumber: { number: number, matches: Array<{ eventCode: string, matchId: number, alliance: Alliance, match: { id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
-          | { __typename: 'MatchScores2019' }
+          | { __typename: 'MatchScores2019', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number } }
           | { __typename: 'MatchScores2020Remote' }
-          | { __typename: 'MatchScores2020Trad' }
+          | { __typename: 'MatchScores2020Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number } }
           | { __typename: 'MatchScores2021Remote' }
-          | { __typename: 'MatchScores2021Trad' }
-          | { __typename: 'MatchScores2022' }
-          | { __typename: 'MatchScores2023' }
-          | { __typename: 'MatchScores2024' }
-          | { __typename: 'MatchScores2025' }
+          | { __typename: 'MatchScores2021Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number } }
+          | { __typename: 'MatchScores2022', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number } }
+          | { __typename: 'MatchScores2023', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number } }
+          | { __typename: 'MatchScores2024', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number } }
+          | { __typename: 'MatchScores2025', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean } }
           | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
          | null } }> } | null };
 
@@ -387,15 +419,15 @@ export type MyTeamQueryVariables = Exact<{
 
 
 export type MyTeamQuery = { teamByNumber: { number: number, name: string, schoolName: string, rookieYear: number, location: { city: string, state: string, country: string }, quickStats: { count: number, tot: { value: number, rank: number }, auto: { value: number, rank: number }, dc: { value: number, rank: number }, eg: { value: number, rank: number } } | null, events: Array<{ stats:
-        | { __typename: 'TeamEventStats2019' }
-        | { __typename: 'TeamEventStats2020Remote' }
-        | { __typename: 'TeamEventStats2020Trad' }
-        | { __typename: 'TeamEventStats2021Remote' }
-        | { __typename: 'TeamEventStats2021Trad' }
-        | { __typename: 'TeamEventStats2022' }
-        | { __typename: 'TeamEventStats2023' }
-        | { __typename: 'TeamEventStats2024' }
-        | { __typename: 'TeamEventStats2025' }
+        | { __typename: 'TeamEventStats2019', rank: number, rp: number, tb1: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2022', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2023', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2024', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2025', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, max: { totalPointsNp: number } }
         | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
        | null, event: { regionCode: string | null, leagueCode: string | null, season: number, code: string, name: string, type: EventType, start: string, end: string, started: boolean, ongoing: boolean, finished: boolean, hasMatches: boolean, remote: boolean, location: { city: string, state: string, country: string } } }> } | null };
 
@@ -443,15 +475,15 @@ export type EventTeamStatsQueryVariables = Exact<{
 
 
 export type EventTeamStatsQuery = { eventByCode: { code: string, name: string, teams: Array<{ teamNumber: number, team: { name: string, location: { city: string, state: string, country: string } }, stats:
-        | { __typename: 'TeamEventStats2019' }
-        | { __typename: 'TeamEventStats2020Remote' }
-        | { __typename: 'TeamEventStats2020Trad' }
-        | { __typename: 'TeamEventStats2021Remote' }
-        | { __typename: 'TeamEventStats2021Trad' }
-        | { __typename: 'TeamEventStats2022' }
-        | { __typename: 'TeamEventStats2023' }
-        | { __typename: 'TeamEventStats2024' }
-        | { __typename: 'TeamEventStats2025' }
+        | { __typename: 'TeamEventStats2019', rank: number, rp: number, tb1: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2022', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2023', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2024', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2025', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, max: { totalPointsNp: number } }
         | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
        | null }> } | null };
 
@@ -471,26 +503,26 @@ export type IngestEventQueryVariables = Exact<{
 
 
 export type IngestEventQuery = { eventByCode: { code: string, updatedAt: string, matches: Array<{ id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
-        | { __typename: 'MatchScores2019' }
+        | { __typename: 'MatchScores2019', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoRepositioningPoints: number, autoDeliveryPoints: number, autoPlacementPoints: number, dcDeliveryPoints: number, dcPlacementPoints: number, skyscraperBonusPoints: number, cappingPoints: number, egParkPoints: number, egFoundationMovedPoints: number } }
         | { __typename: 'MatchScores2020Remote' }
-        | { __typename: 'MatchScores2020Trad' }
+        | { __typename: 'MatchScores2020Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoTowerPoints: number, autoWobblePoints: number, autoPowershotPoints: number, egWobblePoints: number, egPowershotPoints: number, egWobbleRingPoints: number } }
         | { __typename: 'MatchScores2021Remote' }
-        | { __typename: 'MatchScores2021Trad' }
-        | { __typename: 'MatchScores2022' }
-        | { __typename: 'MatchScores2023' }
-        | { __typename: 'MatchScores2024' }
-        | { __typename: 'MatchScores2025' }
+        | { __typename: 'MatchScores2021Trad', red: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number }, blue: { totalPoints: number, totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number, autoCarouselPoints: number, autoNavPoints: number, autoFreightPoints: number, autoBonusPoints: number, dcAllianceHubPoints: number, dcSharedHubPoints: number, dcStoragePoints: number, egDuckPoints: number, allianceBalancedPoints: number, sharedUnbalancedPoints: number, egParkPoints: number, cappingPoints: number } }
+        | { __typename: 'MatchScores2022', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, autoConePoints: number, egNavPoints: number, ownershipPoints: number, circuitPoints: number } }
+        | { __typename: 'MatchScores2023', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, egPoints: number, autoNavPoints: number, purplePoints: number, yellowPoints: number, autoPixelPoints: number, mosaicPoints: number, setLinePoints: number, dronePoints: number, egNavPoints: number } }
+        | { __typename: 'MatchScores2024', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoParkPoints: number, autoSamplePoints: number, autoSpecimenPoints: number, dcSamplePoints: number, dcSpecimenPoints: number, dcParkPoints: number } }
+        | { __typename: 'MatchScores2025', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, dcPoints: number, autoLeavePoints: number, autoArtifactPoints: number, autoPatternPoints: number, dcArtifactPoints: number, dcPatternPoints: number, dcDepotPoints: number, dcBasePoints: number, movementRp: boolean, goalRp: boolean, patternRp: boolean } }
         | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
        | null }>, teams: Array<{ teamNumber: number, team: { name: string }, stats:
-        | { __typename: 'TeamEventStats2019' }
-        | { __typename: 'TeamEventStats2020Remote' }
-        | { __typename: 'TeamEventStats2020Trad' }
-        | { __typename: 'TeamEventStats2021Remote' }
-        | { __typename: 'TeamEventStats2021Trad' }
-        | { __typename: 'TeamEventStats2022' }
-        | { __typename: 'TeamEventStats2023' }
-        | { __typename: 'TeamEventStats2024' }
-        | { __typename: 'TeamEventStats2025' }
+        | { __typename: 'TeamEventStats2019', rank: number, rp: number, tb1: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2020Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Remote', rank: number, rp: number, tb1: number, tb2: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2021Trad', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2022', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2023', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, egPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2024', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number }, max: { totalPointsNp: number } }
+        | { __typename: 'TeamEventStats2025', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcBasePoints: number, movementRp: number, goalRp: number, patternRp: number }, max: { totalPointsNp: number } }
         | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
        | null }> } | null };
 
@@ -519,6 +551,81 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
+export const StatGroup2019FragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2019 on TeamEventStats2019Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+    `, {"fragmentName":"StatGroup2019"}) as unknown as TypedDocumentString<StatGroup2019Fragment, unknown>;
+export const StatGroup2020FragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2020 on TeamEventStats2020TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+    `, {"fragmentName":"StatGroup2020"}) as unknown as TypedDocumentString<StatGroup2020Fragment, unknown>;
+export const StatGroup2020RemoteFragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+    `, {"fragmentName":"StatGroup2020Remote"}) as unknown as TypedDocumentString<StatGroup2020RemoteFragment, unknown>;
+export const StatGroup2021FragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2021 on TeamEventStats2021TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+    `, {"fragmentName":"StatGroup2021"}) as unknown as TypedDocumentString<StatGroup2021Fragment, unknown>;
+export const StatGroup2021RemoteFragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+    `, {"fragmentName":"StatGroup2021Remote"}) as unknown as TypedDocumentString<StatGroup2021RemoteFragment, unknown>;
+export const StatGroup2022FragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2022 on TeamEventStats2022Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+    `, {"fragmentName":"StatGroup2022"}) as unknown as TypedDocumentString<StatGroup2022Fragment, unknown>;
+export const StatGroup2023FragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2023 on TeamEventStats2023Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+    `, {"fragmentName":"StatGroup2023"}) as unknown as TypedDocumentString<StatGroup2023Fragment, unknown>;
+export const StatGroup2024FragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2024 on TeamEventStats2024Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+}
+    `, {"fragmentName":"StatGroup2024"}) as unknown as TypedDocumentString<StatGroup2024Fragment, unknown>;
+export const StatGroup2025FragmentDoc = new TypedDocumentString(`
+    fragment StatGroup2025 on TeamEventStats2025Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+    `, {"fragmentName":"StatGroup2025"}) as unknown as TypedDocumentString<StatGroup2025Fragment, unknown>;
 export const StatGroup2026FragmentDoc = new TypedDocumentString(`
     fragment StatGroup2026 on TeamEventStats2026Group {
   totalPointsNp
@@ -533,6 +640,173 @@ export const StatGroup2026FragmentDoc = new TypedDocumentString(`
 export const TeamStatsFragmentDoc = new TypedDocumentString(`
     fragment TeamStats on TeamEventStats {
   __typename
+  ... on TeamEventStats2019 {
+    rank
+    rp
+    tb1
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2019
+    }
+    avg {
+      ...StatGroup2019
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020
+    }
+    avg {
+      ...StatGroup2020
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020Remote
+    }
+    avg {
+      ...StatGroup2020Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021
+    }
+    avg {
+      ...StatGroup2021
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021Remote
+    }
+    avg {
+      ...StatGroup2021Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2022 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2022
+    }
+    avg {
+      ...StatGroup2022
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2023 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2023
+    }
+    avg {
+      ...StatGroup2023
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2024 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2024
+    }
+    avg {
+      ...StatGroup2024
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2025 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2025
+    }
+    avg {
+      ...StatGroup2025
+    }
+    max {
+      totalPointsNp
+    }
+  }
   ... on TeamEventStats2026 {
     rank
     rp
@@ -554,7 +828,64 @@ export const TeamStatsFragmentDoc = new TypedDocumentString(`
     }
   }
 }
-    fragment StatGroup2026 on TeamEventStats2026Group {
+    fragment StatGroup2019 on TeamEventStats2019Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020 on TeamEventStats2020TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021 on TeamEventStats2021TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2022 on TeamEventStats2022Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2023 on TeamEventStats2023Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2024 on TeamEventStats2024Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+}
+fragment StatGroup2025 on TeamEventStats2025Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment StatGroup2026 on TeamEventStats2026Group {
   totalPointsNp
   autoPoints
   dcPoints
@@ -563,6 +894,130 @@ export const TeamStatsFragmentDoc = new TypedDocumentString(`
   pollinator1Rp
   pollinator2Rp
 }`, {"fragmentName":"TeamStats"}) as unknown as TypedDocumentString<TeamStatsFragment, unknown>;
+export const Alliance2019FragmentDoc = new TypedDocumentString(`
+    fragment Alliance2019 on MatchScores2019Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoRepositioningPoints
+  autoDeliveryPoints
+  autoPlacementPoints
+  dcDeliveryPoints
+  dcPlacementPoints
+  skyscraperBonusPoints
+  cappingPoints
+  egParkPoints
+  egFoundationMovedPoints
+}
+    `, {"fragmentName":"Alliance2019"}) as unknown as TypedDocumentString<Alliance2019Fragment, unknown>;
+export const Alliance2020FragmentDoc = new TypedDocumentString(`
+    fragment Alliance2020 on MatchScores2020Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoTowerPoints
+  autoWobblePoints
+  autoPowershotPoints
+  egWobblePoints
+  egPowershotPoints
+  egWobbleRingPoints
+}
+    `, {"fragmentName":"Alliance2020"}) as unknown as TypedDocumentString<Alliance2020Fragment, unknown>;
+export const Alliance2021FragmentDoc = new TypedDocumentString(`
+    fragment Alliance2021 on MatchScores2021Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoCarouselPoints
+  autoNavPoints
+  autoFreightPoints
+  autoBonusPoints
+  dcAllianceHubPoints
+  dcSharedHubPoints
+  dcStoragePoints
+  egDuckPoints
+  allianceBalancedPoints
+  sharedUnbalancedPoints
+  egParkPoints
+  cappingPoints
+}
+    `, {"fragmentName":"Alliance2021"}) as unknown as TypedDocumentString<Alliance2021Fragment, unknown>;
+export const Alliance2022FragmentDoc = new TypedDocumentString(`
+    fragment Alliance2022 on MatchScores2022Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoConePoints
+  egNavPoints
+  ownershipPoints
+  circuitPoints
+}
+    `, {"fragmentName":"Alliance2022"}) as unknown as TypedDocumentString<Alliance2022Fragment, unknown>;
+export const Alliance2023FragmentDoc = new TypedDocumentString(`
+    fragment Alliance2023 on MatchScores2023Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  purplePoints
+  yellowPoints
+  autoPixelPoints
+  mosaicPoints
+  setLinePoints
+  dronePoints
+  egNavPoints
+}
+    `, {"fragmentName":"Alliance2023"}) as unknown as TypedDocumentString<Alliance2023Fragment, unknown>;
+export const Alliance2024FragmentDoc = new TypedDocumentString(`
+    fragment Alliance2024 on MatchScores2024Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoParkPoints
+  autoSamplePoints
+  autoSpecimenPoints
+  dcSamplePoints
+  dcSpecimenPoints
+  dcParkPoints
+}
+    `, {"fragmentName":"Alliance2024"}) as unknown as TypedDocumentString<Alliance2024Fragment, unknown>;
+export const Alliance2025FragmentDoc = new TypedDocumentString(`
+    fragment Alliance2025 on MatchScores2025Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoLeavePoints
+  autoArtifactPoints
+  autoPatternPoints
+  dcArtifactPoints
+  dcPatternPoints
+  dcDepotPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+    `, {"fragmentName":"Alliance2025"}) as unknown as TypedDocumentString<Alliance2025Fragment, unknown>;
 export const Alliance2026FragmentDoc = new TypedDocumentString(`
     fragment Alliance2026 on MatchScores2026Alliance {
   totalPoints
@@ -607,6 +1062,62 @@ export const MatchFieldsFragmentDoc = new TypedDocumentString(`
   }
   scores {
     __typename
+    ... on MatchScores2019 {
+      red {
+        ...Alliance2019
+      }
+      blue {
+        ...Alliance2019
+      }
+    }
+    ... on MatchScores2020Trad {
+      red {
+        ...Alliance2020
+      }
+      blue {
+        ...Alliance2020
+      }
+    }
+    ... on MatchScores2021Trad {
+      red {
+        ...Alliance2021
+      }
+      blue {
+        ...Alliance2021
+      }
+    }
+    ... on MatchScores2022 {
+      red {
+        ...Alliance2022
+      }
+      blue {
+        ...Alliance2022
+      }
+    }
+    ... on MatchScores2023 {
+      red {
+        ...Alliance2023
+      }
+      blue {
+        ...Alliance2023
+      }
+    }
+    ... on MatchScores2024 {
+      red {
+        ...Alliance2024
+      }
+      blue {
+        ...Alliance2024
+      }
+    }
+    ... on MatchScores2025 {
+      red {
+        ...Alliance2025
+      }
+      blue {
+        ...Alliance2025
+      }
+    }
     ... on MatchScores2026 {
       red {
         ...Alliance2026
@@ -617,7 +1128,117 @@ export const MatchFieldsFragmentDoc = new TypedDocumentString(`
     }
   }
 }
-    fragment Alliance2026 on MatchScores2026Alliance {
+    fragment Alliance2019 on MatchScores2019Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoRepositioningPoints
+  autoDeliveryPoints
+  autoPlacementPoints
+  dcDeliveryPoints
+  dcPlacementPoints
+  skyscraperBonusPoints
+  cappingPoints
+  egParkPoints
+  egFoundationMovedPoints
+}
+fragment Alliance2020 on MatchScores2020Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoTowerPoints
+  autoWobblePoints
+  autoPowershotPoints
+  egWobblePoints
+  egPowershotPoints
+  egWobbleRingPoints
+}
+fragment Alliance2021 on MatchScores2021Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoCarouselPoints
+  autoNavPoints
+  autoFreightPoints
+  autoBonusPoints
+  dcAllianceHubPoints
+  dcSharedHubPoints
+  dcStoragePoints
+  egDuckPoints
+  allianceBalancedPoints
+  sharedUnbalancedPoints
+  egParkPoints
+  cappingPoints
+}
+fragment Alliance2022 on MatchScores2022Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoConePoints
+  egNavPoints
+  ownershipPoints
+  circuitPoints
+}
+fragment Alliance2023 on MatchScores2023Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  purplePoints
+  yellowPoints
+  autoPixelPoints
+  mosaicPoints
+  setLinePoints
+  dronePoints
+  egNavPoints
+}
+fragment Alliance2024 on MatchScores2024Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoParkPoints
+  autoSamplePoints
+  autoSpecimenPoints
+  dcSamplePoints
+  dcSpecimenPoints
+  dcParkPoints
+}
+fragment Alliance2025 on MatchScores2025Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoLeavePoints
+  autoArtifactPoints
+  autoPatternPoints
+  dcArtifactPoints
+  dcPatternPoints
+  dcDepotPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment Alliance2026 on MatchScores2026Alliance {
   totalPoints
   totalPointsNp
   penaltyPointsByOpp
@@ -692,7 +1313,174 @@ export const EventLiveDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment Alliance2026 on MatchScores2026Alliance {
+    fragment Alliance2019 on MatchScores2019Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoRepositioningPoints
+  autoDeliveryPoints
+  autoPlacementPoints
+  dcDeliveryPoints
+  dcPlacementPoints
+  skyscraperBonusPoints
+  cappingPoints
+  egParkPoints
+  egFoundationMovedPoints
+}
+fragment Alliance2020 on MatchScores2020Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoTowerPoints
+  autoWobblePoints
+  autoPowershotPoints
+  egWobblePoints
+  egPowershotPoints
+  egWobbleRingPoints
+}
+fragment Alliance2021 on MatchScores2021Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoCarouselPoints
+  autoNavPoints
+  autoFreightPoints
+  autoBonusPoints
+  dcAllianceHubPoints
+  dcSharedHubPoints
+  dcStoragePoints
+  egDuckPoints
+  allianceBalancedPoints
+  sharedUnbalancedPoints
+  egParkPoints
+  cappingPoints
+}
+fragment Alliance2022 on MatchScores2022Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoConePoints
+  egNavPoints
+  ownershipPoints
+  circuitPoints
+}
+fragment Alliance2023 on MatchScores2023Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  purplePoints
+  yellowPoints
+  autoPixelPoints
+  mosaicPoints
+  setLinePoints
+  dronePoints
+  egNavPoints
+}
+fragment Alliance2024 on MatchScores2024Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoParkPoints
+  autoSamplePoints
+  autoSpecimenPoints
+  dcSamplePoints
+  dcSpecimenPoints
+  dcParkPoints
+}
+fragment Alliance2025 on MatchScores2025Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoLeavePoints
+  autoArtifactPoints
+  autoPatternPoints
+  dcArtifactPoints
+  dcPatternPoints
+  dcDepotPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment StatGroup2019 on TeamEventStats2019Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020 on TeamEventStats2020TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021 on TeamEventStats2021TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2022 on TeamEventStats2022Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2023 on TeamEventStats2023Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2024 on TeamEventStats2024Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+}
+fragment StatGroup2025 on TeamEventStats2025Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment Alliance2026 on MatchScores2026Alliance {
   totalPoints
   totalPointsNp
   penaltyPointsByOpp
@@ -723,6 +1511,173 @@ fragment StatGroup2026 on TeamEventStats2026Group {
 }
 fragment TeamStats on TeamEventStats {
   __typename
+  ... on TeamEventStats2019 {
+    rank
+    rp
+    tb1
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2019
+    }
+    avg {
+      ...StatGroup2019
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020
+    }
+    avg {
+      ...StatGroup2020
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020Remote
+    }
+    avg {
+      ...StatGroup2020Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021
+    }
+    avg {
+      ...StatGroup2021
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021Remote
+    }
+    avg {
+      ...StatGroup2021Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2022 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2022
+    }
+    avg {
+      ...StatGroup2022
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2023 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2023
+    }
+    avg {
+      ...StatGroup2023
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2024 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2024
+    }
+    avg {
+      ...StatGroup2024
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2025 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2025
+    }
+    avg {
+      ...StatGroup2025
+    }
+    max {
+      totalPointsNp
+    }
+  }
   ... on TeamEventStats2026 {
     rank
     rp
@@ -765,6 +1720,62 @@ fragment MatchFields on Match {
   }
   scores {
     __typename
+    ... on MatchScores2019 {
+      red {
+        ...Alliance2019
+      }
+      blue {
+        ...Alliance2019
+      }
+    }
+    ... on MatchScores2020Trad {
+      red {
+        ...Alliance2020
+      }
+      blue {
+        ...Alliance2020
+      }
+    }
+    ... on MatchScores2021Trad {
+      red {
+        ...Alliance2021
+      }
+      blue {
+        ...Alliance2021
+      }
+    }
+    ... on MatchScores2022 {
+      red {
+        ...Alliance2022
+      }
+      blue {
+        ...Alliance2022
+      }
+    }
+    ... on MatchScores2023 {
+      red {
+        ...Alliance2023
+      }
+      blue {
+        ...Alliance2023
+      }
+    }
+    ... on MatchScores2024 {
+      red {
+        ...Alliance2024
+      }
+      blue {
+        ...Alliance2024
+      }
+    }
+    ... on MatchScores2025 {
+      red {
+        ...Alliance2025
+      }
+      blue {
+        ...Alliance2025
+      }
+    }
     ... on MatchScores2026 {
       red {
         ...Alliance2026
@@ -799,7 +1810,117 @@ export const NewMatchesDocument = new TypedDocumentString(`
     ...MatchFields
   }
 }
-    fragment Alliance2026 on MatchScores2026Alliance {
+    fragment Alliance2019 on MatchScores2019Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoRepositioningPoints
+  autoDeliveryPoints
+  autoPlacementPoints
+  dcDeliveryPoints
+  dcPlacementPoints
+  skyscraperBonusPoints
+  cappingPoints
+  egParkPoints
+  egFoundationMovedPoints
+}
+fragment Alliance2020 on MatchScores2020Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoTowerPoints
+  autoWobblePoints
+  autoPowershotPoints
+  egWobblePoints
+  egPowershotPoints
+  egWobbleRingPoints
+}
+fragment Alliance2021 on MatchScores2021Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoCarouselPoints
+  autoNavPoints
+  autoFreightPoints
+  autoBonusPoints
+  dcAllianceHubPoints
+  dcSharedHubPoints
+  dcStoragePoints
+  egDuckPoints
+  allianceBalancedPoints
+  sharedUnbalancedPoints
+  egParkPoints
+  cappingPoints
+}
+fragment Alliance2022 on MatchScores2022Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoConePoints
+  egNavPoints
+  ownershipPoints
+  circuitPoints
+}
+fragment Alliance2023 on MatchScores2023Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  purplePoints
+  yellowPoints
+  autoPixelPoints
+  mosaicPoints
+  setLinePoints
+  dronePoints
+  egNavPoints
+}
+fragment Alliance2024 on MatchScores2024Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoParkPoints
+  autoSamplePoints
+  autoSpecimenPoints
+  dcSamplePoints
+  dcSpecimenPoints
+  dcParkPoints
+}
+fragment Alliance2025 on MatchScores2025Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoLeavePoints
+  autoArtifactPoints
+  autoPatternPoints
+  dcArtifactPoints
+  dcPatternPoints
+  dcDepotPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment Alliance2026 on MatchScores2026Alliance {
   totalPoints
   totalPointsNp
   penaltyPointsByOpp
@@ -840,6 +1961,62 @@ fragment MatchFields on Match {
   }
   scores {
     __typename
+    ... on MatchScores2019 {
+      red {
+        ...Alliance2019
+      }
+      blue {
+        ...Alliance2019
+      }
+    }
+    ... on MatchScores2020Trad {
+      red {
+        ...Alliance2020
+      }
+      blue {
+        ...Alliance2020
+      }
+    }
+    ... on MatchScores2021Trad {
+      red {
+        ...Alliance2021
+      }
+      blue {
+        ...Alliance2021
+      }
+    }
+    ... on MatchScores2022 {
+      red {
+        ...Alliance2022
+      }
+      blue {
+        ...Alliance2022
+      }
+    }
+    ... on MatchScores2023 {
+      red {
+        ...Alliance2023
+      }
+      blue {
+        ...Alliance2023
+      }
+    }
+    ... on MatchScores2024 {
+      red {
+        ...Alliance2024
+      }
+      blue {
+        ...Alliance2024
+      }
+    }
+    ... on MatchScores2025 {
+      red {
+        ...Alliance2025
+      }
+      blue {
+        ...Alliance2025
+      }
+    }
     ... on MatchScores2026 {
       red {
         ...Alliance2026
@@ -934,7 +2111,64 @@ export const LeaderboardDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment StatGroup2026 on TeamEventStats2026Group {
+    fragment StatGroup2019 on TeamEventStats2019Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020 on TeamEventStats2020TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021 on TeamEventStats2021TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2022 on TeamEventStats2022Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2023 on TeamEventStats2023Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2024 on TeamEventStats2024Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+}
+fragment StatGroup2025 on TeamEventStats2025Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment StatGroup2026 on TeamEventStats2026Group {
   totalPointsNp
   autoPoints
   dcPoints
@@ -945,6 +2179,173 @@ export const LeaderboardDocument = new TypedDocumentString(`
 }
 fragment TeamStats on TeamEventStats {
   __typename
+  ... on TeamEventStats2019 {
+    rank
+    rp
+    tb1
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2019
+    }
+    avg {
+      ...StatGroup2019
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020
+    }
+    avg {
+      ...StatGroup2020
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020Remote
+    }
+    avg {
+      ...StatGroup2020Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021
+    }
+    avg {
+      ...StatGroup2021
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021Remote
+    }
+    avg {
+      ...StatGroup2021Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2022 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2022
+    }
+    avg {
+      ...StatGroup2022
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2023 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2023
+    }
+    avg {
+      ...StatGroup2023
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2024 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2024
+    }
+    avg {
+      ...StatGroup2024
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2025 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2025
+    }
+    avg {
+      ...StatGroup2025
+    }
+    max {
+      totalPointsNp
+    }
+  }
   ... on TeamEventStats2026 {
     rank
     rp
@@ -975,7 +2376,117 @@ export const EventMatchesDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment Alliance2026 on MatchScores2026Alliance {
+    fragment Alliance2019 on MatchScores2019Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoRepositioningPoints
+  autoDeliveryPoints
+  autoPlacementPoints
+  dcDeliveryPoints
+  dcPlacementPoints
+  skyscraperBonusPoints
+  cappingPoints
+  egParkPoints
+  egFoundationMovedPoints
+}
+fragment Alliance2020 on MatchScores2020Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoTowerPoints
+  autoWobblePoints
+  autoPowershotPoints
+  egWobblePoints
+  egPowershotPoints
+  egWobbleRingPoints
+}
+fragment Alliance2021 on MatchScores2021Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoCarouselPoints
+  autoNavPoints
+  autoFreightPoints
+  autoBonusPoints
+  dcAllianceHubPoints
+  dcSharedHubPoints
+  dcStoragePoints
+  egDuckPoints
+  allianceBalancedPoints
+  sharedUnbalancedPoints
+  egParkPoints
+  cappingPoints
+}
+fragment Alliance2022 on MatchScores2022Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoConePoints
+  egNavPoints
+  ownershipPoints
+  circuitPoints
+}
+fragment Alliance2023 on MatchScores2023Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  purplePoints
+  yellowPoints
+  autoPixelPoints
+  mosaicPoints
+  setLinePoints
+  dronePoints
+  egNavPoints
+}
+fragment Alliance2024 on MatchScores2024Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoParkPoints
+  autoSamplePoints
+  autoSpecimenPoints
+  dcSamplePoints
+  dcSpecimenPoints
+  dcParkPoints
+}
+fragment Alliance2025 on MatchScores2025Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoLeavePoints
+  autoArtifactPoints
+  autoPatternPoints
+  dcArtifactPoints
+  dcPatternPoints
+  dcDepotPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment Alliance2026 on MatchScores2026Alliance {
   totalPoints
   totalPointsNp
   penaltyPointsByOpp
@@ -1016,6 +2527,62 @@ fragment MatchFields on Match {
   }
   scores {
     __typename
+    ... on MatchScores2019 {
+      red {
+        ...Alliance2019
+      }
+      blue {
+        ...Alliance2019
+      }
+    }
+    ... on MatchScores2020Trad {
+      red {
+        ...Alliance2020
+      }
+      blue {
+        ...Alliance2020
+      }
+    }
+    ... on MatchScores2021Trad {
+      red {
+        ...Alliance2021
+      }
+      blue {
+        ...Alliance2021
+      }
+    }
+    ... on MatchScores2022 {
+      red {
+        ...Alliance2022
+      }
+      blue {
+        ...Alliance2022
+      }
+    }
+    ... on MatchScores2023 {
+      red {
+        ...Alliance2023
+      }
+      blue {
+        ...Alliance2023
+      }
+    }
+    ... on MatchScores2024 {
+      red {
+        ...Alliance2024
+      }
+      blue {
+        ...Alliance2024
+      }
+    }
+    ... on MatchScores2025 {
+      red {
+        ...Alliance2025
+      }
+      blue {
+        ...Alliance2025
+      }
+    }
     ... on MatchScores2026 {
       red {
         ...Alliance2026
@@ -1066,7 +2633,117 @@ export const TeamMatchesDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment Alliance2026 on MatchScores2026Alliance {
+    fragment Alliance2019 on MatchScores2019Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoRepositioningPoints
+  autoDeliveryPoints
+  autoPlacementPoints
+  dcDeliveryPoints
+  dcPlacementPoints
+  skyscraperBonusPoints
+  cappingPoints
+  egParkPoints
+  egFoundationMovedPoints
+}
+fragment Alliance2020 on MatchScores2020Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoTowerPoints
+  autoWobblePoints
+  autoPowershotPoints
+  egWobblePoints
+  egPowershotPoints
+  egWobbleRingPoints
+}
+fragment Alliance2021 on MatchScores2021Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoCarouselPoints
+  autoNavPoints
+  autoFreightPoints
+  autoBonusPoints
+  dcAllianceHubPoints
+  dcSharedHubPoints
+  dcStoragePoints
+  egDuckPoints
+  allianceBalancedPoints
+  sharedUnbalancedPoints
+  egParkPoints
+  cappingPoints
+}
+fragment Alliance2022 on MatchScores2022Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoConePoints
+  egNavPoints
+  ownershipPoints
+  circuitPoints
+}
+fragment Alliance2023 on MatchScores2023Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  purplePoints
+  yellowPoints
+  autoPixelPoints
+  mosaicPoints
+  setLinePoints
+  dronePoints
+  egNavPoints
+}
+fragment Alliance2024 on MatchScores2024Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoParkPoints
+  autoSamplePoints
+  autoSpecimenPoints
+  dcSamplePoints
+  dcSpecimenPoints
+  dcParkPoints
+}
+fragment Alliance2025 on MatchScores2025Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoLeavePoints
+  autoArtifactPoints
+  autoPatternPoints
+  dcArtifactPoints
+  dcPatternPoints
+  dcDepotPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment Alliance2026 on MatchScores2026Alliance {
   totalPoints
   totalPointsNp
   penaltyPointsByOpp
@@ -1107,6 +2784,62 @@ fragment MatchFields on Match {
   }
   scores {
     __typename
+    ... on MatchScores2019 {
+      red {
+        ...Alliance2019
+      }
+      blue {
+        ...Alliance2019
+      }
+    }
+    ... on MatchScores2020Trad {
+      red {
+        ...Alliance2020
+      }
+      blue {
+        ...Alliance2020
+      }
+    }
+    ... on MatchScores2021Trad {
+      red {
+        ...Alliance2021
+      }
+      blue {
+        ...Alliance2021
+      }
+    }
+    ... on MatchScores2022 {
+      red {
+        ...Alliance2022
+      }
+      blue {
+        ...Alliance2022
+      }
+    }
+    ... on MatchScores2023 {
+      red {
+        ...Alliance2023
+      }
+      blue {
+        ...Alliance2023
+      }
+    }
+    ... on MatchScores2024 {
+      red {
+        ...Alliance2024
+      }
+      blue {
+        ...Alliance2024
+      }
+    }
+    ... on MatchScores2025 {
+      red {
+        ...Alliance2025
+      }
+      blue {
+        ...Alliance2025
+      }
+    }
     ... on MatchScores2026 {
       red {
         ...Alliance2026
@@ -1173,7 +2906,64 @@ export const MyTeamDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment StatGroup2026 on TeamEventStats2026Group {
+    fragment StatGroup2019 on TeamEventStats2019Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020 on TeamEventStats2020TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021 on TeamEventStats2021TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2022 on TeamEventStats2022Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2023 on TeamEventStats2023Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2024 on TeamEventStats2024Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+}
+fragment StatGroup2025 on TeamEventStats2025Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment StatGroup2026 on TeamEventStats2026Group {
   totalPointsNp
   autoPoints
   dcPoints
@@ -1184,6 +2974,173 @@ export const MyTeamDocument = new TypedDocumentString(`
 }
 fragment TeamStats on TeamEventStats {
   __typename
+  ... on TeamEventStats2019 {
+    rank
+    rp
+    tb1
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2019
+    }
+    avg {
+      ...StatGroup2019
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020
+    }
+    avg {
+      ...StatGroup2020
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020Remote
+    }
+    avg {
+      ...StatGroup2020Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021
+    }
+    avg {
+      ...StatGroup2021
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021Remote
+    }
+    avg {
+      ...StatGroup2021Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2022 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2022
+    }
+    avg {
+      ...StatGroup2022
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2023 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2023
+    }
+    avg {
+      ...StatGroup2023
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2024 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2024
+    }
+    avg {
+      ...StatGroup2024
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2025 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2025
+    }
+    avg {
+      ...StatGroup2025
+    }
+    max {
+      totalPointsNp
+    }
+  }
   ... on TeamEventStats2026 {
     rank
     rp
@@ -1303,7 +3260,64 @@ export const EventTeamStatsDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment StatGroup2026 on TeamEventStats2026Group {
+    fragment StatGroup2019 on TeamEventStats2019Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020 on TeamEventStats2020TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021 on TeamEventStats2021TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2022 on TeamEventStats2022Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2023 on TeamEventStats2023Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2024 on TeamEventStats2024Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+}
+fragment StatGroup2025 on TeamEventStats2025Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment StatGroup2026 on TeamEventStats2026Group {
   totalPointsNp
   autoPoints
   dcPoints
@@ -1314,6 +3328,173 @@ export const EventTeamStatsDocument = new TypedDocumentString(`
 }
 fragment TeamStats on TeamEventStats {
   __typename
+  ... on TeamEventStats2019 {
+    rank
+    rp
+    tb1
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2019
+    }
+    avg {
+      ...StatGroup2019
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020
+    }
+    avg {
+      ...StatGroup2020
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020Remote
+    }
+    avg {
+      ...StatGroup2020Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021
+    }
+    avg {
+      ...StatGroup2021
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021Remote
+    }
+    avg {
+      ...StatGroup2021Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2022 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2022
+    }
+    avg {
+      ...StatGroup2022
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2023 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2023
+    }
+    avg {
+      ...StatGroup2023
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2024 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2024
+    }
+    avg {
+      ...StatGroup2024
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2025 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2025
+    }
+    avg {
+      ...StatGroup2025
+    }
+    max {
+      totalPointsNp
+    }
+  }
   ... on TeamEventStats2026 {
     rank
     rp
@@ -1381,7 +3562,174 @@ export const IngestEventDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment Alliance2026 on MatchScores2026Alliance {
+    fragment Alliance2019 on MatchScores2019Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoRepositioningPoints
+  autoDeliveryPoints
+  autoPlacementPoints
+  dcDeliveryPoints
+  dcPlacementPoints
+  skyscraperBonusPoints
+  cappingPoints
+  egParkPoints
+  egFoundationMovedPoints
+}
+fragment Alliance2020 on MatchScores2020Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoTowerPoints
+  autoWobblePoints
+  autoPowershotPoints
+  egWobblePoints
+  egPowershotPoints
+  egWobbleRingPoints
+}
+fragment Alliance2021 on MatchScores2021Alliance {
+  totalPoints
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+  autoCarouselPoints
+  autoNavPoints
+  autoFreightPoints
+  autoBonusPoints
+  dcAllianceHubPoints
+  dcSharedHubPoints
+  dcStoragePoints
+  egDuckPoints
+  allianceBalancedPoints
+  sharedUnbalancedPoints
+  egParkPoints
+  cappingPoints
+}
+fragment Alliance2022 on MatchScores2022Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  autoConePoints
+  egNavPoints
+  ownershipPoints
+  circuitPoints
+}
+fragment Alliance2023 on MatchScores2023Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  egPoints
+  autoNavPoints
+  purplePoints
+  yellowPoints
+  autoPixelPoints
+  mosaicPoints
+  setLinePoints
+  dronePoints
+  egNavPoints
+}
+fragment Alliance2024 on MatchScores2024Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoParkPoints
+  autoSamplePoints
+  autoSpecimenPoints
+  dcSamplePoints
+  dcSpecimenPoints
+  dcParkPoints
+}
+fragment Alliance2025 on MatchScores2025Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  dcPoints
+  autoLeavePoints
+  autoArtifactPoints
+  autoPatternPoints
+  dcArtifactPoints
+  dcPatternPoints
+  dcDepotPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment StatGroup2019 on TeamEventStats2019Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020 on TeamEventStats2020TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2020Remote on TeamEventStats2020RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021 on TeamEventStats2021TradGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2021Remote on TeamEventStats2021RemoteGroup {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2022 on TeamEventStats2022Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2023 on TeamEventStats2023Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  egPoints
+}
+fragment StatGroup2024 on TeamEventStats2024Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+}
+fragment StatGroup2025 on TeamEventStats2025Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcBasePoints
+  movementRp
+  goalRp
+  patternRp
+}
+fragment Alliance2026 on MatchScores2026Alliance {
   totalPoints
   totalPointsNp
   penaltyPointsByOpp
@@ -1412,6 +3760,173 @@ fragment StatGroup2026 on TeamEventStats2026Group {
 }
 fragment TeamStats on TeamEventStats {
   __typename
+  ... on TeamEventStats2019 {
+    rank
+    rp
+    tb1
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2019
+    }
+    avg {
+      ...StatGroup2019
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020
+    }
+    avg {
+      ...StatGroup2020
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2020Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2020Remote
+    }
+    avg {
+      ...StatGroup2020Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Trad {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021
+    }
+    avg {
+      ...StatGroup2021
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2021Remote {
+    rank
+    rp
+    tb1
+    tb2
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2021Remote
+    }
+    avg {
+      ...StatGroup2021Remote
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2022 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2022
+    }
+    avg {
+      ...StatGroup2022
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2023 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2023
+    }
+    avg {
+      ...StatGroup2023
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2024 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2024
+    }
+    avg {
+      ...StatGroup2024
+    }
+    max {
+      totalPointsNp
+    }
+  }
+  ... on TeamEventStats2025 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2025
+    }
+    avg {
+      ...StatGroup2025
+    }
+    max {
+      totalPointsNp
+    }
+  }
   ... on TeamEventStats2026 {
     rank
     rp
@@ -1454,6 +3969,62 @@ fragment MatchFields on Match {
   }
   scores {
     __typename
+    ... on MatchScores2019 {
+      red {
+        ...Alliance2019
+      }
+      blue {
+        ...Alliance2019
+      }
+    }
+    ... on MatchScores2020Trad {
+      red {
+        ...Alliance2020
+      }
+      blue {
+        ...Alliance2020
+      }
+    }
+    ... on MatchScores2021Trad {
+      red {
+        ...Alliance2021
+      }
+      blue {
+        ...Alliance2021
+      }
+    }
+    ... on MatchScores2022 {
+      red {
+        ...Alliance2022
+      }
+      blue {
+        ...Alliance2022
+      }
+    }
+    ... on MatchScores2023 {
+      red {
+        ...Alliance2023
+      }
+      blue {
+        ...Alliance2023
+      }
+    }
+    ... on MatchScores2024 {
+      red {
+        ...Alliance2024
+      }
+      blue {
+        ...Alliance2024
+      }
+    }
+    ... on MatchScores2025 {
+      red {
+        ...Alliance2025
+      }
+      blue {
+        ...Alliance2025
+      }
+    }
     ... on MatchScores2026 {
       red {
         ...Alliance2026

@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { query } from '#lib/api/client.ts';
 	import { SeasonEventsQuery } from '#lib/api/queries.ts';
 	import { dateRange, place } from '#lib/format.ts';
 	import { searchEvents } from '#lib/search/events.ts';
-	import { CURRENT_SEASON } from '#lib/seasons/index.ts';
 	import Icon from './Icon.svelte';
 
 	let { onpick, class: cls = '' }: { onpick: (code: string) => void; class?: string } = $props();
@@ -21,8 +21,8 @@
 
 	// Same cache entry as the Events page search.
 	const all = createQuery(() => ({
-		queryKey: ['seasonEvents', CURRENT_SEASON],
-		queryFn: ({ signal }) => query(SeasonEventsQuery, { season: CURRENT_SEASON }, signal),
+		queryKey: ['seasonEvents', activeSeason.current],
+		queryFn: ({ signal }) => query(SeasonEventsQuery, { season: activeSeason.current }, signal),
 		enabled: debounced.length > 0,
 		staleTime: 30 * 60_000
 	}));

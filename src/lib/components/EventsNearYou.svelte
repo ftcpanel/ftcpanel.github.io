@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { query } from '#lib/api/client.ts';
 	import { MyTeamQuery, SeasonEventsQuery } from '#lib/api/queries.ts';
 	import { stateName } from '#lib/search/events.ts';
-	import { CURRENT_SEASON } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 	import EventCard from './EventCard.svelte';
 	import Icon from './Icon.svelte';
@@ -21,13 +21,13 @@
 	}
 
 	const all = createQuery(() => ({
-		queryKey: ['seasonEvents', CURRENT_SEASON],
-		queryFn: ({ signal }) => query(SeasonEventsQuery, { season: CURRENT_SEASON }, signal),
+		queryKey: ['seasonEvents', activeSeason.current],
+		queryFn: ({ signal }) => query(SeasonEventsQuery, { season: activeSeason.current }, signal),
 		staleTime: 30 * 60_000
 	}));
 	const team = createQuery(() => ({
-		queryKey: ['team', myTeam.current?.number, CURRENT_SEASON],
-		queryFn: ({ signal }) => query(MyTeamQuery, { number: myTeam.current!.number, season: CURRENT_SEASON }, signal),
+		queryKey: ['team', myTeam.current?.number, activeSeason.current],
+		queryFn: ({ signal }) => query(MyTeamQuery, { number: myTeam.current!.number, season: activeSeason.current }, signal),
 		enabled: myTeam.current !== null
 	}));
 

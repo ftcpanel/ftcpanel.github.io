@@ -10,7 +10,10 @@
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import LoadingTerminal from '#lib/components/LoadingTerminal.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import { seasonLabel } from '#lib/model/advancement.ts';
+	import { CURRENT_SEASON, seasonInfo } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
+	import { activeSeason } from '#lib/stores/season.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -50,6 +53,15 @@
 	<div class="relative min-h-dvh overflow-x-clip">
 		<div class="relative min-h-dvh lg:pl-[17rem]">
 			<main class="relative isolate min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
+				{#if activeSeason.isPast && !path.startsWith('/events/')}
+					<!-- Past season picked in settings: say so on every page, with a way back. Event pages carry their season in the URL. -->
+					<div class="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] lg:px-10 lg:pt-6" role="status">
+						<p class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-accent-soft px-4 py-2.5 text-sm text-accent">
+							<span>viewing <strong class="font-semibold">{seasonLabel(activeSeason.current)} · {seasonInfo(activeSeason.current).name}</strong></span>
+							<button type="button" class="font-medium underline underline-offset-2" onclick={() => activeSeason.set(CURRENT_SEASON)}>back to this season</button>
+						</p>
+					</div>
+				{/if}
 				{@render children()}
 				{#if !path.startsWith('/stats')}
 					<!-- Phones / tablets: the rail's stats link, at the end of every page. -->
