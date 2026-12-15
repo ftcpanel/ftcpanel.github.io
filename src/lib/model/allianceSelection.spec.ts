@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { phi } from './matchup.ts';
-import { allianceCount, bestOf3, draft, planPicks, titleOdds, type DraftInput } from './allianceSelection.ts';
+import { allianceCount, bestOf3, draft, planPicks, replayLive, titleOdds, type DraftInput } from './allianceSelection.ts';
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -107,5 +107,46 @@ describe('planPicks', () => {
 		expect(plan.options.some((o) => o.team === 1 || o.team === 2)).toBe(false);
 		expect(plan.options.find((o) => o.team === 4)!.goneTo).toBe(2);
 		expect(plan.options.find((o) => o.goneTo === null)!.team).toBe(6);
+	});
+});
+
+describe('live selection', () => {
+	const strength: Record<number, number> = { 1: 30, 2: 28, 3: 26, 4: 25, 5: 40, 6: 10, 7: 9, 8: 8, 9: 7, 10: 6, 11: 5, 12: 4 };
+	const order = Object.keys(strength).map(Number);
+	const wp = (r: number[], b: number[]) => phi((sum(r.map((t) => strength[t])) - sum(b.map((t) => strength[t]))) / 15);
+
+	it('replays picks with lead promotion and drops invalid actions', () => {
+		const s = replayLive(order, 4, [
+			{ kind: 'decline', team: 5 },
+			{ kind: 'pick', team: 5 }, // declined: can't be picked
+			{ kind: 'pick', team: 2 }, // lead 1 takes lead 2, so 3 leads alliance 2
+			{ kind: 'pick', team: 1 } // already on an alliance
+		]);
+		expect(s.formed).toEqual([[1, 2]]);
+		expect(s.declined).toEqual(new Set([5]));
+		expect(s.actions).toHaveLength(2);
+		expect(s.onClock).toBe(3);
+		expect(s.pickable).not.toContain(5);
+	});
+
+	it('re-ranks with locked picks and declines', () => {
+		// Lead 1 picked 4 for real and 5 declined: 5 can't be our partner, and lead 2 is projected to take 6.
+		const plan = planPicks(
+			{ order, strength: (t) => strength[t], count: 4, me: 3, seed: null, locked: [4], declined: new Set([5]) },
+			wp
+		)!;
+		expect(plan.mySeed).toBe(3);
+		expect(plan.ahead[0]).toEqual([1, 4]);
+		expect(plan.options.some((o) => o.team === 5 || o.team === 4)).toBe(false);
+		expect(plan.options[0].team).toBe(6);
+		expect(plan.options[0].goneTo).toBe(2);
+	});
+
+	it('reports our alliance once our pick is in', () => {
+		const plan = planPicks({ order, strength: (t) => strength[t], count: 4, me: 3, seed: null, locked: [5, 4, 6] }, wp)!;
+		expect(plan.done).toBe(true);
+		expect(plan.options).toEqual([]);
+		expect(plan.projected[2]).toEqual([3, 6]);
+		expect(plan.odds).toBeGreaterThan(0);
 	});
 });

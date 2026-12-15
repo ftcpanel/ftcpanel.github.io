@@ -94,40 +94,48 @@ export interface DraftInput {
 	/** How strong a team is; other leads take the strongest team left. */
 	strength: (team: number) => number;
 	count: number;
-	/** Our team. */
-	me: number;
+	/** Our team; null projects selection without protecting anyone (the live board). */
+	me: number | null;
 	/** Seed to put our team at; null = wherever the draft promotes it, else the last seed. */
 	seed: number | null;
+	/** Picks already made in the room, in selection order (alliance 1's partner first). */
+	locked?: readonly number[];
+	/** Teams that declined an invitation: they can still lead an alliance but can't be picked (T702). */
+	declined?: ReadonlySet<number>;
 }
 
 export interface Draft {
 	/** Alliances by seed, lead first. */
 	alliances: number[][];
-	/** Our seed, 1-based. */
+	/** Our seed, 1-based; 0 when we don't lead (or `me` is null). */
 	mySeed: number;
 	/** False when our team only leads because it was forced into the last seed. */
 	naturalLead: boolean;
 }
 
+const strongest = (pool: number[], strength: (t: number) => number) =>
+	pool.reduce<number | undefined>((best, t) => (best === undefined || strength(t) > strength(best) ? t : best), undefined);
+
 /**
- * Runs selection. Our team is never invited by another lead (we're planning its pick), and
- * `myPick` is skipped by everyone else until our turn. Returns null when `myPick` ends up leading an
- * alliance before our turn, so it can't be our partner.
+ * Runs selection. Locked picks are applied as made; everyone else takes the strongest team left.
+ * Our team is never invited by another lead (we're planning its pick), and `myPick` is skipped by
+ * everyone else until our turn. Returns null when `myPick` ends up leading an alliance before our
+ * turn, so it can't be our partner.
  */
 export function draft(input: DraftInput, myPick: number | null): Draft | null {
-	const { order, strength, count, me, seed } = input;
+	const { order, strength, count, me, seed, locked = [], declined = new Set<number>() } = input;
 	const left = order.filter((t) => t !== me);
 	const take = (t: number) => left.splice(left.indexOf(t), 1);
 	const alliances: number[][] = [];
 	let mySeed = 0;
 	let naturalLead = true;
-	const myRank = order.indexOf(me);
+	const myRank = me === null ? -1 : order.indexOf(me);
 	for (let i = 0; i < count; i++) {
 		let lead: number | undefined;
-		const forced = seed !== null ? i === seed - 1 : false;
 		// Without a fixed seed we lead once nobody ranked above us is left unselected.
-		const ourTurn = seed !== null ? forced : !mySeed && (left.length === 0 || order.indexOf(left[0]) > myRank);
-		if (ourTurn || (!mySeed && seed === null && i === count - 1)) {
+		const ourTurn =
+			me !== null && !mySeed && (seed !== null ? i === seed - 1 : left.length === 0 || order.indexOf(left[0]) > myRank);
+		if (me !== null && (ourTurn || (!mySeed && seed === null && i === count - 1))) {
 			if (!ourTurn) naturalLead = false;
 			// Forced in ahead of the team that would lead here: that team leads, so it isn't pickable.
 			if (myPick !== null && left[0] === myPick && order.indexOf(myPick) < myRank) return null;
@@ -140,11 +148,9 @@ export function draft(input: DraftInput, myPick: number | null): Draft | null {
 			take(lead);
 		}
 		let partner: number | undefined;
-		if (lead === me && myPick !== null) partner = myPick;
-		else {
-			const pool = left.filter((t) => mySeed || t !== myPick);
-			partner = pool.reduce<number | undefined>((best, t) => (best === undefined || strength(t) > strength(best) ? t : best), undefined);
-		}
+		if (i < locked.length) partner = locked[i];
+		else if (lead === me && myPick !== null) partner = myPick;
+		else partner = strongest(left.filter((t) => !declined.has(t) && (mySeed || t !== myPick)), strength);
 		if (partner !== undefined && left.includes(partner)) take(partner);
 		alliances.push(partner === undefined ? [lead] : [lead, partner]);
 	}
@@ -165,27 +171,92 @@ export interface PickPlan {
 	mySeed: number;
 	naturalLead: boolean;
 	count: number;
-	/** Candidates, best title odds first. Leads ahead of us are left out. */
+	/** Candidates, best title odds first. Leads ahead of us, picked and declined teams are left out. */
 	options: PickOption[];
-	/** Leads (and their projected partners) picking before us. */
+	/** Leads (and their actual or projected partners) picking before us. */
 	ahead: number[][];
+	/** Our pick is already locked in: `options` is empty and `odds` is our alliance's title odds. */
+	done: boolean;
+	/** Projected alliances, by seed, with everyone picking greedily from here. */
+	projected: number[][];
+	/** Our title odds in `projected`. */
+	odds: number;
 }
 
 export function planPicks(input: DraftInput, winProb: TeamsWinProb): PickPlan | null {
 	const greedy = draft(input, null);
-	if (!greedy || greedy.alliances.length < input.count) return null;
-	const before = greedy.alliances.slice(0, greedy.mySeed - 1);
-	const goneTo = new Map<number, number>();
-	before.forEach((a, i) => a.slice(1).forEach((t) => goneTo.set(t, i + 1)));
+	if (!greedy || greedy.alliances.length < input.count || !greedy.mySeed) return null;
+	const locked = input.locked ?? [];
+	const plan = {
+		mySeed: greedy.mySeed,
+		naturalLead: greedy.naturalLead,
+		count: input.count,
+		ahead: greedy.alliances.slice(0, greedy.mySeed - 1),
+		projected: greedy.alliances,
+		odds: titleOdds(greedy.alliances, winProb)[greedy.mySeed - 1]
+	};
+	if (greedy.mySeed <= locked.length) return { ...plan, options: [], done: true };
 
+	const goneTo = new Map<number, number>();
+	plan.ahead.forEach((a, i) => {
+		if (i >= locked.length) a.slice(1).forEach((t) => goneTo.set(t, i + 1));
+	});
+	const out = new Set([...locked, ...(input.declined ?? [])]);
 	const options: PickOption[] = [];
 	for (const team of input.order) {
-		if (team === input.me) continue;
+		if (team === input.me || out.has(team)) continue;
 		const d = draft(input, team);
 		if (!d || d.alliances.length < input.count) continue;
 		const odds = titleOdds(d.alliances, winProb)[d.mySeed - 1];
 		options.push({ team, odds, alliances: d.alliances, goneTo: goneTo.get(team) ?? null });
 	}
 	options.sort((a, b) => b.odds - a.odds || a.team - b.team);
-	return { mySeed: greedy.mySeed, naturalLead: greedy.naturalLead, count: input.count, options, ahead: before };
+	return { ...plan, options, done: false };
+}
+
+/** A live-selection action: a pick for the alliance on the clock, or a declined invitation. */
+export type LiveAction = { kind: 'pick' | 'decline'; team: number };
+
+export interface LiveState {
+	/** Valid picks, in selection order. */
+	locked: number[];
+	declined: Set<number>;
+	/** Actions that applied (invalid ones from an edited link are dropped). */
+	actions: LiveAction[];
+	/** Actual alliances so far (lead plus pick); the next one is on the clock. */
+	formed: number[][];
+	/** Lead of the alliance on the clock; null once every alliance is formed. */
+	onClock: number | null;
+	/** Teams that can still be invited by the lead on the clock. */
+	pickable: number[];
+}
+
+/**
+ * Replays the room: leads are the highest-ranked unselected teams (with promotion when a lead is
+ * picked), picks and declines apply in order.
+ */
+export function replayLive(order: number[], count: number, actions: readonly LiveAction[]): LiveState {
+	const locked: number[] = [];
+	const declined = new Set<number>();
+	const applied: LiveAction[] = [];
+	const left = [...order];
+	const formed: number[][] = [];
+	const clock = () => (formed.length < count ? (left[0] ?? null) : null);
+	const pickable = () => left.slice(1).filter((t) => !declined.has(t));
+	for (const a of actions) {
+		const lead = clock();
+		if (lead === null) break;
+		if (!pickable().includes(a.team)) continue;
+		applied.push(a);
+		if (a.kind === 'decline') {
+			declined.add(a.team);
+			continue;
+		}
+		locked.push(a.team);
+		left.splice(left.indexOf(lead), 1);
+		left.splice(left.indexOf(a.team), 1);
+		formed.push([lead, a.team]);
+	}
+	const onClock = clock();
+	return { locked, declined, actions: applied, formed, onClock, pickable: onClock === null ? [] : pickable() };
 }
