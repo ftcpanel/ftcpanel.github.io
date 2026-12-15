@@ -64,6 +64,10 @@ describe('SQLite store and load', () => {
 		expect(files['weekly.json'][0]).toMatchObject({ week: '2026-11-02', matches: 2, events: 1 });
 		expect(files['margins.json']).toMatchObject({ matches: 2, redWins: 1, blueWins: 1 });
 		expect(files['record-timelines.json'].matches.total.map((s: { value: number }) => s.value)).toEqual([100, 120]);
+		// Drill-down rows: one per match, [event, match, date, red, blue, redTotal, blueTotal].
+		expect(files['margin-matches.json'].rows).toContainEqual(['E1', 'Q2', '2026-11-07', [1], [3, 4], 60, 120]);
+		expect(files['margin-matches.json'].events).toEqual({ E1: 'Event One' });
+		expect(files['margins.json'].max).toBe(60);
 	});
 });
 

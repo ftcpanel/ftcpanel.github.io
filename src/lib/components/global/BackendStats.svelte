@@ -23,25 +23,25 @@
 
 	const tiles = $derived(
 		[
-			{ label: 'Updated', value: ago(meta.generatedAt), sub: at(meta.generatedAt) },
-			{ label: 'Last run took', value: runMs ? formatMs(runMs) : '–', sub: run.fetchMs != null ? `${formatMs(run.fetchMs)} fetching · ${formatMs(run.computeMs ?? 0)} computing` : null },
-			{ label: 'New matches last run', value: run.newMatches != null ? n(run.newMatches) : '–', sub: `${run.eventsRefreshed} events refreshed · ${run.requests} requests` },
-			{ label: 'Matches this season', value: n(meta.matches), sub: b?.ftcScout ? `${coverage ? `${Math.min(100, Math.round(coverage * 100))}% of ` : ''}FTC Scout's ${n(b.ftcScout.matchesPlayed)}, which include scrimmages and remote events` : `${n(meta.events)} events · ${n(meta.teams)} teams` },
-			{ label: 'Matches in database', value: b ? n(b.matchesInDb) : '–', sub: 'all seasons' },
-			{ label: 'Database size', value: b?.dbBytes != null ? formatBytes(b.dbBytes) : '–', sub: 'SQLite' },
-			{ label: 'Stats exported', value: b ? formatBytes(b.exportBytes) : '–', sub: b ? `${n(b.exportFiles)} JSON files` : null },
-			{ label: 'Runs in the last 24 h', value: day ? n(day.runs) : '–', sub: day ? `${day.failed} failed · ${n(day.newMatches)} matches added` : null },
-			{ label: 'Requests to FTC Scout (24 h)', value: day ? n(day.requests) : '–', sub: day?.avgRunMs != null ? `avg run ${formatMs(day.avgRunMs)}` : null },
-			{ label: 'Last full refresh', value: day?.lastFullRunAt ? ago(day.lastFullRunAt) : '–', sub: day?.trackingSince ? `tracking since ${at(day.trackingSince)}` : null }
+			{ label: 'updated', value: ago(meta.generatedAt), sub: at(meta.generatedAt) },
+			{ label: 'last run took', value: runMs ? formatMs(runMs) : '–', sub: run.fetchMs != null ? `${formatMs(run.fetchMs)} fetching · ${formatMs(run.computeMs ?? 0)} computing` : null },
+			{ label: 'new matches last run', value: run.newMatches != null ? n(run.newMatches) : '–', sub: `${run.eventsRefreshed} events refreshed · ${run.requests} requests` },
+			{ label: 'matches this season', value: n(meta.matches), sub: b?.ftcScout ? `${coverage ? `${Math.min(100, Math.round(coverage * 100))}% of ` : ''}FTC Scout's ${n(b.ftcScout.matchesPlayed)}, which include scrimmages and remote events` : `${n(meta.events)} events · ${n(meta.teams)} teams` },
+			{ label: 'matches in database', value: b ? n(b.matchesInDb) : '–', sub: 'all seasons' },
+			{ label: 'database size', value: b?.dbBytes != null ? formatBytes(b.dbBytes) : '–', sub: 'SQLite' },
+			{ label: 'stats exported', value: b ? formatBytes(b.exportBytes) : '–', sub: b ? `${n(b.exportFiles)} JSON files` : null },
+			{ label: 'runs in the last 24 h', value: day ? n(day.runs) : '–', sub: day ? `${day.failed} failed · ${n(day.newMatches)} matches added` : null },
+			{ label: 'requests to FTC Scout (24 h)', value: day ? n(day.requests) : '–', sub: day?.avgRunMs != null ? `avg run ${formatMs(day.avgRunMs)}` : null },
+			{ label: 'last full refresh', value: day?.lastFullRunAt ? ago(day.lastFullRunAt) : '–', sub: day?.trackingSince ? `tracking since ${at(day.trackingSince)}` : null }
 		]
 	);
 </script>
 
 <section class="card p-5 sm:p-6" aria-labelledby="backend-h">
-	<h2 id="backend-h" class="text-lg font-semibold tracking-tight">Backend stats</h2>
+	<h2 id="backend-h" class="text-lg font-semibold tracking-tight">backend stats</h2>
 	<p class="text-sm text-muted">
-		The numbers above are precomputed every 5 minutes from FTC Scout.
-		{#if !run.ok && run.error}Last run stopped early: {run.error}.{/if}
+		the numbers above are precomputed every 5 minutes from FTC Scout.
+		{#if !run.ok && run.error}last run stopped early: {run.error}.{/if}
 	</p>
 	<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
 		{#each tiles as tile (tile.label)}
