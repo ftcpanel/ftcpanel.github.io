@@ -4,6 +4,7 @@
 	import { seasonLabel } from '#lib/model/advancement.ts';
 	import { CURRENT_SEASON, SEASONS, seasonInfo } from '#lib/seasons/index.ts';
 	import { activeSeason } from '#lib/stores/season.svelte.ts';
+	import { vimMode } from '#lib/stores/vimMode.svelte.ts';
 
 	let changingTeam = $state(false);
 </script>
@@ -64,6 +65,31 @@
 				<button type="button" class="mt-2 h-10 text-sm text-muted hover:text-ink" onclick={() => (changingTeam = false)}>cancel</button>
 			{/if}
 		{/if}
+	</section>
+
+	<section class="card mt-4 p-5 sm:p-6" aria-labelledby="keys-h">
+		<div class="flex items-start justify-between gap-4">
+			<div>
+				<h2 id="keys-h" class="scroll-mt-6 text-lg font-semibold tracking-tight">vim mode</h2>
+				<p class="text-sm text-muted">
+					move around with the keyboard: <kbd class="font-mono">hjkl</kbd> to scroll, <kbd class="font-mono">gg</kbd> / <kbd class="font-mono">G</kbd> for top and
+					bottom, <kbd class="font-mono">/</kbd> to search the page. press <kbd class="font-mono">?</kbd> anywhere for the full list.
+				</p>
+			</div>
+			<label class="relative inline-flex shrink-0 cursor-pointer items-center">
+				<input
+					type="checkbox"
+					role="switch"
+					aria-labelledby="keys-h"
+					class="peer sr-only"
+					checked={vimMode.enabled}
+					onchange={(e) => vimMode.set(e.currentTarget.checked)}
+				/>
+				<span
+					class="h-7 w-12 rounded-full bg-line transition peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"
+				></span>
+			</label>
+		</div>
 	</section>
 
 	<p class="mt-6 px-1 text-xs text-muted">

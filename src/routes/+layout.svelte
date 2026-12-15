@@ -10,6 +10,7 @@
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import LoadingTerminal from '#lib/components/LoadingTerminal.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import VimKeys from '#lib/components/VimKeys.svelte';
 	import { seasonLabel } from '#lib/model/advancement.ts';
 	import { CURRENT_SEASON, seasonInfo } from '#lib/seasons/index.ts';
 	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
@@ -167,4 +168,5 @@
 		</nav>
 	</div>
 	<LoadingTerminal />
+	<VimKeys />
 </QueryClientProvider>
