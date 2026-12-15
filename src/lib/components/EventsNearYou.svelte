@@ -110,35 +110,35 @@
 	<div class="mb-3 flex flex-wrap items-end justify-between gap-3">
 		<div class="text-ink">
 			<h2 id="near-h" class="flex items-center gap-2 text-lg font-semibold tracking-tight">
-				<Icon name="pin" class="size-5" /> Near you
+				<Icon name="pin" class="size-5" /> near you
 			</h2>
 			<p class="text-sm text-ink/75">
 				{#if area}
-					{coming.length ? `${coming.length} coming up` : 'Nothing coming up'}{past.length ? ` · ${past.length} earlier this season` : ''}
+					{coming.length ? `${coming.length} coming up` : 'nothing coming up'}{past.length ? ` · ${past.length} earlier this season` : ''}
 				{:else}
-					Pick your country to see events there.
+					pick your country to see events there.
 				{/if}
 			</p>
 		</div>
 		<div class="flex min-w-0 flex-wrap gap-2">
 			<label class="relative">
-				<span class="sr-only">Country</span>
+				<span class="sr-only">country</span>
 				<select
 					class="{select} max-w-52"
 					value={area?.country ?? ''}
 					onchange={(e) => pick({ country: e.currentTarget.value, state: '' })}
 					disabled={!countries.length}
 				>
-					{#if !area}<option value="" disabled>Country</option>{/if}
+					{#if !area}<option value="" disabled>country</option>{/if}
 					{#each countries as c (c)}<option value={c}>{c}</option>{/each}
 				</select>
 				<Icon name="chevron" class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
 			</label>
 			{#if area && states.length > 1}
 				<label class="relative">
-					<span class="sr-only">State or region</span>
+					<span class="sr-only">state or region</span>
 					<select class="{select} max-w-56" value={area.state} onchange={(e) => pick({ country: area.country, state: e.currentTarget.value })}>
-						<option value="">All of {area.country}</option>
+						<option value="">all of {area.country}</option>
 						{#each states as s (s.code)}<option value={s.code}>{s.label}</option>{/each}
 					</select>
 					<Icon name="chevron" class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
@@ -152,24 +152,24 @@
 			{#each { length: 3 } as _, i (i)}<div class="h-20 animate-pulse rounded-3xl bg-surface-2"></div>{/each}
 		</div>
 	{:else if all.isError}
-		<p class="card p-5 text-sm text-red-al">Couldn't load events: {all.error.message}</p>
+		<p class="card p-5 text-sm text-red-al">couldn't load events: {all.error.message}</p>
 	{:else if area}
 		<div class="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
 			{#each showAll ? coming : coming.slice(0, PREVIEW) as event (event.code)}
 				<EventCard {event} />
 			{:else}
-				<p class="card p-5 text-sm text-muted md:col-span-2 xl:col-span-3">No more events this season in this area.</p>
+				<p class="card p-5 text-sm text-muted md:col-span-2 xl:col-span-3">no more events this season in this area.</p>
 			{/each}
 		</div>
 		<div class="mt-3 flex flex-wrap gap-x-5">
 			{#if !showAll && coming.length > PREVIEW}
 				<button type="button" class="h-10 text-sm font-medium text-accent" onclick={() => (showAll = true)}>
-					Show all {coming.length} coming up
+					show all {coming.length} coming up
 				</button>
 			{/if}
 			{#if past.length}
 				<button type="button" class="h-10 text-sm font-medium text-accent" onclick={() => (showPast = !showPast)}>
-					{showPast ? 'Hide' : 'Show'} {past.length} earlier this season
+					{showPast ? 'hide' : 'show'} {past.length} earlier this season
 				</button>
 			{/if}
 		</div>

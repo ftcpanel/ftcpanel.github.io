@@ -30,14 +30,14 @@
 	<span class="inline-block size-2.5 shrink-0 rounded-full" style:background={slotColor(slots.get(team) ?? 0)}></span>
 {/snippet}
 
-<section class="card p-5 sm:p-6" aria-label="Head to head">
-	<h2 class="text-lg font-semibold tracking-tight">Head to head</h2>
-	<p class="mb-4 text-sm text-muted">Matches this season where {teamCount > 2 ? 'any two of these teams' : 'these teams'} shared the field</p>
+<section class="card p-5 sm:p-6" aria-label="head to head">
+	<h2 class="text-lg font-semibold tracking-tight">head to head</h2>
+	<p class="mb-4 text-sm text-muted">matches this season where {teamCount > 2 ? 'any two of these teams' : 'these teams'} shared the field</p>
 
 	{#if pending}
 		<div class="h-32 animate-pulse rounded-2xl bg-surface-2"></div>
 	{:else if pairs.length === 0}
-		<p class="rounded-2xl bg-surface-2 p-6 text-center text-sm text-muted">These teams haven't met this season.</p>
+		<p class="rounded-2xl bg-surface-2 p-6 text-center text-sm text-muted">these teams haven't met this season.</p>
 	{:else}
 		<div class="grid grid-cols-1 gap-x-8 gap-y-6 {pairs.length > 1 ? 'xl:grid-cols-2' : ''}">
 			{#each pairs as pair (`${pair.a}-${pair.b}`)}
@@ -52,12 +52,12 @@
 					</h3>
 					<div class="grid grid-cols-2 gap-2.5">
 						<div class="rounded-2xl bg-surface-2 p-4">
-							<p class="text-xs text-muted">With each other</p>
+							<p class="text-xs text-muted">with each other</p>
 							<p class="mt-1 font-display text-3xl leading-none">{record(pair.together)}</p>
 							<p class="mt-1 text-xs text-muted">W-L-T on the same alliance</p>
 						</div>
 						<div class="rounded-2xl bg-surface-2 p-4">
-							<p class="text-xs text-muted">Against each other</p>
+							<p class="text-xs text-muted">against each other</p>
 							<p class="mt-1 font-display text-3xl leading-none">
 								{pair.against.aWins}-{pair.against.bWins}{#if pair.against.ties}-{pair.against.ties}{/if}
 							</p>
@@ -67,7 +67,7 @@
 						</div>
 					</div>
 
-					<ul class="mt-2.5 divide-y divide-line" aria-label="Matches, newest first">
+					<ul class="mt-2.5 divide-y divide-line" aria-label="matches, newest first">
 						{#each expanded[key] ? newest : newest.slice(0, SHOWN) as m (`${m.eventCode}:${m.match.id}`)}
 							{@const together = m.aSide === m.bSide}
 							{@const red = m.match.red.score?.total}
@@ -86,14 +86,14 @@
 											<span class="block">
 												<span class="font-semibold {sideText[m.aSide]}">{pair.a} + {pair.b}</span>
 											</span>
-											<span class="block text-xs text-muted">Same alliance</span>
+											<span class="block text-xs text-muted">same alliance</span>
 										{:else}
 											<span class="block">
 												<span class="font-semibold {sideText[m.aSide]}">{pair.a}</span>
 												<span class="text-muted">vs</span>
 												<span class="font-semibold {sideText[m.bSide]}">{pair.b}</span>
 											</span>
-											<span class="block text-xs text-muted">Opponents</span>
+											<span class="block text-xs text-muted">opponents</span>
 										{/if}
 									</span>
 									<span class="shrink-0 text-right">
@@ -105,15 +105,15 @@
 											</span>
 											<span class="block text-xs font-medium">
 												{#if m.match.winner === 'tie'}
-													<span class="text-muted">Tie</span>
+													<span class="text-muted">tie</span>
 												{:else if together}
-													<span class={m.match.winner === m.aSide ? 'text-live' : 'text-warn'}>{m.match.winner === m.aSide ? 'Won' : 'Lost'}</span>
+													<span class={m.match.winner === m.aSide ? 'text-live' : 'text-warn'}>{m.match.winner === m.aSide ? 'won' : 'lost'}</span>
 												{:else}
 													<span class="text-muted">{m.match.winner === m.aSide ? pair.a : pair.b} won</span>
 												{/if}
 											</span>
 										{:else}
-											<span class="text-xs text-muted">Not played</span>
+											<span class="text-xs text-muted">not played</span>
 										{/if}
 									</span>
 									<Icon name="chevron" class="size-4 shrink-0 -rotate-90 text-muted" />
@@ -123,7 +123,7 @@
 					</ul>
 					{#if newest.length > SHOWN}
 						<button type="button" class="mt-1 h-10 text-sm font-medium text-accent" onclick={() => (expanded[key] = !expanded[key])}>
-							{expanded[key] ? 'Show fewer' : `Show all ${newest.length} matches`}
+							{expanded[key] ? 'show fewer' : `Show all ${newest.length} matches`}
 						</button>
 					{/if}
 				</div>

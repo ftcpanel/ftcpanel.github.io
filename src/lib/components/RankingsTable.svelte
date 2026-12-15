@@ -24,9 +24,9 @@
 	const LOWER_IS_BETTER = new Set<SortKey>(['rank', 'team', 'dpr', 'adjDpr']);
 
 	const ratingColumns: { key: RatingKey; label: string; title: string }[] = [
-		{ key: 'dpr', label: 'DPR', title: 'Defensive power rating: estimated opponent points allowed (no penalties). Lower is better.' },
-		{ key: 'adjDpr', label: 'Adj DPR', title: 'Opponent points allowed beyond what their OPR predicts. Negative is better.' },
-		{ key: 'ccwm', label: 'CCWM', title: 'Calculated contribution to winning margin (no penalties).' }
+		{ key: 'dpr', label: 'DPR', title: 'defensive power rating: estimated opponent points allowed (no penalties). lower is better.' },
+		{ key: 'adjDpr', label: 'adj DPR', title: 'opponent points allowed beyond what their OPR predicts. negative is better.' },
+		{ key: 'ccwm', label: 'CCWM', title: 'calculated contribution to winning margin (no penalties).' }
 	];
 	let sortKey = $state<SortKey>('rank');
 	let desc = $state(false);
@@ -61,14 +61,14 @@
 	}
 
 	const columns: { key: SortKey; label: string; title: string }[] = $derived([
-		{ key: 'rs', label: 'RS', title: 'Ranking score' },
+		{ key: 'rs', label: 'RS', title: 'ranking score' },
 		...season.components.map((c) => ({
 			key: `opr.${c.key}` as SortKey,
 			label: c.short,
 			title: `${c.label} OPR`
 		})),
-		{ key: 'avgNp', label: 'Avg', title: 'Average alliance score (no penalties)' },
-		{ key: 'maxNp', label: 'High', title: 'Highest alliance score (no penalties)' }
+		{ key: 'avgNp', label: 'avg', title: 'average alliance score (no penalties)' },
+		{ key: 'maxNp', label: 'high', title: 'highest alliance score (no penalties)' }
 	]);
 
 	let expanded = $state<number | null>(null);
@@ -100,24 +100,24 @@
 {/snippet}
 
 {#if rows.length === 0}
-	<p class="card p-8 text-center text-sm text-muted">No teams registered yet.</p>
+	<p class="card p-8 text-center text-sm text-muted">no teams registered yet.</p>
 {:else}
 	<!-- md+: full sortable table -->
 	<div class="card hidden overflow-hidden p-2 md:block">
 		<div class="flex items-baseline justify-between px-4 pt-3 pb-1">
-			<h2 class="text-lg font-semibold tracking-tight">Rankings</h2>
+			<h2 class="text-lg font-semibold tracking-tight">rankings</h2>
 			<p class="text-xs text-muted">
-				Tap a column to sort · <a href="/stats" class="text-accent hover:underline">What these mean</a>
+				tap a column to sort · <a href="/stats" class="text-accent hover:underline">what these mean</a>
 			</p>
 		</div>
 		<div class="overflow-x-auto">
 			<table class="w-full text-sm">
 				<thead class="text-left">
 					<tr>
-						{@render sortHeader('rank', '#', 'Rank')}
-						{@render sortHeader('team', 'Team', 'Team number')}
+						{@render sortHeader('rank', '#', 'rank')}
+						{@render sortHeader('team', 'team', 'team number')}
 						<th class="px-2.5 py-2 text-xs font-medium text-muted">W-L-T</th>
-						{@render sortHeader('oprNp', 'OPR', 'Offensive power rating (no penalties)', 'right')}
+						{@render sortHeader('oprNp', 'OPR', 'offensive power rating (no penalties)', 'right')}
 						{#each ratingColumns as col (col.key)}
 							{@render sortHeader(col.key, col.label, col.title, 'right')}
 						{/each}
@@ -162,7 +162,7 @@
 	<!-- Phones: compact rows, tap for details -->
 	<ul class="card overflow-hidden p-2 md:hidden">
 		<li class="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] gap-x-2 px-3 pt-2 pb-1 text-xs font-medium text-muted">
-			<span>#</span><span>Team</span><span class="w-12 text-right">OPR</span>
+			<span>#</span><span>team</span><span class="w-12 text-right">OPR</span>
 		</li>
 		{#each sorted as r (r.team)}
 			{@const open = expanded === r.team}
@@ -177,7 +177,7 @@
 					<span class="font-display text-xl {mine ? 'text-accent' : ''}">{r.stats?.rank ?? '–'}</span>
 					<span class="min-w-0">
 						<span class="line-clamp-2 wrap-anywhere"><span class="font-semibold">{r.team}</span> {r.name}</span>
-						<span class="block text-xs text-muted">{r.stats ? `${record(r.stats)} · RS ${num(r.stats.rs, 2)}` : 'No matches yet'}</span>
+						<span class="block text-xs text-muted">{r.stats ? `${record(r.stats)} · RS ${num(r.stats.rs, 2)}` : 'no matches yet'}</span>
 					</span>
 					<span class="w-12 shrink-0 text-right">
 						<span class="block text-sm font-semibold">{num(r.stats?.oprNp)}</span>
@@ -192,9 +192,9 @@
 							{#each season.components as c (c.key)}
 								<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">{c.label}</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.opr[c.key])}</dd></div>
 							{/each}
-							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">Avg</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.avgNp)}</dd></div>
-							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">High</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.maxNp, 0)}</dd></div>
-							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">Played</dt><dd class="mt-0.5 font-display text-lg">{r.stats.played}</dd></div>
+							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">avg</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.avgNp)}</dd></div>
+							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">high</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.maxNp, 0)}</dd></div>
+							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">played</dt><dd class="mt-0.5 font-display text-lg">{r.stats.played}</dd></div>
 							{#each ratingColumns as col (col.key)}
 								<div class="rounded-2xl bg-surface p-3" title={col.title}><dt class="text-xs text-muted">{col.label}</dt><dd class="mt-0.5 font-display text-lg">{num(value(r, col.key))}</dd></div>
 							{/each}
@@ -206,7 +206,7 @@
 					<div class="flex items-center justify-between gap-3 px-3 pb-3">
 						<p class="min-w-0 px-1 text-xs break-words text-muted">{r.location}</p>
 						<a href="/teams/{r.team}" class="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-medium text-accent">
-							Team page <Icon name="arrow" class="size-3.5" />
+							team page <Icon name="arrow" class="size-3.5" />
 						</a>
 					</div>
 				{/if}

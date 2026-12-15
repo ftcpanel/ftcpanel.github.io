@@ -33,9 +33,9 @@
 		} satisfies Record<Bucket, EventSummaryFragment[]>;
 	});
 	const sections: { key: Bucket; label: string; empty: string }[] = [
-		{ key: 'live', label: 'Live now', empty: 'No events in progress right now.' },
-		{ key: 'upcoming', label: 'Upcoming', empty: 'No events in the next four weeks.' },
-		{ key: 'recent', label: 'Recent', empty: 'No events in the last two weeks.' }
+		{ key: 'live', label: 'live now', empty: 'no events in progress right now.' },
+		{ key: 'upcoming', label: 'upcoming', empty: 'no events in the next four weeks.' },
+		{ key: 'recent', label: 'recent', empty: 'no events in the last two weeks.' }
 	];
 	let tab = $state<Bucket>('live');
 </script>
@@ -47,11 +47,11 @@
 		{/each}
 	</div>
 {:else if events.isError}
-	<p class="card p-5 text-sm text-red-al">Couldn't load events: {events.error.message}</p>
+	<p class="card p-5 text-sm text-red-al">couldn't load events: {events.error.message}</p>
 {:else if compact}
 	<section>
 		<h2 class="mb-3 flex items-baseline gap-2 text-lg font-semibold tracking-tight text-ink">
-			Live now <span class="text-sm font-normal text-ink/70">{buckets.live.length}</span>
+			live now <span class="text-sm font-normal text-ink/70">{buckets.live.length}</span>
 		</h2>
 		<div class="space-y-2.5">
 			{#each buckets.live as event (event.code)}

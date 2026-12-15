@@ -51,23 +51,23 @@
 <div class="mx-auto max-w-screen-2xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	{#if !supported}
 		<p class="card p-6 text-sm">
-			Season {page.params.season} isn't supported yet. FTCPanel currently covers {seasonInfo(2026).name} (2026).
+			season {page.params.season} isn't supported yet. FTCPanel currently covers {seasonInfo(2026).name} (2026).
 		</p>
 	{:else if feed?.notFound}
 		<p class="card p-6 text-sm">
-			Event <strong>{code}</strong> wasn't found on FTC Scout.
-			<a href="/events" class="text-accent underline">Browse events</a>
+			event <strong>{code}</strong> wasn't found on FTC Scout.
+			<a href="/events" class="text-accent underline">browse events</a>
 		</p>
 	{:else if feed}
 		<!-- Page header -->
-		<section class="hero relative text-ink" aria-label="Event overview">
+		<section class="hero relative text-ink" aria-label="event overview">
 			<div class="flex items-center justify-between gap-3">
-				<a href="/events" class="chip grid size-11 place-items-center rounded-full" aria-label="Back to events">
+				<a href="/events" class="chip grid size-11 place-items-center rounded-full" aria-label="back to events">
 					<Icon name="back" class="size-5" />
 				</a>
 				{#if info?.streamUrl}
 					<a href={info.streamUrl} target="_blank" rel="noreferrer" class="chip flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium">
-						<Icon name="play" class="size-4" /> Watch
+						<Icon name="play" class="size-4" /> watch
 					</a>
 				{/if}
 			</div>
@@ -79,16 +79,16 @@
 						<h1 class="mt-1 font-display text-4xl leading-tight sm:text-5xl">{info.name}</h1>
 						<p class="mt-1 text-ink/75">{info.venue ? `${info.venue} · ` : ''}{info.place}</p>
 
-						<p class="mt-8 text-ink/80">Average alliance score</p>
+						<p class="mt-8 text-ink/80">average alliance score</p>
 						<div class="flex flex-wrap items-end gap-x-4 gap-y-2">
 							<p class="font-display text-7xl leading-none">
 								{scores.length ? num(scores.reduce((a, b) => a + b, 0) / scores.length) : '–'}<span class="ml-2 text-xl text-ink/75">pts</span>
 							</p>
 							<div class="mb-2 flex flex-wrap gap-2 text-sm font-medium">
-								<span class="chip rounded-full px-3 py-1">High {scores.length ? Math.max(...scores) : '–'}</span>
+								<span class="chip rounded-full px-3 py-1">high {scores.length ? Math.max(...scores) : '–'}</span>
 								{#if played.length}
 									<!-- Alliance accents: how often each side has won here. -->
-									<span class="chip flex items-center gap-2 rounded-full px-3 py-1" title="Matches won by each alliance">
+									<span class="chip flex items-center gap-2 rounded-full px-3 py-1" title="matches won by each alliance">
 										<span class="size-2 rounded-full bg-red-al"></span>{played.filter((m) => m.winner === 'red').length}
 										<span class="text-ink/60">vs</span>
 										<span class="size-2 rounded-full bg-blue-al"></span>{played.filter((m) => m.winner === 'blue').length}
@@ -102,7 +102,7 @@
 
 					<div class="min-w-0">
 						{#if trend.length >= 2}
-							<p class="mb-1 text-sm text-ink/80">Scoring trend</p>
+							<p class="mb-1 text-sm text-ink/80">scoring trend</p>
 							<HeroChart
 								values={trend}
 								labels={played.map((m) => m.label)}
@@ -114,7 +114,7 @@
 							href="/events/{season}/{code}/matchup"
 							class="mt-5 flex h-13 items-center justify-between rounded-full bg-white pr-2 pl-6 font-medium text-[#16161d] shadow-[0_12px_30px_-12px_rgb(0_0_0/0.4)] transition hover:-translate-y-0.5"
 						>
-							Matchup predictor
+							matchup predictor
 							<span class="grid size-9 place-items-center rounded-full bg-[#16161d] text-white">
 								<Icon name="arrow-up-right" class="size-4" />
 							</span>
@@ -129,11 +129,11 @@
 		</section>
 
 		{#if feed.error && feed.info}
-			<p class="card mt-4 px-5 py-3 text-sm text-warn">Last refresh failed: {feed.error}. Showing the last loaded data.</p>
+			<p class="card mt-4 px-5 py-3 text-sm text-warn">last refresh failed: {feed.error}. showing the last loaded data.</p>
 		{/if}
 
 		{#if feed.status === 'error' && !feed.info}
-			<p class="card mt-8 p-6 text-sm text-red-al">Couldn't load this event: {feed.error}</p>
+			<p class="card mt-8 p-6 text-sm text-red-al">couldn't load this event: {feed.error}</p>
 		{:else if info}
 			<div class="mt-8 space-y-4 lg:space-y-6">
 				{#if mine}
@@ -151,9 +151,9 @@
 					<Segmented
 						bind:value={tab}
 						options={[
-							{ value: 'rankings', label: 'Rankings' },
-							{ value: 'matches', label: 'Matches', badge: feed.fresh.size > 0 && tab !== 'matches' ? `${feed.fresh.size} new` : null },
-							...(feed.playoffs ? [{ value: 'bracket' as const, label: 'Bracket' }] : [])
+							{ value: 'rankings', label: 'rankings' },
+							{ value: 'matches', label: 'matches', badge: feed.fresh.size > 0 && tab !== 'matches' ? `${feed.fresh.size} new` : null },
+							...(feed.playoffs ? [{ value: 'bracket' as const, label: 'bracket' }] : [])
 						]}
 					/>
 				</div>
@@ -165,15 +165,15 @@
 				{/if}
 
 				<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
-					<section class={tab === 'rankings' ? '' : 'hidden lg:block'} aria-label="Rankings">
+					<section class={tab === 'rankings' ? '' : 'hidden lg:block'} aria-label="rankings">
 						<RankingsTable rows={feed.rankings} season={seasonInfo(season)} highlight={mine} ratings={feed.powerRatings} />
 					</section>
 					<!-- Desktop: one white panel; phones: cards straight on the page. -->
 					<section
 						class="{tab === 'matches' ? '' : 'hidden lg:block'} lg:card lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:p-4"
-						aria-label="Matches"
+						aria-label="matches"
 					>
-						<h2 class="mb-3 hidden px-2 pt-1 text-lg font-semibold tracking-tight lg:block">Matches</h2>
+						<h2 class="mb-3 hidden px-2 pt-1 text-lg font-semibold tracking-tight lg:block">matches</h2>
 						<MatchList
 							matches={feed.matches}
 							season={seasonInfo(season)}

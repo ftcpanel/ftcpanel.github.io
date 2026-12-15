@@ -26,15 +26,15 @@
 
 	type Scope = 'global' | 'nation' | 'region' | 'league' | 'event';
 	const scopes: { value: Scope; label: string }[] = [
-		{ value: 'global', label: 'Global' },
-		{ value: 'nation', label: 'Nation' },
-		{ value: 'region', label: 'Region' },
-		{ value: 'league', label: 'League' },
-		{ value: 'event', label: 'Event' }
+		{ value: 'global', label: 'global' },
+		{ value: 'nation', label: 'nation' },
+		{ value: 'region', label: 'region' },
+		{ value: 'league', label: 'league' },
+		{ value: 'event', label: 'event' }
 	];
 
 	// Initial state from the URL: ?scope=nation&region=KZ, ?scope=league&region=USWA&league=CU,
-	// ?scope=event&event=KZASQ1. ?team=N opens that team's card (links from a team's "Where you stand").
+	// ?scope=event&event=KZASQ1. ?team=N opens that team's card (links from a team's "where you stand").
 	const params = page.url.searchParams;
 	const choice = (list: RegionChoice[], code: string | null) => list.find((c) => c.code === code)?.code ?? null;
 	const initialScope = (scopes.find((s) => s.value === params.get('scope'))?.value ?? 'global') as Scope;
@@ -183,14 +183,14 @@
 	const rows = $derived(scope === 'event' ? eventRows : scope === 'league' ? leagueRows : boardRows);
 	const scopeName = $derived(
 		scope === 'global'
-			? 'World'
+			? 'world'
 			: scope === 'nation'
 				? regionName(nation)
 				: scope === 'region'
 					? regionName(region)
 					: scope === 'league'
-						? `${leagueBoard.data?.league.name ?? leagues.data?.find((l) => l.code === leagueCode)?.name ?? 'League'} · ${regionName(region)}`
-						: (ev?.name ?? eventCode ?? 'Event')
+						? `${leagueBoard.data?.league.name ?? leagues.data?.find((l) => l.code === leagueCode)?.name ?? 'league'} · ${regionName(region)}`
+						: (ev?.name ?? eventCode ?? 'event')
 	);
 	const list = $derived(
 		scope === 'event'
@@ -212,14 +212,14 @@
 			const row = leagueRows.find((r) => r.team === lookup);
 			return {
 				kind: 'league',
-				name: leagueBoard.data?.league.name ?? 'This league',
+				name: leagueBoard.data?.league.name ?? 'this league',
 				entry: row ? { rank: row.rank, count: leagueRows.length, eventRank: null } : null
 			};
 		}
 		const row = eventRows.find((r) => r.team === lookup);
 		return {
 			kind: 'event',
-			name: ev?.name ?? eventCode ?? 'This event',
+			name: ev?.name ?? eventCode ?? 'this event',
 			href: eventCode ? `/events/${CURRENT_SEASON}/${eventCode}` : undefined,
 			entry: row ? { rank: row.rank, count: eventRanked, eventRank: row.eventRank } : null
 		};
@@ -240,7 +240,7 @@
 		'h-12 w-full appearance-none truncate rounded-full bg-surface pr-11 pl-5 text-base text-ink shadow-[var(--card-shadow)] outline-none focus:ring-2 focus:ring-accent';
 </script>
 
-<svelte:head><title>Teams · FTCPanel</title></svelte:head>
+<svelte:head><title>teams · FTCPanel</title></svelte:head>
 
 {#snippet regionSelect(label: string, list: RegionChoice[], value: RegionOption, set: (code: RegionOption) => void)}
 	<label class="relative block w-full lg:w-72">
@@ -258,8 +258,8 @@
 	<header class="relative z-30 mb-6 flex flex-col gap-5 text-ink xl:flex-row xl:items-end xl:justify-between">
 		<div>
 			<p class="text-ink/75">{season.name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}</p>
-			<h1 class="mt-1 font-display text-5xl">Teams</h1>
-			<p class="mt-2 max-w-lg text-ink/75">Season OPR leaderboards, from the world down to one event.</p>
+			<h1 class="mt-1 font-display text-5xl">teams</h1>
+			<p class="mt-2 max-w-lg text-ink/75">season OPR leaderboards, from the world down to one event.</p>
 		</div>
 		<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
 			<TeamLookup class="sm:w-80" onpick={show} />
@@ -270,14 +270,14 @@
 						class="chip flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap sm:flex-none"
 						onclick={() => show(myTeam.current!.number)}
 					>
-						<Icon name="pin" class="size-4" /> Find me
+						<Icon name="pin" class="size-4" /> find me
 					</button>
 				{/if}
 				<a
 					href="/compare"
 					class="chip flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap sm:flex-none"
 				>
-					<Icon name="swap" class="size-4" /> Compare teams
+					<Icon name="swap" class="size-4" /> compare teams
 				</a>
 			</div>
 		</div>
@@ -299,17 +299,17 @@
 	<div class="relative z-20 mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
 		<Segmented bind:value={scope} options={scopes} class="w-full lg:w-[28rem]" />
 		{#if scope === 'nation'}
-			{@render regionSelect('Nation', NATIONS, nation, (c) => (nationPick = c))}
+			{@render regionSelect('nation', NATIONS, nation, (c) => (nationPick = c))}
 		{:else if scope === 'region'}
-			{@render regionSelect('Region', REGIONS, region, (c) => (regionPick = c))}
+			{@render regionSelect('region', REGIONS, region, (c) => (regionPick = c))}
 		{:else if scope === 'league'}
-			{@render regionSelect('Region', REGIONS, region, (c) => {
+			{@render regionSelect('region', REGIONS, region, (c) => {
 				regionPick = c;
 				leaguePick = null;
 			})}
 			{#if leagues.data?.length}
 				<label class="relative block w-full lg:w-72">
-					<span class="sr-only">League</span>
+					<span class="sr-only">league</span>
 					<select class={selectClass} value={leagueCode} onchange={(e) => (leaguePick = e.currentTarget.value)}>
 						{#each leagues.data as l (l.code)}
 							<option value={l.code}>{l.name}</option>
@@ -345,17 +345,17 @@
 			<div class="flex shrink-0 items-center justify-between gap-3">
 				<p class="text-xs text-muted">
 					{scope === 'event'
-						? 'Ranked by OPR at this event (non-penalty)'
+						? 'ranked by OPR at this event (non-penalty)'
 						: scope === 'league'
 							? "Ranked by best OPR at the league's meets and tournament (non-penalty)"
-							: 'Ranked by best event OPR (non-penalty)'}
+							: 'ranked by best event OPR (non-penalty)'}
 				</p>
 				{#if scope === 'event' && ev}
 					<a
 						href="/events/{ev.season}/{ev.code}"
 						class="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-sm font-medium whitespace-nowrap text-accent transition hover:bg-line"
 					>
-						Event page <Icon name="arrow" class="size-3.5" />
+						event page <Icon name="arrow" class="size-3.5" />
 					</a>
 				{/if}
 			</div>
@@ -363,17 +363,17 @@
 	{/snippet}
 
 	{#if scope === 'event' && eventCode === null && !resolving}
-		<p class="card p-8 text-center text-sm text-muted">Search for an event to see its teams by OPR.</p>
+		<p class="card p-8 text-center text-sm text-muted">search for an event to see its teams by OPR.</p>
 	{:else if list.error}
 		<p class="card p-5 text-sm text-red-al">
-			Couldn't load teams: {list.error.message}
+			couldn't load teams: {list.error.message}
 		</p>
 	{:else if scope === 'league' && leagues.isSuccess && leagueCode === null}
-		<p class="card p-8 text-center text-sm text-muted">No leagues in {regionName(region)} this season.</p>
+		<p class="card p-8 text-center text-sm text-muted">no leagues in {regionName(region)} this season.</p>
 	{:else if scope === 'event' && event.isSuccess && !ev}
-		<p class="card p-8 text-center text-sm text-muted">Event {eventCode} wasn't found this season.</p>
+		<p class="card p-8 text-center text-sm text-muted">event {eventCode} wasn't found this season.</p>
 	{:else if resolving || list.pending}
-		<div class="card space-y-2 p-4" aria-busy="true" aria-label="Loading teams">
+		<div class="card space-y-2 p-4" aria-busy="true" aria-label="loading teams">
 			{#each { length: 8 } as _, i (i)}
 				<div class="h-12 animate-pulse rounded-2xl bg-surface-2"></div>
 			{/each}
@@ -393,7 +393,7 @@
 						disabled={board.isFetchingNextPage}
 						onclick={() => board.fetchNextPage()}
 					>
-						{board.isFetchingNextPage ? 'Loading…' : 'Load more'}
+						{board.isFetchingNextPage ? 'loading…' : 'load more'}
 					</button>
 				{/if}
 			</div>

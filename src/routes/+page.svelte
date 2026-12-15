@@ -20,14 +20,14 @@
 			<Logo class="size-9" />
 			<span class="text-lg font-semibold tracking-tight">FTCPanel</span>
 		</div>
-		<h1 class="hidden font-display text-4xl lg:block">My Team</h1>
+		<h1 class="hidden font-display text-4xl lg:block">my team</h1>
 		{#if myTeam.current && !changing}
 			<button
 				type="button"
 				class="chip flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium"
 				onclick={() => (changing = true)}
 			>
-				<Icon name="swap" class="size-4" /> Change team
+				<Icon name="swap" class="size-4" /> change team
 			</button>
 		{/if}
 	</header>
@@ -35,9 +35,9 @@
 	{#if !myTeam.current || changing}
 		<section class="hero relative mt-10 text-ink">
 			<p class="text-ink/75">{season.name} · {CURRENT_SEASON}–{(CURRENT_SEASON + 1) % 100}</p>
-			<h2 class="mt-2 max-w-xl font-display text-4xl leading-tight sm:text-6xl">Your team's live panel</h2>
+			<h2 class="mt-2 max-w-xl font-display text-4xl leading-tight sm:text-6xl">your team's live panel</h2>
 			<p class="mt-3 mb-8 max-w-md text-ink/80">
-				Live rankings, match predictions and matchups for your team. Saved on this device only.
+				live rankings, match predictions and matchups for your team. saved on this device only.
 			</p>
 			<div class="max-w-lg">
 				<TeamPicker
@@ -50,7 +50,7 @@
 			</div>
 			{#if changing}
 				<button type="button" class="mt-4 h-10 text-sm text-ink/80 underline-offset-4 hover:underline" onclick={() => (changing = false)}>
-					Cancel
+					cancel
 				</button>
 			{/if}
 		</section>

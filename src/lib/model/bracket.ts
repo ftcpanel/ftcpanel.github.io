@@ -40,29 +40,29 @@ export const TEMPLATES: Record<4 | 6, BracketTemplate> = {
 	4: {
 		alliances: 4,
 		matches: [
-			{ series: 1, side: 'upper', column: 0, round: 'Upper round 1', red: S(1), blue: S(4) },
-			{ series: 2, side: 'upper', column: 0, round: 'Upper round 1', red: S(2), blue: S(3) },
-			{ series: 3, side: 'lower', column: 0, round: 'Lower round 1', red: L(1), blue: L(2) },
-			{ series: 4, side: 'upper', column: 1, round: 'Upper final', red: W(1), blue: W(2) },
-			{ series: 5, side: 'lower', column: 1, round: 'Lower final', red: L(4), blue: W(3) },
-			{ series: 6, side: 'final', column: 0, round: 'Final', red: W(4), blue: W(5) },
-			{ series: 7, side: 'final', column: 0, round: 'Final (if needed)', red: W(4), blue: W(5), ifNeeded: true }
+			{ series: 1, side: 'upper', column: 0, round: 'upper round 1', red: S(1), blue: S(4) },
+			{ series: 2, side: 'upper', column: 0, round: 'upper round 1', red: S(2), blue: S(3) },
+			{ series: 3, side: 'lower', column: 0, round: 'lower round 1', red: L(1), blue: L(2) },
+			{ series: 4, side: 'upper', column: 1, round: 'upper final', red: W(1), blue: W(2) },
+			{ series: 5, side: 'lower', column: 1, round: 'lower final', red: L(4), blue: W(3) },
+			{ series: 6, side: 'final', column: 0, round: 'final', red: W(4), blue: W(5) },
+			{ series: 7, side: 'final', column: 0, round: 'final (if needed)', red: W(4), blue: W(5), ifNeeded: true }
 		]
 	},
 	6: {
 		alliances: 6,
 		matches: [
-			{ series: 1, side: 'upper', column: 0, round: 'Upper round 1', red: S(4), blue: S(5) },
-			{ series: 2, side: 'upper', column: 0, round: 'Upper round 1', red: S(3), blue: S(6) },
-			{ series: 3, side: 'upper', column: 1, round: 'Upper round 2', red: S(1), blue: W(1) },
-			{ series: 4, side: 'upper', column: 1, round: 'Upper round 2', red: S(2), blue: W(2) },
-			{ series: 5, side: 'lower', column: 0, round: 'Lower round 1', red: L(3), blue: L(2) },
-			{ series: 6, side: 'lower', column: 0, round: 'Lower round 1', red: L(4), blue: L(1) },
-			{ series: 7, side: 'upper', column: 2, round: 'Upper final', red: W(3), blue: W(4) },
-			{ series: 8, side: 'lower', column: 1, round: 'Lower round 2', red: W(6), blue: W(5) },
-			{ series: 9, side: 'lower', column: 2, round: 'Lower final', red: L(7), blue: W(8) },
-			{ series: 10, side: 'final', column: 0, round: 'Final', red: W(7), blue: W(9) },
-			{ series: 11, side: 'final', column: 0, round: 'Final (if needed)', red: W(7), blue: W(9), ifNeeded: true }
+			{ series: 1, side: 'upper', column: 0, round: 'upper round 1', red: S(4), blue: S(5) },
+			{ series: 2, side: 'upper', column: 0, round: 'upper round 1', red: S(3), blue: S(6) },
+			{ series: 3, side: 'upper', column: 1, round: 'upper round 2', red: S(1), blue: W(1) },
+			{ series: 4, side: 'upper', column: 1, round: 'upper round 2', red: S(2), blue: W(2) },
+			{ series: 5, side: 'lower', column: 0, round: 'lower round 1', red: L(3), blue: L(2) },
+			{ series: 6, side: 'lower', column: 0, round: 'lower round 1', red: L(4), blue: L(1) },
+			{ series: 7, side: 'upper', column: 2, round: 'upper final', red: W(3), blue: W(4) },
+			{ series: 8, side: 'lower', column: 1, round: 'lower round 2', red: W(6), blue: W(5) },
+			{ series: 9, side: 'lower', column: 2, round: 'lower final', red: L(7), blue: W(8) },
+			{ series: 10, side: 'final', column: 0, round: 'final', red: W(7), blue: W(9) },
+			{ series: 11, side: 'final', column: 0, round: 'final (if needed)', red: W(7), blue: W(9), ifNeeded: true }
 		]
 	}
 };
@@ -198,7 +198,7 @@ function buildDoubleElim(de: MatchRow[], teamCount: number, winProb: WinProb, si
 	// Resolve slots in bracket order: actual teams where scheduled, else projected from sources.
 	const slots: BracketSlot[] = [];
 	const resolved = new Map<number, BracketSlot>();
-	const fromLabel = (s: Source) => ('seed' in s ? `Alliance ${s.seed}` : 'winner' in s ? `Winner of M${s.winner}` : `Loser of M${s.loser}`);
+	const fromLabel = (s: Source) => ('seed' in s ? `alliance ${s.seed}` : 'winner' in s ? `winner of M${s.winner}` : `loser of M${s.loser}`);
 	const sideFrom = (s: Source): SlotSide => {
 		if ('seed' in s) return { alliance: bySeed.get(s.seed) ?? null, projected: false, from: fromLabel(s), score: null };
 		const prev = resolved.get('winner' in s ? s.winner : s.loser);

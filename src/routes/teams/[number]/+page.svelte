@@ -34,14 +34,14 @@
 <div class="mx-auto max-w-6xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<!-- Page header -->
 	<header class="flex items-center justify-between gap-3 text-ink">
-		<a href="/" onclick={back} class="chip grid size-11 shrink-0 place-items-center rounded-full" aria-label="Back">
+		<a href="/" onclick={back} class="chip grid size-11 shrink-0 place-items-center rounded-full" aria-label="back">
 			<Icon name="back" class="size-5" />
 		</a>
 		<div class="flex min-w-0 items-center gap-2">
 			{#if number !== null}
 				<a href={compareHref} class="chip flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium">
 					<Icon name="swap" class="size-4" />
-					Compare
+					compare
 				</a>
 			{/if}
 			{#if t && !isMine}
@@ -50,18 +50,18 @@
 					class="chip flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium"
 					onclick={() => myTeam.set({ number: t.number, name: t.name })}
 				>
-					Set as my team
+					set as my team
 				</button>
 			{:else if isMine}
-				<span class="chip flex h-11 items-center rounded-full px-4 text-sm font-medium">Your team</span>
+				<span class="chip flex h-11 items-center rounded-full px-4 text-sm font-medium">your team</span>
 			{/if}
 		</div>
 	</header>
 
 	{#if number === null}
 		<p class="card mt-8 p-6 text-sm">
-			Team <strong>{raw}</strong> wasn't found on FTC Scout.
-			<a href="/events" class="text-accent underline">Browse events</a>
+			team <strong>{raw}</strong> wasn't found on FTC Scout.
+			<a href="/events" class="text-accent underline">browse events</a>
 		</p>
 	{:else}
 		{#key number}

@@ -60,10 +60,10 @@
 	const tiles = $derived(
 		qs
 			? [
-					{ label: 'Total OPR', stat: qs.tot },
-					{ label: 'Auto', stat: qs.auto },
-					{ label: 'Teleop', stat: qs.dc },
-					{ label: 'Endgame', stat: qs.eg }
+					{ label: 'total OPR', stat: qs.tot },
+					{ label: 'auto', stat: qs.auto },
+					{ label: 'teleop', stat: qs.dc },
+					{ label: 'endgame', stat: qs.eg }
 				]
 			: []
 	);
@@ -143,12 +143,12 @@
 
 {#if team.isSuccess && !t}
 	<p class="card mt-8 p-6 text-sm">
-		Team <strong>{number}</strong> wasn't found on FTC Scout.
-		<a href="/events" class="text-accent underline">Browse events</a>
+		team <strong>{number}</strong> wasn't found on FTC Scout.
+		<a href="/events" class="text-accent underline">browse events</a>
 	</p>
 {:else}
 	<!-- Headline number + chart on the page -->
-	<section class="hero relative mt-8 text-ink" aria-label="Team {number}">
+	<section class="hero relative mt-8 text-ink" aria-label="team {number}">
 		<p class="text-ink/80">
 			{t?.name ?? name ?? ''}{#if t}&nbsp;· {place(t.location)}{/if}
 		</p>
@@ -156,7 +156,7 @@
 			<p class="font-display text-7xl leading-none sm:text-8xl">{number}</p>
 			{#if topPct !== null}
 				<span class="chip mb-2 rounded-full px-3 py-1 text-sm font-medium">
-					Top {topPct < 10 ? topPct.toFixed(1) : Math.round(topPct)}% worldwide
+					top {topPct < 10 ? topPct.toFixed(1) : Math.round(topPct)}% worldwide
 				</span>
 			{/if}
 		</div>
@@ -176,11 +176,11 @@
 
 	<div class="mt-8 space-y-4">
 		{#if team.isError}
-			<p class="card p-5 text-sm text-red-al">Couldn't load team: {team.error.message}</p>
+			<p class="card p-5 text-sm text-red-al">couldn't load team: {team.error.message}</p>
 		{/if}
 
 		<!-- Season OPR boxes -->
-		<section class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4" aria-label="Season OPR">
+		<section class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4" aria-label="season OPR">
 			{#if team.isPending}
 				{#each { length: 4 } as _, i (i)}
 					<div class="card h-32 animate-pulse"></div>
@@ -193,7 +193,7 @@
 						<p class="mt-1 text-sm text-muted">#{tile.stat.rank.toLocaleString()} of {qs!.count.toLocaleString()}</p>
 					</div>
 				{:else}
-					<p class="card col-span-full p-5 text-sm text-muted">No matches played this season yet.</p>
+					<p class="card col-span-full p-5 text-sm text-muted">no matches played this season yet.</p>
 				{/each}
 			{/if}
 		</section>
@@ -221,19 +221,19 @@
 		{/if}
 
 		<section class="pt-4">
-			<h2 class="mb-3 text-lg font-semibold tracking-tight text-ink">This season's events</h2>
+			<h2 class="mb-3 text-lg font-semibold tracking-tight text-ink">this season's events</h2>
 			<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
 				{#each events as e (e.event.code)}
 					<EventCard event={e.event}>
 						{#if e.stats}
 							<p class="mt-1 text-sm">
-								Rank <span class="font-semibold">{e.stats.rank}</span> · {record(e.stats)} · OPR {num(e.stats.oprNp)}
+								rank <span class="font-semibold">{e.stats.rank}</span> · {record(e.stats)} · OPR {num(e.stats.oprNp)}
 							</p>
 						{/if}
 					</EventCard>
 				{:else}
 					{#if !team.isPending}
-						<p class="text-sm text-ink/80">Not registered for any events yet.</p>
+						<p class="text-sm text-ink/80">not registered for any events yet.</p>
 					{/if}
 				{/each}
 			</div>

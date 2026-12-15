@@ -42,9 +42,9 @@
 			lower,
 			final,
 			sections: [
-				{ label: 'Upper bracket', rounds: rounds(upper.flat()) },
-				{ label: 'Lower bracket', rounds: rounds(lower.flat()) },
-				{ label: 'Final', rounds: rounds(final) }
+				{ label: 'upper bracket', rounds: rounds(upper.flat()) },
+				{ label: 'lower bracket', rounds: rounds(lower.flat()) },
+				{ label: 'final', rounds: rounds(final) }
 			]
 		};
 	});
@@ -84,7 +84,7 @@
 		{#if side.score !== null}
 			<span class="font-display text-xl leading-none {won ? text[color] : 'text-muted'}">{side.score}</span>
 		{:else if p !== null}
-			<span class="text-xs {p >= 0.5 ? `font-semibold ${text[color]}` : 'text-muted'}" title="Win probability">{pct(p)}</span>
+			<span class="text-xs {p >= 0.5 ? `font-semibold ${text[color]}` : 'text-muted'}" title="win probability">{pct(p)}</span>
 		{/if}
 	</div>
 {/snippet}
@@ -99,7 +99,7 @@
 		<p class="flex items-baseline justify-between px-2 pt-0.5 pb-1.5 text-[11px]">
 			<span class="font-semibold">M{slot.def.series}</span>
 			<!-- The stacked layout below md already heads each round. -->
-			<span class="truncate text-muted {slot.skipped ? '' : 'max-md:hidden'}">{slot.skipped ? 'Not needed' : slot.def.round}</span>
+			<span class="truncate text-muted {slot.skipped ? '' : 'max-md:hidden'}">{slot.skipped ? 'not needed' : slot.def.round}</span>
 		</p>
 		<div class="space-y-1">
 			{@render sideRow(slot, 'red', slot.red)}
@@ -118,7 +118,7 @@
 	{#if champion}
 		<div class="flex items-center gap-3 rounded-2xl px-3 py-2.5 {mine(champion) ? 'bg-accent-soft' : 'bg-surface-2'}">
 			<span class="flex min-w-0 flex-1 items-center gap-2">{@render allianceLabel(champion)}</span>
-			<span class="rounded-full bg-live/15 px-2.5 py-0.5 text-xs font-semibold text-live">Champions</span>
+			<span class="rounded-full bg-live/15 px-2.5 py-0.5 text-xs font-semibold text-live">champions</span>
 		</div>
 	{:else}
 		<ul class="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -136,15 +136,15 @@
 {/snippet}
 
 {#if playoffs.kind === 'double-elim' && layout}
-	<section class="card min-w-0 p-4 sm:p-5" aria-label="Playoff bracket">
+	<section class="card min-w-0 p-4 sm:p-5" aria-label="playoff bracket">
 		<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
-			<h2 class="text-lg font-semibold tracking-tight">Bracket</h2>
+			<h2 class="text-lg font-semibold tracking-tight">bracket</h2>
 			<p class="text-xs text-muted">{playoffs.template.alliances} alliances · double elimination · dashed = projected · tap a match for the matchup</p>
 		</div>
 
 		<div class="mb-4">
 			<p class="mb-2 px-1 text-xs font-semibold text-muted">
-				{playoffs.champion ? 'Champions' : 'Title chances · simulated over the rest of the bracket, updated with every result'}
+				{playoffs.champion ? 'champions' : 'title chances · simulated over the rest of the bracket, updated with every result'}
 			</p>
 			{@render oddsList(playoffs.odds, playoffs.champion)}
 		</div>
@@ -176,18 +176,18 @@
 			>
 				{#each layout.upper as col, c (c)}
 					<div class="flex flex-col justify-around gap-3" style:grid-row="1" style:grid-column={c + 1}>
-						{#if c === 0}<p class="-mb-1 px-2 text-xs font-semibold text-muted">Upper bracket</p>{/if}
+						{#if c === 0}<p class="-mb-1 px-2 text-xs font-semibold text-muted">upper bracket</p>{/if}
 						{#each col as slot (slot.def.series)}{@render slotCard(slot)}{/each}
 					</div>
 				{/each}
 				{#each layout.lower as col, c (c)}
 					<div class="flex flex-col justify-around gap-3" style:grid-row="2" style:grid-column={c + 1 + (layout.upper.length - layout.lower.length)}>
-						{#if c === 0}<p class="-mb-1 px-2 text-xs font-semibold text-muted">Lower bracket</p>{/if}
+						{#if c === 0}<p class="-mb-1 px-2 text-xs font-semibold text-muted">lower bracket</p>{/if}
 						{#each col as slot (slot.def.series)}{@render slotCard(slot)}{/each}
 					</div>
 				{/each}
 				<div class="flex flex-col justify-center gap-3" style:grid-row="1 / span 2" style:grid-column={layout.upper.length + 1}>
-					<p class="-mb-1 px-2 text-xs font-semibold text-muted">Final</p>
+					<p class="-mb-1 px-2 text-xs font-semibold text-muted">final</p>
 					{#each layout.final as slot (slot.def.series)}{@render slotCard(slot)}{/each}
 				</div>
 			</div>
@@ -195,10 +195,10 @@
 	</section>
 {:else if playoffs.kind === 'finals'}
 	{@const series = playoffs}
-	<section class="card p-4 sm:p-5" aria-label="Finals">
+	<section class="card p-4 sm:p-5" aria-label="finals">
 		<div class="mb-3 flex items-baseline justify-between gap-3 px-1">
-			<h2 class="text-lg font-semibold tracking-tight">Finals</h2>
-			<p class="text-xs text-muted">Best of 3</p>
+			<h2 class="text-lg font-semibold tracking-tight">finals</h2>
+			<p class="text-xs text-muted">best of 3</p>
 		</div>
 		<div class="space-y-4">
 			<div class="space-y-2">
@@ -223,7 +223,7 @@
 				</div>
 			</div>
 			<div>
-				<p class="mb-2 px-1 text-xs font-semibold text-muted">{series.champion ? 'Champions' : 'Title chances'}</p>
+				<p class="mb-2 px-1 text-xs font-semibold text-muted">{series.champion ? 'champions' : 'title chances'}</p>
 				{@render oddsList(series.odds, series.champion)}
 			</div>
 		</div>

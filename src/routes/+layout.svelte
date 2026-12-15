@@ -33,11 +33,11 @@
 	});
 
 	const nav: { href: string; label: string; short?: string; icon: IconName; match: (path: string) => boolean }[] = [
-		{ href: '/', label: 'My Team', icon: 'team', match: (p) => p === '/' },
-		{ href: '/events', label: 'Events', icon: 'calendar', match: (p) => p.startsWith('/events') },
-		{ href: '/teams', label: 'Teams', icon: 'podium', match: (p) => p.startsWith('/teams') || p.startsWith('/compare') },
-		{ href: '/global', label: 'Global Breakdown', short: 'Global', icon: 'globe', match: (p) => p.startsWith('/global') },
-		{ href: '/settings', label: 'Settings', icon: 'settings', match: (p) => p.startsWith('/settings') }
+		{ href: '/', label: 'my team', icon: 'team', match: (p) => p === '/' },
+		{ href: '/events', label: 'events', icon: 'calendar', match: (p) => p.startsWith('/events') },
+		{ href: '/teams', label: 'teams', icon: 'podium', match: (p) => p.startsWith('/teams') || p.startsWith('/compare') },
+		{ href: '/global', label: 'global breakdown', short: 'global', icon: 'globe', match: (p) => p.startsWith('/global') },
+		{ href: '/settings', label: 'settings', icon: 'settings', match: (p) => p.startsWith('/settings') }
 	];
 	const path = $derived(page.url.pathname);
 </script>
@@ -56,7 +56,7 @@
 					<p class="px-4 pt-2 pb-6 text-center lg:hidden">
 						<a href="/stats" class="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-accent">
 							<Icon name="info" class="size-4" />
-							How the stats work
+							how the stats work
 						</a>
 					</p>
 				{/if}
@@ -85,7 +85,7 @@
 					<span class="text-lg font-semibold tracking-tight">FTC<span class="text-muted">Panel</span></span>
 				</a>
 				<div class="mx-2 h-px bg-line"></div>
-				<nav class="flex flex-col gap-1" aria-label="Main">
+				<nav class="flex flex-col gap-1" aria-label="main">
 					{#each nav as item (item.href)}
 						{@const active = item.match(path)}
 						<a
@@ -103,7 +103,7 @@
 				<div class="mt-auto space-y-4">
 					{#if myTeam.current}
 						<a href="/" class="card block p-4 transition hover:-translate-y-0.5">
-							<p class="eyebrow text-muted">My team</p>
+							<p class="eyebrow text-muted">my team</p>
 							<p class="mt-0.5 font-display text-2xl">{myTeam.current.number}</p>
 							<p class="truncate text-sm text-muted">{myTeam.current.name}</p>
 						</a>
@@ -116,10 +116,10 @@
 							: 'text-muted hover:bg-surface-2 hover:text-ink'}"
 					>
 						<Icon name="info" class="size-4" />
-						How the stats work
+						how the stats work
 					</a>
 					<p class="px-2 text-xs text-muted">
-						Data from <a class="underline underline-offset-2" href="https://ftcscout.org" target="_blank" rel="noreferrer">FTC Scout</a>
+						data from <a class="underline underline-offset-2" href="https://ftcscout.org" target="_blank" rel="noreferrer">FTC Scout</a>
 					</p>
 				</div>
 			</div>
@@ -127,7 +127,7 @@
 
 		<!-- Phones / tablets: floating tab pill within thumb reach. -->
 		<nav
-			aria-label="Main"
+			aria-label="main"
 			class="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex w-max gap-1 rounded-full bg-surface p-1.5 shadow-[inset_0_0_0_1px_var(--line),0_10px_30px_-12px_rgb(0_0_0/0.25)] lg:hidden"
 		>
 			{#each nav as item (item.href)}

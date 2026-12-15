@@ -42,16 +42,16 @@ export function describeFailure(f: {
 			return {
 				kind: 'offline',
 				short: 'offline',
-				message: "You're offline. Reconnect and try again.",
-				hint: "This device is offline. Reconnect, then press Retry.",
+				message: "you're offline. reconnect and try again.",
+				hint: "this device is offline. reconnect, then press retry.",
 				retry: false,
 				retryAfter
 			};
 		return {
 			kind: 'network',
 			short: 'no response (Failed to fetch)',
-			message: `FTC Scout didn't respond. It may be rate limiting this browser after a burst of requests; wait ${wait} and try again.`,
-			hint: `FTC Scout didn't respond. This usually means it is rate limiting this browser after a burst of requests (its limit isn't published), or the connection dropped. Wait ${wait}, then press Retry.`,
+			message: `FTC Scout didn't respond. it may be rate limiting this browser after a burst of requests; wait ${wait} and try again.`,
+			hint: `FTC Scout didn't respond. this usually means it is rate limiting this browser after a burst of requests (its limit isn't published), or the connection dropped. wait ${wait}, then press retry.`,
 			retry: true,
 			retryAfter
 		};
@@ -60,8 +60,8 @@ export function describeFailure(f: {
 		return {
 			kind: 'rate-limit',
 			short: '429 rate limited',
-			message: `FTC Scout is rate limiting this browser. Wait ${wait} and try again.`,
-			hint: `FTC Scout is rate limiting this browser (HTTP 429). Wait ${wait}, then press Retry.`,
+			message: `FTC Scout is rate limiting this browser. wait ${wait} and try again.`,
+			hint: `FTC Scout is rate limiting this browser (HTTP 429). wait ${wait}, then press retry.`,
 			retry: true,
 			retryAfter
 		};
@@ -69,8 +69,8 @@ export function describeFailure(f: {
 		return {
 			kind: 'server',
 			short: `${f.status} server error`,
-			message: `FTC Scout is having trouble (HTTP ${f.status}). Try again in a few minutes.`,
-			hint: `FTC Scout is having trouble (HTTP ${f.status}). Try again in a few minutes; ftcscout.org shows whether it is down for everyone.`,
+			message: `FTC Scout is having trouble (HTTP ${f.status}). try again in a few minutes.`,
+			hint: `FTC Scout is having trouble (HTTP ${f.status}). try again in a few minutes; ftcscout.org shows whether it is down for everyone.`,
 			retry: f.status === 502 || f.status === 503 || f.status === 504,
 			retryAfter
 		};

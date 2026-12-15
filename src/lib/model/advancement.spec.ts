@@ -75,12 +75,12 @@ describe('advancementFlow', () => {
 		const nodes = Object.fromEntries(f.nodes.map((n) => [n.id, [n.label, n.teams]]));
 		expect(nodes).toEqual({
 			'my-league': ['A1 League', 4],
-			leagues: ['Other leagues', 4],
-			qualifiers: ['Qualifiers only', 2],
-			sqt: ['Super Qualifiers', 4],
+			leagues: ['other leagues', 4],
+			qualifiers: ['qualifiers only', 2],
+			sqt: ['super qualifiers', 4],
 			rcmp: ['Washington Championship', 3],
 			worlds: ['FIRST Championship', 1],
-			premier: ['Premier Events', 1]
+			premier: ['premier events', 1]
 		});
 		expect(f.entrants).toBe(10);
 		expect(f.reached['my-league']).toEqual({ start: 4, sqt: 2, rcmp: 1, worlds: 1, premier: 0 });

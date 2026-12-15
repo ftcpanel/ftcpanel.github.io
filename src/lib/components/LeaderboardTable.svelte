@@ -23,7 +23,7 @@
 	export function peakNote(event: string, peak: { latest: boolean; latestName: string }): string {
 		return peak.latest
 			? `Green: ${event} was this team's best OPR and also their latest league event, so they're at their peak right now.`
-			: `Red: this team's best OPR came at ${event}, not their latest league event (${peak.latestName}), where they scored lower. They may have slipped since.`;
+			: `Red: this team's best OPR came at ${event}, not their latest league event (${peak.latestName}), where they scored lower. they may have slipped since.`;
 	}
 </script>
 
@@ -52,32 +52,32 @@
 	const barWidth = (v: number | undefined) => `${Math.max(0, ((v ?? 0) / maxOpr) * 100)}%`;
 </script>
 
-<section class="card p-2" aria-label="Team leaderboard">
+<section class="card p-2" aria-label="team leaderboard">
 	<div class="px-3 pt-3 pb-2 sm:px-4">
 		{@render head()}
 	</div>
 
 	{#if rows.length === 0}
-		<p class="px-4 py-10 text-center text-sm text-muted">No teams with results here yet.</p>
+		<p class="px-4 py-10 text-center text-sm text-muted">no teams with results here yet.</p>
 	{:else}
 		<!-- md+: table with a sticky header -->
 		<table class="hidden w-full text-sm md:table">
 			<thead class="text-left text-xs text-muted">
 				<tr class="[&>th]:sticky [&>th]:top-0 [&>th]:z-10 [&>th]:bg-surface [&>th]:py-2.5 [&>th]:font-medium">
-					<th class="w-14 pl-5" title="Rank">#</th>
-					<th class="px-2">Team</th>
-					<th class="px-2 text-right" title="Offensive power rating (no penalties)">OPR</th>
+					<th class="w-14 pl-5" title="rank">#</th>
+					<th class="px-2">team</th>
+					<th class="px-2 text-right" title="offensive power rating (no penalties)">OPR</th>
 					{#each season.components as c (c.key)}
 						<th class="px-2 text-right" title="{c.label} OPR">
 							<span class="xl:hidden">{c.short}</span><span class="hidden xl:inline">{c.label}</span>
 						</th>
 					{/each}
-					<th class="hidden px-2 text-right lg:table-cell" title="Wins-losses-ties at that event">W-L-T</th>
-					<th class="hidden px-2 text-right lg:table-cell" title="Average alliance score at that event (no penalties)">Avg</th>
+					<th class="hidden px-2 text-right lg:table-cell" title="wins-losses-ties at that event">W-L-T</th>
+					<th class="hidden px-2 text-right lg:table-cell" title="average alliance score at that event (no penalties)">avg</th>
 					{#if mode === 'season'}
-						<th class="hidden pr-5 pl-3 lg:table-cell">Best event</th>
+						<th class="hidden pr-5 pl-3 lg:table-cell">best event</th>
 					{:else}
-						<th class="pr-5 pl-2 text-right" title="Qualification rank at the event">Event rank</th>
+						<th class="pr-5 pl-2 text-right" title="qualification rank at the event">event rank</th>
 					{/if}
 				</tr>
 			</thead>
@@ -163,7 +163,7 @@
 						<span class="min-w-0">
 							<span class="line-clamp-2 wrap-anywhere"><span class="font-semibold">{r.team}</span> {r.name}</span>
 							<span class="block text-xs break-words text-muted">
-								{[r.location, mode === 'event' && r.eventRank !== null ? `Rank ${r.eventRank}` : '', r.stats ? record(r.stats) : 'No matches']
+								{[r.location, mode === 'event' && r.eventRank !== null ? `Rank ${r.eventRank}` : '', r.stats ? record(r.stats) : 'no matches']
 									.filter(Boolean)
 									.join(' · ')}
 							</span>
