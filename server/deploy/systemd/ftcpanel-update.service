@@ -1,0 +1,17 @@
+[Unit]
+Description=FTC Panel: pull main and rebuild the ingest job if it changed
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ftcpanel
+Group=ftcpanel
+Environment=HOME=/srv/ftcpanel
+ExecStart=/srv/ftcpanel/app/server/deploy/update.sh
+TimeoutStartSec=30min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/ftcpanel

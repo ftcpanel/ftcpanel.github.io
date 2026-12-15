@@ -1,0 +1,22 @@
+[Unit]
+Description=FTC Panel stats ingest (live and changed events)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ftcpanel
+Group=ftcpanel
+WorkingDirectory=/srv/ftcpanel/app/server
+Environment=NODE_ENV=production
+Environment=FTCPANEL_DB=/srv/ftcpanel/data/stats.db
+Environment=FTCPANEL_OUT=/srv/ftcpanel/public-api/v1
+# Skip this run if a full run or a code update holds the lock; the next run is 5 minutes away.
+ExecStart=/usr/bin/flock --nonblock --conflict-exit-code 0 /srv/ftcpanel/data/ingest.lock /usr/bin/node --enable-source-maps dist/ingest.js --mode=quick
+TimeoutStartSec=4min
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/ftcpanel/data /srv/ftcpanel/public-api

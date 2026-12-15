@@ -455,6 +455,45 @@ export type EventTeamStatsQuery = { eventByCode: { code: string, name: string, t
         | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
        | null }> } | null };
 
+export type IngestEventsQueryVariables = Exact<{
+  season: number;
+  start?: string | null | undefined;
+  end?: string | null | undefined;
+}>;
+
+
+export type IngestEventsQuery = { eventsSearch: Array<{ regionCode: string | null, leagueCode: string | null, updatedAt: string, season: number, code: string, name: string, type: EventType, start: string, end: string, started: boolean, ongoing: boolean, finished: boolean, hasMatches: boolean, remote: boolean, location: { city: string, state: string, country: string } }> };
+
+export type IngestEventQueryVariables = Exact<{
+  season: number;
+  code: string;
+}>;
+
+
+export type IngestEventQuery = { eventByCode: { code: string, updatedAt: string, matches: Array<{ id: number, tournamentLevel: TournamentLevel, series: number, matchNum: number, description: string, hasBeenPlayed: boolean, scheduledStartTime: string | null, actualStartTime: string | null, postResultTime: string | null, teams: Array<{ teamNumber: number, alliance: Alliance, station: Station, allianceRole: AllianceRole, surrogate: boolean, noShow: boolean, dq: boolean }>, scores:
+        | { __typename: 'MatchScores2019' }
+        | { __typename: 'MatchScores2020Remote' }
+        | { __typename: 'MatchScores2020Trad' }
+        | { __typename: 'MatchScores2021Remote' }
+        | { __typename: 'MatchScores2021Trad' }
+        | { __typename: 'MatchScores2022' }
+        | { __typename: 'MatchScores2023' }
+        | { __typename: 'MatchScores2024' }
+        | { __typename: 'MatchScores2025' }
+        | { __typename: 'MatchScores2026', red: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number }, blue: { totalPoints: number, totalPointsNp: number, penaltyPointsByOpp: number, autoPoints: number, autoLeavePoints: number, autoParkPoints: number, autoHivePoints: number, dcPoints: number, dcHivePoints: number, dcFlowerPoints: number, dcGardenPoints: number, dcParkPoints: number, swarmRp: boolean, pollinator1Rp: boolean, pollinator2Rp: boolean, tips: number, minorsCommitted: number, majorsCommitted: number } }
+       | null }>, teams: Array<{ teamNumber: number, team: { name: string }, stats:
+        | { __typename: 'TeamEventStats2019' }
+        | { __typename: 'TeamEventStats2020Remote' }
+        | { __typename: 'TeamEventStats2020Trad' }
+        | { __typename: 'TeamEventStats2021Remote' }
+        | { __typename: 'TeamEventStats2021Trad' }
+        | { __typename: 'TeamEventStats2022' }
+        | { __typename: 'TeamEventStats2023' }
+        | { __typename: 'TeamEventStats2024' }
+        | { __typename: 'TeamEventStats2025' }
+        | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
+       | null }> } | null };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -1289,3 +1328,132 @@ fragment TeamStats on TeamEventStats {
     }
   }
 }`) as unknown as TypedDocumentString<EventTeamStatsQuery, EventTeamStatsQueryVariables>;
+export const IngestEventsDocument = new TypedDocumentString(`
+    query IngestEvents($season: Int!, $start: Date, $end: Date) {
+  eventsSearch(season: $season, type: Official, start: $start, end: $end) {
+    ...EventSummary
+    regionCode
+    leagueCode
+    updatedAt
+  }
+}
+    fragment EventSummary on Event {
+  season
+  code
+  name
+  type
+  start
+  end
+  started
+  ongoing
+  finished
+  hasMatches
+  remote
+  location {
+    city
+    state
+    country
+  }
+}`) as unknown as TypedDocumentString<IngestEventsQuery, IngestEventsQueryVariables>;
+export const IngestEventDocument = new TypedDocumentString(`
+    query IngestEvent($season: Int!, $code: String!) {
+  eventByCode(season: $season, code: $code) {
+    code
+    updatedAt
+    matches {
+      ...MatchFields
+    }
+    teams {
+      teamNumber
+      team {
+        name
+      }
+      stats {
+        ...TeamStats
+      }
+    }
+  }
+}
+    fragment Alliance2026 on MatchScores2026Alliance {
+  totalPoints
+  totalPointsNp
+  penaltyPointsByOpp
+  autoPoints
+  autoLeavePoints
+  autoParkPoints
+  autoHivePoints
+  dcPoints
+  dcHivePoints
+  dcFlowerPoints
+  dcGardenPoints
+  dcParkPoints
+  swarmRp
+  pollinator1Rp
+  pollinator2Rp
+  tips
+  minorsCommitted
+  majorsCommitted
+}
+fragment StatGroup2026 on TeamEventStats2026Group {
+  totalPointsNp
+  autoPoints
+  dcPoints
+  dcParkPoints
+  swarmRp
+  pollinator1Rp
+  pollinator2Rp
+}
+fragment TeamStats on TeamEventStats {
+  __typename
+  ... on TeamEventStats2026 {
+    rank
+    rp
+    tb1
+    tb2
+    wins
+    losses
+    ties
+    dqs
+    qualMatchesPlayed
+    opr {
+      ...StatGroup2026
+    }
+    avg {
+      ...StatGroup2026
+    }
+    max {
+      totalPointsNp
+    }
+  }
+}
+fragment MatchFields on Match {
+  id
+  tournamentLevel
+  series
+  matchNum
+  description
+  hasBeenPlayed
+  scheduledStartTime
+  actualStartTime
+  postResultTime
+  teams {
+    teamNumber
+    alliance
+    station
+    allianceRole
+    surrogate
+    noShow
+    dq
+  }
+  scores {
+    __typename
+    ... on MatchScores2026 {
+      red {
+        ...Alliance2026
+      }
+      blue {
+        ...Alliance2026
+      }
+    }
+  }
+}`) as unknown as TypedDocumentString<IngestEventQuery, IngestEventQueryVariables>;

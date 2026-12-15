@@ -34,6 +34,8 @@ type Documents = {
     "\n\tquery RegionLeagueEvents($season: Int!, $region: RegionOption!) {\n\t\tmeets: eventsSearch(season: $season, region: $region, type: LeagueMeet) {\n\t\t\tcode\n\t\t\tname\n\t\t\tleagueCode\n\t\t\tstart\n\t\t}\n\t\ttournaments: eventsSearch(season: $season, region: $region, type: LeagueTournament) {\n\t\t\tcode\n\t\t\tname\n\t\t\tleagueCode\n\t\t\tstart\n\t\t}\n\t}\n": typeof types.RegionLeagueEventsDocument,
     "\n\tquery TeamSeasonEvents($number: Int!, $season: Int!) {\n\t\tteamByNumber(number: $number) {\n\t\t\tevents(season: $season) {\n\t\t\t\teventCode\n\t\t\t\tevent {\n\t\t\t\t\tname\n\t\t\t\t\ttype\n\t\t\t\t\tstart\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t__typename\n\t\t\t\t\t... on TeamEventStats2026 {\n\t\t\t\t\t\tqualMatchesPlayed\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n": typeof types.TeamSeasonEventsDocument,
     "\n\tquery EventTeamStats($season: Int!, $code: String!) {\n\t\teventByCode(season: $season, code: $code) {\n\t\t\tcode\n\t\t\tname\n\t\t\tteams {\n\t\t\t\tteamNumber\n\t\t\t\tteam {\n\t\t\t\t\tname\n\t\t\t\t\tlocation {\n\t\t\t\t\t\tcity\n\t\t\t\t\t\tstate\n\t\t\t\t\t\tcountry\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t...TeamStats\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n": typeof types.EventTeamStatsDocument,
+    "\n\tquery IngestEvents($season: Int!, $start: Date, $end: Date) {\n\t\teventsSearch(season: $season, type: Official, start: $start, end: $end) {\n\t\t\t...EventSummary\n\t\t\tregionCode\n\t\t\tleagueCode\n\t\t\tupdatedAt\n\t\t}\n\t}\n": typeof types.IngestEventsDocument,
+    "\n\tquery IngestEvent($season: Int!, $code: String!) {\n\t\teventByCode(season: $season, code: $code) {\n\t\t\tcode\n\t\t\tupdatedAt\n\t\t\tmatches {\n\t\t\t\t...MatchFields\n\t\t\t}\n\t\t\tteams {\n\t\t\t\tteamNumber\n\t\t\t\tteam {\n\t\t\t\t\tname\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t...TeamStats\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n": typeof types.IngestEventDocument,
 };
 const documents: Documents = {
     "\n\tfragment Alliance2026 on MatchScores2026Alliance {\n\t\ttotalPoints\n\t\ttotalPointsNp\n\t\tpenaltyPointsByOpp\n\t\tautoPoints\n\t\tautoLeavePoints\n\t\tautoParkPoints\n\t\tautoHivePoints\n\t\tdcPoints\n\t\tdcHivePoints\n\t\tdcFlowerPoints\n\t\tdcGardenPoints\n\t\tdcParkPoints\n\t\tswarmRp\n\t\tpollinator1Rp\n\t\tpollinator2Rp\n\t\ttips\n\t\tminorsCommitted\n\t\tmajorsCommitted\n\t}\n": types.Alliance2026FragmentDoc,
@@ -55,6 +57,8 @@ const documents: Documents = {
     "\n\tquery RegionLeagueEvents($season: Int!, $region: RegionOption!) {\n\t\tmeets: eventsSearch(season: $season, region: $region, type: LeagueMeet) {\n\t\t\tcode\n\t\t\tname\n\t\t\tleagueCode\n\t\t\tstart\n\t\t}\n\t\ttournaments: eventsSearch(season: $season, region: $region, type: LeagueTournament) {\n\t\t\tcode\n\t\t\tname\n\t\t\tleagueCode\n\t\t\tstart\n\t\t}\n\t}\n": types.RegionLeagueEventsDocument,
     "\n\tquery TeamSeasonEvents($number: Int!, $season: Int!) {\n\t\tteamByNumber(number: $number) {\n\t\t\tevents(season: $season) {\n\t\t\t\teventCode\n\t\t\t\tevent {\n\t\t\t\t\tname\n\t\t\t\t\ttype\n\t\t\t\t\tstart\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t__typename\n\t\t\t\t\t... on TeamEventStats2026 {\n\t\t\t\t\t\tqualMatchesPlayed\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n": types.TeamSeasonEventsDocument,
     "\n\tquery EventTeamStats($season: Int!, $code: String!) {\n\t\teventByCode(season: $season, code: $code) {\n\t\t\tcode\n\t\t\tname\n\t\t\tteams {\n\t\t\t\tteamNumber\n\t\t\t\tteam {\n\t\t\t\t\tname\n\t\t\t\t\tlocation {\n\t\t\t\t\t\tcity\n\t\t\t\t\t\tstate\n\t\t\t\t\t\tcountry\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t...TeamStats\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n": types.EventTeamStatsDocument,
+    "\n\tquery IngestEvents($season: Int!, $start: Date, $end: Date) {\n\t\teventsSearch(season: $season, type: Official, start: $start, end: $end) {\n\t\t\t...EventSummary\n\t\t\tregionCode\n\t\t\tleagueCode\n\t\t\tupdatedAt\n\t\t}\n\t}\n": types.IngestEventsDocument,
+    "\n\tquery IngestEvent($season: Int!, $code: String!) {\n\t\teventByCode(season: $season, code: $code) {\n\t\t\tcode\n\t\t\tupdatedAt\n\t\t\tmatches {\n\t\t\t\t...MatchFields\n\t\t\t}\n\t\t\tteams {\n\t\t\t\tteamNumber\n\t\t\t\tteam {\n\t\t\t\t\tname\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t...TeamStats\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n": types.IngestEventDocument,
 };
 
 /**
@@ -133,6 +137,14 @@ export function graphql(source: "\n\tquery TeamSeasonEvents($number: Int!, $seas
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n\tquery EventTeamStats($season: Int!, $code: String!) {\n\t\teventByCode(season: $season, code: $code) {\n\t\t\tcode\n\t\t\tname\n\t\t\tteams {\n\t\t\t\tteamNumber\n\t\t\t\tteam {\n\t\t\t\t\tname\n\t\t\t\t\tlocation {\n\t\t\t\t\t\tcity\n\t\t\t\t\t\tstate\n\t\t\t\t\t\tcountry\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t...TeamStats\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n"): typeof import('./graphql').EventTeamStatsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery IngestEvents($season: Int!, $start: Date, $end: Date) {\n\t\teventsSearch(season: $season, type: Official, start: $start, end: $end) {\n\t\t\t...EventSummary\n\t\t\tregionCode\n\t\t\tleagueCode\n\t\t\tupdatedAt\n\t\t}\n\t}\n"): typeof import('./graphql').IngestEventsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery IngestEvent($season: Int!, $code: String!) {\n\t\teventByCode(season: $season, code: $code) {\n\t\t\tcode\n\t\t\tupdatedAt\n\t\t\tmatches {\n\t\t\t\t...MatchFields\n\t\t\t}\n\t\t\tteams {\n\t\t\t\tteamNumber\n\t\t\t\tteam {\n\t\t\t\t\tname\n\t\t\t\t}\n\t\t\t\tstats {\n\t\t\t\t\t...TeamStats\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n"): typeof import('./graphql').IngestEventDocument;
 
 
 export function graphql(source: string) {

@@ -1,0 +1,9 @@
+[Unit]
+Description=FTC Panel nightly season reconcile
+
+[Timer]
+OnCalendar=*-*-* 04:30 America/Chicago
+Persistent=true
+
+[Install]
+WantedBy=timers.target
