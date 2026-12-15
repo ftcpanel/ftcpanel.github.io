@@ -106,7 +106,7 @@
 
 <svelte:head><title>{title} · global breakdown · FTCPanel</title></svelte:head>
 
-<div class="mx-auto max-w-3xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	<a class="text-sm font-medium text-accent hover:underline" href={backHref}>← global breakdown</a>
 	<h1 class="mt-2 font-display text-3xl sm:text-4xl">{title}</h1>
 

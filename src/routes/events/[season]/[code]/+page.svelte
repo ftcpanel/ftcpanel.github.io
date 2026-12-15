@@ -48,7 +48,7 @@
 
 <svelte:head><title>{info?.name ?? code} · FTCPanel</title></svelte:head>
 
-<div class="mx-auto max-w-screen-2xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
+<div class="w-full px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8 lg:px-10 lg:pt-10">
 	{#if !supported}
 		<p class="card p-6 text-sm">
 			season {page.params.season} isn't supported yet. FTCPanel currently covers {seasonInfo(2026).name} (2026).
