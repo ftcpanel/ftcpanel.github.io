@@ -73,6 +73,11 @@ const MIGRATIONS = [
 		events_refreshed INTEGER NOT NULL DEFAULT 0,
 		error TEXT
 	);
+	`,
+	`
+	ALTER TABLE ingest_runs ADD COLUMN new_matches INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE ingest_runs ADD COLUMN fetch_ms INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE ingest_runs ADD COLUMN compute_ms INTEGER NOT NULL DEFAULT 0;
 	`
 ];
 
@@ -226,16 +231,52 @@ export function startRun(db: DB, mode: string, at: string): number {
 	return Number(db.prepare('INSERT INTO ingest_runs (mode, started_at) VALUES (?, ?)').run(mode, at).lastInsertRowid);
 }
 
-export function finishRun(
-	db: DB,
-	id: number,
-	r: { at: string; requests: number; eventsRefreshed: number; error: string | null }
-) {
-	db.prepare('UPDATE ingest_runs SET finished_at = ?, requests = ?, events_refreshed = ?, error = ? WHERE id = ?').run(
-		r.at,
-		r.requests,
-		r.eventsRefreshed,
-		r.error,
-		id
-	);
+export interface RunResult {
+	at: string;
+	requests: number;
+	eventsRefreshed: number;
+	newMatches: number;
+	fetchMs: number;
+	computeMs: number;
+	error: string | null;
+}
+
+export function finishRun(db: DB, id: number, r: RunResult) {
+	db.prepare(
+		`UPDATE ingest_runs SET finished_at = ?, requests = ?, events_refreshed = ?, new_matches = ?, fetch_ms = ?,
+		 compute_ms = ?, error = ? WHERE id = ?`
+	).run(r.at, r.requests, r.eventsRefreshed, r.newMatches, r.fetchMs, r.computeMs, r.error, id);
+}
+
+/** Played matches stored (both alliances count as one match); all seasons when `season` is omitted. */
+export function matchCount(db: DB, season?: number): number {
+	const where = season === undefined ? '' : 'WHERE season = ?';
+	const row = db
+		.prepare(`SELECT COUNT(*) AS n FROM alliances ${where}`)
+		.get(...(season === undefined ? [] : [season])) as { n: number };
+	return row.n / 2;
+}
+
+/** Finished runs since `since` (ISO), for the status card. Budget cuts and rate limits don't count as failures. */
+export function runHistory(db: DB, since: string) {
+	const r = db
+		.prepare(
+			`SELECT COUNT(*) AS runs, SUM(error IS NOT NULL AND error NOT LIKE '%budget%' AND error NOT LIKE '%rate limited%') AS failed, COALESCE(SUM(new_matches), 0) AS newMatches,
+			        COALESCE(SUM(requests), 0) AS requests, AVG(fetch_ms + compute_ms) AS avgMs
+			 FROM ingest_runs WHERE finished_at IS NOT NULL AND started_at >= ?`
+		)
+		.get(since) as { runs: number; failed: number | null; newMatches: number; requests: number; avgMs: number | null };
+	const lastFull = db
+		.prepare(`SELECT finished_at FROM ingest_runs WHERE mode = 'full' AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 1`)
+		.get() as { finished_at: string } | undefined;
+	const first = db.prepare('SELECT MIN(started_at) AS at FROM ingest_runs').get() as { at: string | null };
+	return {
+		runs: r.runs,
+		failed: r.failed ?? 0,
+		newMatches: r.newMatches,
+		requests: r.requests,
+		avgRunMs: r.avgMs === null ? null : Math.round(r.avgMs),
+		lastFullRunAt: lastFull?.finished_at ?? null,
+		trackingSince: first.at
+	};
 }

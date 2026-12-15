@@ -494,6 +494,13 @@ export type IngestEventQuery = { eventByCode: { code: string, updatedAt: string,
         | { __typename: 'TeamEventStats2026', rank: number, rp: number, tb1: number, tb2: number, wins: number, losses: number, ties: number, dqs: number, qualMatchesPlayed: number, opr: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, avg: { totalPointsNp: number, autoPoints: number, dcPoints: number, dcParkPoints: number, swarmRp: number, pollinator1Rp: number, pollinator2Rp: number }, max: { totalPointsNp: number } }
        | null }> } | null };
 
+export type IngestSeasonCountsQueryVariables = Exact<{
+  season: number;
+}>;
+
+
+export type IngestSeasonCountsQuery = { matchesPlayedCount: number, activeTeamsCount: number };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -1457,3 +1464,9 @@ fragment MatchFields on Match {
     }
   }
 }`) as unknown as TypedDocumentString<IngestEventQuery, IngestEventQueryVariables>;
+export const IngestSeasonCountsDocument = new TypedDocumentString(`
+    query IngestSeasonCounts($season: Int!) {
+  matchesPlayedCount(season: $season)
+  activeTeamsCount(season: $season)
+}
+    `) as unknown as TypedDocumentString<IngestSeasonCountsQuery, IngestSeasonCountsQueryVariables>;

@@ -465,3 +465,11 @@ export const IngestEventQuery = graphql(`
 		}
 	}
 `);
+
+/** Stats backend (server/): FTC Scout's own season totals, shown on the Global Breakdown status card. */
+export const IngestSeasonCountsQuery = graphql(`
+	query IngestSeasonCounts($season: Int!) {
+		matchesPlayedCount(season: $season)
+		activeTeamsCount(season: $season)
+	}
+`);

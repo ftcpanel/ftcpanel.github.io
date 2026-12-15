@@ -20,7 +20,7 @@ FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ─�
 
 | Path | Contents |
 | --- | --- |
-| `meta.json` | `generatedAt`, season, match/team/event counts, last run status |
+| `meta.json` | `generatedAt`, season counts; `lastRun` (mode, requests, events refreshed, new matches, fetch and compute ms, error); `backend` (matches in DB, DB size, export files and bytes, FTC Scout's own match/team counts); `last24h` (runs, failures, new matches, requests, average run time, last full run) |
 | `{season}/scopes.json` | `"all"` plus every region code with data |
 | `{season}/regions.json` | Median and p90 best OPR per region |
 | `{season}/{scope}/weekly.json` | Per week: matches, events, teams, np score p25–p90/max, component averages, penalties |
@@ -107,6 +107,28 @@ Already done: `A` record for `ftc`, and the `ftcpanel` system user (`sudo adduse
    systemctl list-timers 'ftcpanel*'
    ```
 
+## Locking down the ftcpanel user
+
+The box also holds personal data, so the `ftcpanel` account gets as little as possible:
+
+```sh
+sudo usermod -s /usr/sbin/nologin ftcpanel   # no interactive login
+sudo passwd -l ftcpanel                      # no password
+groups ftcpanel                              # should list only ftcpanel (never sudo, adm, docker, lxd)
+sudo chmod 700 /home/*                       # Ubuntu 22.04 creates homes world-readable (755)
+```
+
+Also `chmod 700` (or `750`) any personal folder outside `/home`, such as data disks under `/mnt` or `/media`.
+That file-permission step is what protects data during the one-time `npm ci` run in setup.
+
+The systemd services are sandboxed on top of that: `ProtectHome=yes` hides `/home`, `/root` and `/run/user`
+entirely; `ProtectSystem=strict` makes the whole OS read-only except `/srv/ftcpanel/data` and
+`/srv/ftcpanel/public-api` (the update service can also write `/srv/ftcpanel`); no capabilities, no setuid,
+no new privileges, no devices, no kernel tunables, network limited to IPv4/IPv6/Unix sockets, 1 GB memory cap.
+To hide another path (for example a data disk), add `InaccessiblePaths=/mnt/data` to each service.
+Check the result with `systemd-analyze security ftcpanel-ingest-quick` (lower is better). Nothing in this setup
+listens on a port: nginx serves the exported files read-only.
+
 ## Updating the code
 
 `ftcpanel-update.timer` runs `deploy/update.sh` at 3:00 AM Central. If `main` moved, it takes the ingest lock,
@@ -118,7 +140,14 @@ Pushes to `main` still deploy the website to GitHub Pages as before.
 
 ## Operations
 
-- Logs: `journalctl -u ftcpanel-ingest-quick -f`
+- Logs: every service writes to the journal under its own name.
+  - `journalctl -u ftcpanel-ingest-quick -f` follows the 5-minute runs (one "listed / to refresh" line and one "done" line each).
+  - `journalctl -u ftcpanel-ingest-full -f` follows the backfill / nightly run, with a progress line every 25 events.
+  - `journalctl -u ftcpanel-update -n 50` shows the last code update (commits pulled, npm, build).
+  - `journalctl -u 'ftcpanel-*' -p warning --since today` shows only problems: failed events and rate limits are
+    warnings, crashes and failed updates are errors. A quick run skipped because another run held the lock logs
+    "flock: failed to get lock".
+  - `systemctl status ftcpanel-ingest-quick` shows whether the last run failed.
 - Run history: `sqlite3 /srv/ftcpanel/data/stats.db 'select * from ingest_runs order by id desc limit 10'`
 - Rebuild everything from FTC Scout: `sudo systemctl stop ftcpanel-ingest-quick.timer`,
   `sudo rm /srv/ftcpanel/data/stats.db*`, `sudo systemctl start ftcpanel-ingest-full`, then start the timer again.
