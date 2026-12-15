@@ -18,6 +18,19 @@ export interface EventContext {
 	teams: number[];
 	/** A team's events this season that ended before this one, oldest first (final stats). */
 	history: (team: number) => TeamEventRow[];
+	/**
+	 * Every alliance result this season played on a day before this event started (any event), oldest
+	 * first. For season-wide ratings. Optional so older callers still type-check.
+	 */
+	seasonBefore?: () => SeasonResult[];
+}
+
+export interface SeasonResult {
+	/** Day played (YYYY-MM-DD). */
+	date: string;
+	teams: number[];
+	np: number;
+	components: Record<string, number>;
 }
 
 export interface EnginePrediction {

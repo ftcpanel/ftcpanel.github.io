@@ -70,6 +70,8 @@ Columns: accuracy, Brier score and log loss (lower is better), ECE (calibration 
 (positive = overconfident), score bias and MAE (no-penalty points). Every engine predicts each match from
 only the matches before it at its event, plus final stats of the team's earlier events.
 
+Results of the 2026-12-15 mutation study (and how `v2` was picked) are in `src/lab/README.md`.
+
 To try an idea, add an `Engine` (`src/lab/engine.ts`) to `ENGINES` in `src/lab/engines.ts`. `v1` is the
 site's current model; port a winner to `../src/lib/model/matchup.ts` so the event pages and the
 Global Breakdown backtest pick it up.

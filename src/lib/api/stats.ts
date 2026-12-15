@@ -250,8 +250,19 @@ export interface BacktestUpsetSide {
 }
 
 /** Every played match re-predicted from only the matches before it (server/src/stats/backtest.ts). */
+export interface BacktestSlice extends BacktestRecord {
+	key: string;
+	label: string;
+	minMatches?: number;
+	brier: number;
+	favorite: { predicted: number; actual: number; skew: number };
+	score: { bias: number; meanAbsError: number };
+}
+
 export interface Backtest extends BacktestRecord {
 	ties: number;
+	/** All matches vs matches where every team had played 5+ matches. Missing on older exports. */
+	slices?: BacktestSlice[];
 	brier: number;
 	/** How sure the model was of its favorite on average vs how often the favorite won (percent). */
 	favorite: { predicted: number; actual: number; skew: number };
