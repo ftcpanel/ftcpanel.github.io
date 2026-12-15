@@ -73,12 +73,15 @@ export class RatingsIndex {
 		return this.byTeam.get(team)?.find((r) => r.event === event)?.values ?? null;
 	}
 
-	/** A team's best value of a metric over its events this season (lowest for DPR / adj DPR). */
-	best(team: number, key: AdvKey, scope: string | null = null): AdvBest | null {
+	/**
+	 * A team's best value of a metric over its events this season (lowest for DPR / adj DPR).
+	 * `minQuals` skips short events, as the Global Breakdown histograms do.
+	 */
+	best(team: number, key: AdvKey, scope: string | null = null, minQuals = 0): AdvBest | null {
 		const m = ADV_METRICS.find((x) => x.key === key)!;
 		let out: TeamEventAdv | null = null;
 		for (const r of this.byTeam.get(team) ?? []) {
-			if (!inScope(r.region, scope)) continue;
+			if (!inScope(r.region, scope) || r.qualPlayed < minQuals) continue;
 			if (!out ? Number.isFinite(r.values[key]) : beats(m, r.values[key], out.values[key])) out = r;
 		}
 		return out ? { value: out.values[key], event: out.event, eventName: this.events.get(out.event)?.name ?? out.event } : null;
@@ -88,14 +91,14 @@ export class RatingsIndex {
 	 * Rank of a team's season best among every team's season best, within a scope (events in that
 	 * region or nation). Ties share the better rank, as in FTC Scout's OPR ranks.
 	 */
-	rank(team: number, key: AdvKey, scope: string | null = null): AdvRank | null {
+	rank(team: number, key: AdvKey, scope: string | null = null, minQuals = 0): AdvRank | null {
 		const m = ADV_METRICS.find((x) => x.key === key)!;
-		const id = `${key}|${scope ?? ''}`;
+		const id = `${key}|${scope ?? ''}|${minQuals}`;
 		let entry = this.ranks.get(id);
 		if (!entry) {
 			const best = new Map<number, number>();
 			for (const t of this.byTeam.keys()) {
-				const b = this.best(t, key, scope);
+				const b = this.best(t, key, scope, minQuals);
 				if (b) best.set(t, m.lower ? -b.value : b.value);
 			}
 			entry = { best, sorted: [...best.values()].sort((a, b) => b - a) };

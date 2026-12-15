@@ -1,13 +1,16 @@
 <script lang="ts">
 	// RS, RP OPR, DPR, adj DPR and CWM across the field: each team's best event as a histogram with
 	// percentiles, and the top 10 teams. From `{scope}/advanced.json` (server/src/stats/ratings.ts).
+	import { createQuery } from '@tanstack/svelte-query';
+	import { ratingsQueryOptions, topPercent } from '#lib/api/ratings.ts';
 	import type { AdvancedSummary, OprHistogram } from '#lib/api/stats.ts';
 	import Chart from '#lib/charts/Chart.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import { oprHistogram, shortDate } from '#lib/global/charts.ts';
 	import { ADV_METRICS, type AdvKey } from '#lib/model/advanced.ts';
+	import { myTeam } from '#lib/stores/myTeam.svelte.ts';
 
-	let { summary, season }: { summary: AdvancedSummary; season: number } = $props();
+	let { summary, season, scope = 'all' }: { summary: AdvancedSummary; season: number; scope?: string } = $props();
 
 	let key = $state<AdvKey>('ccwm');
 	const options = ADV_METRICS.map((m) => ({ value: m.key, label: m.label }));
@@ -24,6 +27,17 @@
 				]
 			: []
 	);
+	// The team set in settings, as a blue line: its best event by the same rules as the histogram.
+	const ratings = createQuery(() => ({ ...ratingsQueryOptions(season), enabled: !!myTeam.current }));
+	const region = $derived(scope === 'all' ? null : scope);
+	const mine = $derived.by(() => {
+		const team = myTeam.current;
+		const idx = ratings.data;
+		if (!team || !idx) return null;
+		const best = idx.best(team.number, key, region, summary.minQuals);
+		return best ? { team, best, rank: idx.rank(team.number, key, region, summary.minQuals) } : null;
+	});
+
 	/** The chart helper's shape: percentiles as numbers, the leader as `best`. */
 	const chart = $derived<OprHistogram | null>(
 		h && h.teams > 0
@@ -42,6 +56,7 @@
 	<h2 id="adv-dist-h" class="text-lg font-semibold tracking-tight">advanced stats</h2>
 	<p class="text-sm text-muted">
 		each team's best {m.label} (events with at least {summary.minQuals} quals){m.lower ? ', where lower is better' : ''}. {m.title}
+		{#if myTeam.current}the blue line is {myTeam.current.number}.{/if}
 	</p>
 	<Segmented bind:value={key} {options} class="mt-3" />
 
@@ -57,10 +72,21 @@
 						<span class="rounded-full bg-surface-2 px-2.5 py-1"><span class="text-muted">{label}</span> <span class="font-semibold tabular-nums">{fmt(v)}</span></span>
 					{/each}
 					<span class="rounded-full bg-surface-2 px-2.5 py-1 text-muted">{h.teams.toLocaleString()} teams</span>
+					{#if mine}
+						<a class="rounded-full bg-blue-al-soft px-2.5 py-1 text-blue-al hover:underline" href="/teams/{mine.team.number}" title="{mine.team.name} at {mine.best.eventName}">
+							{mine.team.number} <span class="font-semibold tabular-nums">{fmt(mine.best.value)}</span>{#if mine.rank}&nbsp;· #{mine.rank.rank} of {mine.rank.count} · {topPercent(mine.rank)}{/if}
+						</a>
+					{:else if myTeam.current && ratings.data}
+						<span class="rounded-full bg-surface-2 px-2.5 py-1 text-muted">{myTeam.current.number} has no {m.label} here yet</span>
+					{/if}
 				</p>
 				<div class="mt-3">
 					<Chart
-						option={(t) => oprHistogram(t, chart, m.label, { lower: m.lower, clickable: false })}
+						option={(t) => oprHistogram(t, chart, m.label, {
+								lower: m.lower,
+								clickable: false,
+								mine: mine ? { label: String(mine.team.number), value: mine.best.value } : undefined
+							})}
 						height={240}
 						label="histogram of team best {m.label} with median, top 25%, top 10% and best markers"
 					/>
