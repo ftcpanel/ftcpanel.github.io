@@ -192,7 +192,7 @@ FTC Scout OPR is shown next to model strengths, not replaced.
 - First launch: pick your team (search); stored in `localStorage`. No account.
 - **Live card**: current/next event; next match with time, partner, opponents, predicted score, and win probability; last result with component breakdown vs prediction.
 - **Event status**: current rank (FTC Scout), projected final rank distribution, RP tracker per match.
-- **OPR by match** (built, header chart on My Team and team pages, `src/lib/model/oprHistory.ts`): the team's no-penalty OPR after each of its qualification matches this season, fitted on that event's quals so far (same fit as FTC Scout; the last point per event uses all its quals, so it equals the event OPR). The current/latest event comes from its live feed; each earlier event's matches are fetched once with the lean `EventMatches` query (finished events cached for the session). Falls back to one point per event while loading.
+- **Stat by match** (built, header chart on My Team and team pages, `src/lib/model/statHistory.ts`): tap any OPR or advanced stat tile to chart it. The team's no-penalty OPR (or component OPR, RS, RP OPR, DPR, adj DPR, CWM) after each of its qualification matches this season, fitted on that event's quals so far (same fit as FTC Scout; the last point per event uses all its quals, so it equals the event OPR). The current/latest event comes from its live feed; each earlier event's matches are fetched once with the lean `EventMatches` query (finished events cached for the session). Falls back to one point per event while loading.
 - **Rank chart** (built): rank after each of my qual matches at the current/latest event (recomputed from results, last point pinned to the live ranking), and rank at each event this season.
 - **Where you stand** (built, `ScopeRanks.svelte`): season OPR rank in league, region, nation and world. Region and nation are FTC Scout `quickStats(region:)` (region = the team's events' `regionCode`; nation = `UnitedStates` for US regions, the region itself for two-letter country regions, none for e.g. Canadian provinces). League has no API ranking: rank by best OPR among teams at the league's meets/tournament. Each card links to its leaderboard (`/teams?scope=…&region=…&league=…&team=N`), which opens with the team's card shown. The league list and its board are shared through `api/league.ts`.
 - **At an event** (built, `MyTeamAtEvent.svelte`): rank, next match with win %, last result, and every match on my schedule (upcoming with my win %, played with W/L and score) plus expected wins from the matches left.
@@ -280,7 +280,7 @@ src/
   lib/
     api/          client.ts (HTTP + shared WS), queries.ts (all documents), gql/ (generated)
     seasons/      2026.ts, types.ts, index.ts (registry + match/stats normalizers)
-    model/        matchup.ts, powerRatings.ts, oprHistory.ts, advancement.ts, linalg.ts (+ specs); later epa.ts, rp.ts, sim/ (worker)
+    model/        matchup.ts, powerRatings.ts, statHistory.ts, advancement.ts, linalg.ts (+ specs); later epa.ts, rp.ts, sim/ (worker)
     live/         liveEvent.svelte.ts (feed, subscription, polling, model)
     stores/       myTeam.svelte.ts
     charts/       echarts.ts (modular registry), theme.ts, Chart.svelte

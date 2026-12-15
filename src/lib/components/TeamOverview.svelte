@@ -24,10 +24,10 @@
 	import TeamRpCard from '#lib/components/TeamRpCard.svelte';
 	import { computePowerRatings } from '#lib/model/powerRatings.ts';
 	import { num, place, record } from '#lib/format.ts';
-	import { ADV_METRICS, type AdvValues } from '#lib/model/advanced.ts';
+	import { ADV_BY_KEY, ADV_METRICS, type AdvKey, type AdvValues } from '#lib/model/advanced.ts';
 	import { homeRegion } from '#lib/regions.ts';
 	import { acquireLiveEvent, type LiveEvent } from '#lib/live/liveEvent.svelte.ts';
-	import { oprHistory } from '#lib/model/oprHistory.ts';
+	import { statHistory } from '#lib/model/statHistory.ts';
 	import { rankHistory } from '#lib/model/rankHistory.ts';
 	import { normalizeMatch, normalizeStats, seasonInfo } from '#lib/seasons/index.ts';
 
@@ -62,16 +62,26 @@
 			: []
 	);
 	const qs = $derived(t?.quickStats);
+	// Quick stats come as auto / dc / eg in the season's component order.
 	const tiles = $derived(
 		qs
 			? [
-					{ label: 'total OPR', stat: qs.tot },
-					{ label: 'auto', stat: qs.auto },
-					{ label: 'teleop', stat: qs.dc },
-					{ label: 'endgame', stat: qs.eg }
+					{ key: 'total', label: 'total OPR', stat: qs.tot },
+					...(['auto', 'dc', 'eg'] as const).flatMap((q, i) => {
+						const c = season.components[i];
+						return c ? [{ key: c.key, label: c.label, stat: qs[q] }] : [];
+					})
 				]
 			: []
 	);
+	/** The stat the header chart shows: 'total', a component key, or an advanced stat key. Tiles pick it. */
+	let chartKey = $state('total');
+	const chartStat = $derived.by(() => {
+		const adv = ADV_BY_KEY[chartKey as AdvKey];
+		if (adv) return { label: adv.label, digits: adv.digits };
+		const c = season.components.find((x) => x.key === chartKey);
+		return { label: c ? `${c.label} OPR` : 'OPR', digits: 1 };
+	});
 	const topPct = $derived(qs ? (qs.tot.rank / qs.count) * 100 : null);
 	const season = $derived(seasonInfo(activeSeason.current));
 
@@ -105,7 +115,7 @@
 			staleTime: e.event.finished ? Infinity : 60_000
 		}))
 	}));
-	const oprPoints = $derived.by(() => {
+	const statPoints = $derived.by(() => {
 		if (pastMatches.some((r) => r.isPending) || (focusCode && !focusFeed?.info)) return null;
 		const sources = [
 			...pastEvents.map((e, i) => ({
@@ -116,7 +126,7 @@
 			...(focus && focusFeed ? [{ code: focus.event.code, start: focus.event.start, matches: focusFeed.matches }] : [])
 		].sort((a, b) => a.start.localeCompare(b.start));
 		const startOf = new Map(sources.map((s) => [s.code, s.start]));
-		return oprHistory(number, sources).map((p) => ({ ...p, start: startOf.get(p.event)! }));
+		return statHistory(number, sources, season).map((p) => ({ ...p, start: startOf.get(p.event)! }));
 	});
 	/**
 	 * Advanced stats at each event whose matches have loaded: RS from FTC Scout, the rest fitted on
@@ -149,26 +159,40 @@
 	);
 	/** Falls back to one point per event while matches load (or if they fail). */
 	const oprChart = $derived.by(() => {
-		if (oprPoints && oprPoints.length >= 2) {
-			const pinned = oprPoints.flatMap((p, i) => (p.first ? [i] : []));
+		const { label } = chartStat;
+		if (statPoints && statPoints.length >= 2) {
+			const pinned = statPoints.flatMap((p, i) => (p.first ? [i] : []));
 			return {
-				title: 'OPR by match',
-				values: oprPoints.map((p) => p.opr),
-				labels: oprPoints.map((p) => (p.first ? shortDate(p.start) : p.label)),
+				title: `${label} by match`,
+				values: statPoints.map((p) => p.values[chartKey] ?? NaN),
+				labels: statPoints.map((p) => (p.first ? shortDate(p.start) : p.label)),
 				pinned: pinned.length > 1 ? pinned : undefined,
-				label: 'OPR after each qualification match this season'
+				label: `${label} after each qualification match this season`
 			};
 		}
 		if (played.length >= 2) {
+			const at = (e: (typeof played)[number]) => {
+				if (chartKey === 'total') return e.stats!.oprNp;
+				if (chartKey === 'rs') return e.stats!.rs;
+				if (ADV_BY_KEY[chartKey as AdvKey]) return advByEvent.get(e.event.code)?.[chartKey as AdvKey] ?? NaN;
+				return e.stats!.opr[chartKey] ?? NaN;
+			};
 			return {
-				title: 'OPR by event',
-				values: played.map((e) => e.stats!.oprNp),
+				title: `${label} by event`,
+				values: played.map(at),
 				labels: played.map((e) => shortDate(e.event.start)),
 				pinned: undefined,
-				label: 'OPR at each event this season'
+				label: `${label} at each event this season`
 			};
 		}
 		return null;
+	});
+	/** The chart can't draw gaps, so a missing value (e.g. RS before a counted match) repeats the last one. */
+	const chartValues = $derived.by(() => {
+		let prev = NaN;
+		const vals = (oprChart?.values ?? []).map((v) => (prev = Number.isFinite(v) ? v : prev));
+		const first = vals.find((v) => Number.isFinite(v)) ?? 0;
+		return vals.map((v) => (Number.isFinite(v) ? v : first));
 	});
 	const seasonRanks = $derived(
 		played.map((e) => ({ name: e.event.name, label: shortDate(e.event.start), rank: e.stats!.rank, of: null }))
@@ -196,12 +220,15 @@
 		</div>
 		{#if oprChart}
 			<div class="mt-6">
-				<p class="mb-1 text-sm text-ink/80">{oprChart.title}</p>
+				<p class="mb-1 text-sm text-ink/80">
+					{oprChart.title}{#if chartKey !== 'total'}&nbsp;·
+						<button type="button" class="underline decoration-current/40 underline-offset-2 hover:decoration-current" onclick={() => (chartKey = 'total')}>back to OPR</button>{/if}
+				</p>
 				<HeroChart
-					values={oprChart.values}
+					values={chartValues}
 					labels={oprChart.labels}
 					pinned={oprChart.pinned}
-					note="{num(oprChart.values.at(-1))} OPR"
+					note="{num(oprChart.values.at(-1), chartStat.digits)} {chartStat.label}"
 					label={oprChart.label}
 				/>
 			</div>
@@ -220,12 +247,17 @@
 					<div class="card h-32 animate-pulse"></div>
 				{/each}
 			{:else}
-				{#each tiles as tile (tile.label)}
-					<div class="card p-5">
+				{#each tiles as tile (tile.key)}
+					<button
+						type="button"
+						aria-pressed={chartKey === tile.key}
+						onclick={() => (chartKey = tile.key)}
+						class="card flex flex-col justify-start p-5 text-left transition hover:-translate-y-0.5 {chartKey === tile.key ? 'ring-2 ring-accent' : ''}"
+					>
 						<p class="eyebrow text-muted">{tile.label}</p>
 						<p class="mt-2 font-display text-4xl">{num(tile.stat.value)}</p>
 						<p class="mt-1 text-sm text-muted">#{tile.stat.rank.toLocaleString()} of {qs!.count.toLocaleString()}</p>
-					</div>
+					</button>
 				{:else}
 					<p class="card col-span-full p-5 text-sm text-muted">
 						{#if activeSeason.isPast}no matches played that season{activeSeason.current <= 2021 ? ' (remote events have no head-to-head matches)' : ''}.{:else}no matches played this season yet.{/if}
@@ -237,9 +269,9 @@
 		{#if !team.isPending && played.length}
 			<section aria-labelledby="adv-h">
 				<h2 id="adv-h" class="sr-only">advanced stats</h2>
-				<AdvancedTiles team={number} season={activeSeason.current} region={home} local={advLocal} />
+				<AdvancedTiles team={number} season={activeSeason.current} region={home} local={advLocal} selected={chartKey} onselect={(k) => (chartKey = k)} />
 				<p class="mt-2 px-1 text-xs text-ink/70">
-					best event this season for each stat (lowest for DPR and adj DPR), ranked against every team's best. hover a tile for what it means.
+					best event this season for each stat (lowest for DPR and adj DPR), ranked against every team's best. tap any tile to chart it above; hover for what it means.
 				</p>
 			</section>
 		{/if}
