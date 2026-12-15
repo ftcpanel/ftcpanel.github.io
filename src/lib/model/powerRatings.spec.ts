@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchRow } from '#lib/types.ts';
+import { seasonInfo } from '#lib/seasons/index.ts';
 import { computePowerRatings } from './powerRatings.ts';
 
 // Known per-team offense (points scored) and defense (points allowed vs an average defender;
@@ -151,5 +152,25 @@ describe('computePowerRatings', () => {
 			expect(v.matches).toBe(1);
 		}
 		expect(r.get(5)!.oprNp).toBeNaN();
+	});
+});
+
+describe('RP OPR', () => {
+	const season = seasonInfo(2026);
+
+	it('is only computed when the season (its RP rules) is known', () => {
+		const matches = roundRobin();
+		expect(computePowerRatings(matches, teams).get(1)!.rpOpr).toBeNaN();
+		expect(Number.isFinite(computePowerRatings(matches, teams, 'quals', undefined, season).get(1)!.rpOpr)).toBe(true);
+	});
+
+	it('credits teams that win more with more ranking points', () => {
+		const r = computePowerRatings(roundRobin(), teams, 'quals', undefined, season);
+		// Strongest offense wins most often; weakest least. No bonus RPs here, so only win/tie RP count.
+		expect(r.get(1)!.rpOpr).toBeGreaterThan(r.get(8)!.rpOpr);
+		const total = teams.reduce((s, t) => s + r.get(t)!.rpOpr, 0);
+		// Every match hands out 3 RP (one win) or 2 (a tie), split between two 2-team alliances.
+		expect(total / teams.length).toBeGreaterThan(0.4);
+		expect(total / teams.length).toBeLessThan(0.8);
 	});
 });

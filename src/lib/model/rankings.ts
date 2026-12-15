@@ -11,7 +11,7 @@
 // adapter.
 
 import type { SeasonInfo } from '#lib/seasons/index.ts';
-import type { MatchRow, TeamEventStats } from '#lib/types.ts';
+import type { AllianceScore, MatchRow, TeamEventStats } from '#lib/types.ts';
 
 export interface TeamMatchRecord {
 	rp: number;
@@ -20,6 +20,15 @@ export interface TeamMatchRecord {
 	/** Per-match tiebreaker values, in SeasonInfo.tiebreakers order. */
 	tb: number[];
 	rpHits: Record<string, boolean>;
+}
+
+/** Ranking points an alliance earned in a match: win/tie RP plus each bonus RP it hit. */
+export function allianceRp(own: AllianceScore, opp: AllianceScore, season: SeasonInfo): number {
+	const result = own.total > opp.total ? 'W' : own.total < opp.total ? 'L' : 'T';
+	return (
+		(result === 'W' ? season.winRp.win : result === 'T' ? season.winRp.tie : 0) +
+		season.rps.reduce((n, rp) => n + (own.rp[rp.key] ? 1 : 0), 0)
+	);
 }
 
 /** Each team's counted qualification results (surrogate appearances excluded), in play order. */
@@ -35,9 +44,7 @@ export function teamRecords(matches: MatchRow[], season: SeasonInfo): Map<number
 			const o = opp.score;
 			if (!s || !o) continue;
 			const result = s.total > o.total ? 'W' : s.total < o.total ? 'L' : 'T';
-			const earned =
-				(result === 'W' ? season.winRp.win : result === 'T' ? season.winRp.tie : 0) +
-				season.rps.reduce((n, rp) => n + (s.rp[rp.key] ? 1 : 0), 0);
+			const earned = allianceRp(s, o, season);
 			for (const t of own.teams) {
 				if (t.surrogate) continue;
 				const list = records.get(t.number) ?? [];

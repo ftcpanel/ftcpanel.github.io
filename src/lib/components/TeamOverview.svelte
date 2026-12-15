@@ -20,6 +20,8 @@
 	import RankChart from '#lib/components/RankChart.svelte';
 	import ScopeRanks from '#lib/components/ScopeRanks.svelte';
 	import TeamEventLive from '#lib/components/TeamEventLive.svelte';
+	import TeamRpCard from '#lib/components/TeamRpCard.svelte';
+	import { computePowerRatings } from '#lib/model/powerRatings.ts';
 	import { num, place, record } from '#lib/format.ts';
 	import { acquireLiveEvent, type LiveEvent } from '#lib/live/liveEvent.svelte.ts';
 	import { oprHistory } from '#lib/model/oprHistory.ts';
@@ -112,6 +114,20 @@
 		].sort((a, b) => a.start.localeCompare(b.start));
 		const startOf = new Map(sources.map((s) => [s.code, s.start]));
 		return oprHistory(number, sources).map((p) => ({ ...p, start: startOf.get(p.event)! }));
+	});
+	/** RP OPR at each event whose matches have loaded (fitted like OPR on quals, in the browser). */
+	const rpOprByEvent = $derived.by(() => {
+		const out = new Map<string, number>();
+		const add = (code: string, matches: ReturnType<typeof normalizeMatch>[]) => {
+			const v = computePowerRatings(matches, [], 'quals', undefined, season).get(number)?.rpOpr;
+			if (v !== undefined && Number.isFinite(v)) out.set(code, v);
+		};
+		pastEvents.forEach((e, i) => {
+			const m = pastMatches[i]?.data?.eventByCode?.matches;
+			if (m) add(e.event.code, m.map(normalizeMatch));
+		});
+		if (focusCode && focusFeed?.info) add(focusCode, focusFeed.matches);
+		return out;
 	});
 	/** Falls back to one point per event while matches load (or if they fail). */
 	const oprChart = $derived.by(() => {
@@ -216,6 +232,14 @@
 			<RankChart event={eventRanks} eventName={focus?.event.name ?? null} eventHref={focusCode ? `/events/${CURRENT_SEASON}/${focusCode}` : null} season={seasonRanks} />
 		{/if}
 
+		{#if !team.isPending && played.length}
+			<TeamRpCard
+				events={played.map((e) => ({ code: e.event.code, name: e.event.name, stats: e.stats! }))}
+				rpOpr={rpOprByEvent}
+				{season}
+			/>
+		{/if}
+
 		{#if !team.isPending && t}
 			<AdvancementPath team={t.number} events={events.map((e) => e.event)} />
 		{/if}
@@ -227,7 +251,7 @@
 					<EventCard event={e.event}>
 						{#if e.stats}
 							<p class="mt-1 text-sm">
-								rank <span class="font-semibold">{e.stats.rank}</span> · {record(e.stats)} · OPR {num(e.stats.oprNp)}
+								rank <span class="font-semibold">{e.stats.rank}</span> · {record(e.stats)} · OPR {num(e.stats.oprNp)}{#if rpOprByEvent.has(e.event.code)}&nbsp;· RP OPR {num(rpOprByEvent.get(e.event.code), 2)}{/if}
 							</p>
 						{/if}
 					</EventCard>
