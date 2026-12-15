@@ -24,10 +24,14 @@ FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ─�
 | `{season}/scopes.json` | `"all"` plus every region code with data |
 | `{season}/regions.json` | Median and p90 best OPR per region |
 | `{season}/{scope}/weekly.json` | Per week: matches, events, teams, np score p25–p90/max, component averages, penalties |
-| `{season}/{scope}/opr-distribution.json` | Histogram and percentiles of each team's best np OPR; by month |
+| `{season}/{scope}/opr-distribution.json` | Histogram, percentiles and best team of each team's best np OPR per metric (total, auto, teleop, endgame); field OPR by week |
 | `{season}/{scope}/margins.json` | Win margin histogram, red/blue wins |
 | `{season}/{scope}/leaders.json` | Top 10 np scores, top 10 OPRs, biggest OPR gains |
 | `{season}/{scope}/record-timelines.json` | Season-high progressions for alliance scores and team OPR: total and each component |
+| `{season}/{scope}/opr-teams.json`, `margin-matches.json` | Rows behind the histograms (drill-down pages) |
+| `{season}/{scope}/backtest.json` | The site's match predictor replayed over every played match: accuracy, skew, calibration, upsets |
+| `raw/snapshot.json` | Manifest of the database snapshot: time, size, sha256, schema version, matches per season |
+| `raw/ftcpanel.sqlite.gz` | Gzipped read-only copy of the whole SQLite database (rewritten when a run adds matches, and nightly) |
 
 Team OPR only counts from events where the team played at least 5 quals (`MIN_QUALS` in `src/stats/records.ts`).
 
@@ -43,6 +47,27 @@ FTCPANEL_DB=/tmp/stats.db FTCPANEL_OUT=/tmp/out/v1 npm run ingest -- --mode=quic
 ```
 
 After editing GraphQL documents in `../src/lib/api/queries.ts`, run `npm run codegen` in the repo root.
+
+## Prediction engine lab
+
+`npm run lab` backtests prediction engines on every stored match and prints them side by side. It reads
+the database snapshot from `https://ftc.hunterdorrill.xyz/api/v1/raw/` (cached in `~/.cache/ftcpanel`,
+re-downloaded only when the server's copy changes), so experiments never touch FTC Scout.
+
+```sh
+npm run lab -- --list                               # engines in src/lab/engines.ts
+npm run lab -- --engines v1,v1-best-prior           # all matches this season
+npm run lab -- --region USTXNO --level quals --since 2026-11-01 --json /tmp/run.json
+npm run lab -- --db /srv/ftcpanel/data/ftcpanel.sqlite   # on the server, straight from the live database
+```
+
+Columns: accuracy, Brier score and log loss (lower is better), ECE (calibration error), favorite skew
+(positive = overconfident), score bias and MAE (no-penalty points). Every engine predicts each match from
+only the matches before it at its event, plus final stats of the team's earlier events.
+
+To try an idea, add an `Engine` (`src/lab/engine.ts`) to `ENGINES` in `src/lab/engines.ts`. `v1` is the
+site's current model; port a winner to `../src/lib/model/matchup.ts` so the event pages and the
+Global Breakdown backtest pick it up.
 
 ## Server setup (Ubuntu, nginx facing the internet)
 

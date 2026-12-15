@@ -3,7 +3,8 @@
 // team's previous event as the prior. The same out-of-sample record the event pages show as "model
 // called x/y", across the whole season.
 
-import { fitEventModel, predictMatchup } from '../../../src/lib/model/matchup.ts';
+import { ENGINES } from '../lab/engines.ts';
+import type { Engine } from '../lab/engine.ts';
 import type { MatchRow } from '../../../src/lib/types.ts';
 import { round, weekStart } from './math.ts';
 import type { AllianceRow, SeasonData, TeamEventRow, TeamRef } from './types.ts';
@@ -24,17 +25,6 @@ export interface Prediction {
 	blueNp: number;
 	winner: 'red' | 'blue' | 'tie';
 	confidence: 'low' | 'medium' | 'high';
-}
-
-/** Each team's component OPRs from its latest event that ended before `start`. */
-function priorsAt(byTeam: Map<number, TeamEventRow[]>, teams: number[], start: string) {
-	const priors = new Map<number, Record<string, number>>();
-	for (const t of teams) {
-		const before = (byTeam.get(t) ?? []).filter((e) => e.end < start && e.qualPlayed > 0);
-		const last = before.at(-1);
-		if (last) priors.set(t, last.opr);
-	}
-	return priors;
 }
 
 function toMatchRows(rows: AllianceRow[]): MatchRow[] {
@@ -66,8 +56,13 @@ function toMatchRows(rows: AllianceRow[]): MatchRow[] {
 		})) as unknown as MatchRow[];
 }
 
-/** Every played match of the season, predicted out of sample. */
-export function predictSeason(data: SeasonData): Prediction[] {
+export interface PredictOptions {
+	/** Only events in this region. */
+	region?: string | null;
+}
+
+/** Every played match of the season, predicted out of sample by `engine` (default: the site's model). */
+export function predictSeason(data: SeasonData, engine: Engine = ENGINES[0], opts: PredictOptions = {}): Prediction[] {
 	const components = data.components.map((c) => c.key);
 	const byTeam = new Map<number, TeamEventRow[]>();
 	for (const t of [...data.teamEvents].sort((a, b) => a.end.localeCompare(b.end))) {
@@ -77,6 +72,7 @@ export function predictSeason(data: SeasonData): Prediction[] {
 	}
 	const byEvent = new Map<string, AllianceRow[]>();
 	for (const a of data.alliances) {
+		if (opts.region && a.region !== opts.region) continue;
 		const list = byEvent.get(a.event);
 		if (list) list.push(a);
 		else byEvent.set(a.event, [a]);
@@ -85,16 +81,25 @@ export function predictSeason(data: SeasonData): Prediction[] {
 	const out: Prediction[] = [];
 	for (const [code, rows] of byEvent) {
 		const meta = data.events.get(code);
+		const start = meta?.start ?? '';
 		const matches = toMatchRows(rows);
 		const teams = [...new Set(rows.flatMap((r) => r.teams))];
-		const priors = priorsAt(byTeam, teams, meta?.start ?? '');
+		const predict = engine.forEvent({
+			season: data.season,
+			event: code,
+			start,
+			region: meta?.region ?? null,
+			components,
+			teams,
+			// Strictly before: an event's own final stats would leak its results into the prior.
+			history: (team) => (byTeam.get(team) ?? []).filter((e) => e.end < start)
+		});
 		for (let i = 0; i < matches.length; i++) {
 			const m = matches[i];
-			const model = fitEventModel(matches.slice(0, i), teams, priors, components);
-			if (!model.hasData) continue;
 			const red = m.red.teams.map((t) => t.number);
 			const blue = m.blue.teams.map((t) => t.number);
-			const p = predictMatchup(model, red, blue);
+			const p = predict(matches.slice(0, i), red, blue);
+			if (!p) continue;
 			out.push({
 				event: code,
 				region: meta?.region ?? null,
@@ -104,12 +109,12 @@ export function predictSeason(data: SeasonData): Prediction[] {
 				red,
 				blue,
 				pRed: p.pRed,
-				redPred: p.red.total,
-				bluePred: p.blue.total,
+				redPred: p.red,
+				bluePred: p.blue,
 				redNp: m.red.score!.np,
 				blueNp: m.blue.score!.np,
 				winner: m.winner as Prediction['winner'],
-				confidence: p.confidence
+				confidence: p.confidence ?? 'medium'
 			});
 		}
 	}

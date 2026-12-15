@@ -19,6 +19,7 @@ import {
 	type EventInfo
 } from './db.ts';
 import { exportAll, writeMeta } from './export.ts';
+import { snapshotDue, writeSnapshot } from './snapshot.ts';
 import { BudgetExhausted, FtcScout, RateLimited } from './ftcscout.ts';
 import { isoDate, needsRefresh } from './selection.ts';
 import { loadSeason } from './stats/load.ts';
@@ -161,6 +162,14 @@ async function main() {
 
 	const matches = matchCount(db, cfg.season);
 	const newMatches = Math.max(0, matches - matchesBefore);
+	let snapshotBytes: number | null = null;
+	if (snapshotDue(cfg.out, { newMatches, mode })) {
+		try {
+			snapshotBytes = writeSnapshot(db, cfg.out).bytes;
+		} catch (err) {
+			log.warn(`snapshot failed: ${(err as Error).message}`);
+		}
+	}
 	const finishedAt = new Date().toISOString();
 	finishRun(db, runId, { at: finishedAt, requests: api.requests, eventsRefreshed: refreshed, newMatches, fetchMs, computeMs, error });
 
@@ -187,6 +196,8 @@ async function main() {
 			dbBytes: dbBytes(cfg.db),
 			exportFiles: exported.files,
 			exportBytes: exported.bytes,
+			// Gzipped database copy at raw/ftcpanel.sqlite.gz (null when this run didn't rewrite it).
+			snapshotBytes,
 			// FTC Scout's own counts, to compare coverage (null when this run didn't ask).
 			ftcScout
 		},
