@@ -119,6 +119,15 @@
 								<Icon name="arrow-up-right" class="size-4" />
 							</span>
 						</a>
+						<a
+							href="/events/{season}/{code}/alliances"
+							class="chip mt-3 flex h-13 items-center justify-between rounded-full pr-2 pl-6 font-medium transition hover:-translate-y-0.5"
+						>
+							alliance picker
+							<span class="grid size-9 place-items-center rounded-full bg-ink/15">
+								<Icon name="arrow-up-right" class="size-4" />
+							</span>
+						</a>
 					</div>
 				</div>
 			{:else}
