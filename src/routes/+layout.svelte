@@ -61,7 +61,7 @@
 				{/if}
 				<footer class="space-y-1 px-4 pb-6 text-center lg:pt-2">
 					<p class="text-xs text-muted">
-						Maintained by
+						made with ❤️ by
 						<a
 							class="underline decoration-line underline-offset-2 transition hover:text-ink hover:decoration-current"
 							href="https://github.com/St-Marks-Robotics-FTC"
