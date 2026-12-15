@@ -87,7 +87,7 @@ export interface ProxyTotals {
 /** `proxy.json`, written by the query proxy about once a minute. */
 export interface ProxyStats {
 	generatedAt: string;
-	/** Oldest hour in the database (kept 90 days). */
+	/** Oldest hour in the database (rows are kept forever). */
 	trackingSince: string | null;
 	last24h: ProxyTotals;
 	last7d: ProxyTotals;

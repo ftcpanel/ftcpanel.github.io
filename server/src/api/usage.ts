@@ -6,9 +6,6 @@ import { PAGE_KEYS, type ProxyStats, type ProxyTotals } from '../../../src/lib/a
 import type { DB } from '../db.ts';
 import type { Outcome } from './proxy.ts';
 
-/** Hours kept in the database. */
-export const KEEP_DAYS = 90;
-
 const COLUMNS = ['hits', 'misses', 'coalesced', 'stale', 'errors', 'invalid'] as const;
 type Column = (typeof COLUMNS)[number];
 const COLUMN: Record<Outcome, Column> = {
@@ -42,8 +39,8 @@ export class UsageRecorder {
 		c.bytes += bytes;
 	}
 
-	/** Adds what was counted since the last flush to the database, and drops hours past KEEP_DAYS. */
-	flush(db: DB, now: number) {
+	/** Adds what was counted since the last flush to the database. Rows are kept forever. */
+	flush(db: DB) {
 		const rows = this.pending;
 		this.pending = new Map();
 		const upsert = db.prepare(`
@@ -60,7 +57,6 @@ export class UsageRecorder {
 					const [hour, page, query] = JSON.parse(key) as [string, string, string];
 					upsert.run({ hour, page, query, ...c });
 				}
-				db.prepare('DELETE FROM proxy_requests WHERE hour < ?').run(hourOf(now - KEEP_DAYS * 86_400_000));
 			})();
 		} catch (err) {
 			// Database busy or unwritable: keep the counts for the next try.

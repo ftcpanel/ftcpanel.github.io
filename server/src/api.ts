@@ -99,7 +99,7 @@ const server = createServer(async (req, res) => {
 function flushUsage() {
 	try {
 		const now = Date.now();
-		usage.flush(db, now);
+		usage.flush(db);
 		const s = proxy.status();
 		writeJson(
 			join(out, 'proxy.json'),

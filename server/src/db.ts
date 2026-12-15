@@ -86,7 +86,7 @@ const MIGRATIONS = [
 	ALTER TABLE team_event_stats ADD COLUMN rs REAL;
 	`,
 	// Query proxy usage (src/api/usage.ts): request counts per hour (UTC, `2026-12-15T05`), site page
-	// (route pattern) and query. Kept 90 days.
+	// (route pattern) and query. Kept forever (at most ~200 rows an hour: pages x queries).
 	`
 	CREATE TABLE proxy_requests (
 		hour TEXT NOT NULL,

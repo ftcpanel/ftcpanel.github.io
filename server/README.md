@@ -41,7 +41,7 @@ FTC Scout GraphQL ◀──(cache misses)── query proxy (shared cache) ◀�
 | `{season}/ratings.json` | Every team-event's RS (FTC Scout), RP OPR, DPR, adj DPR and CWM (quals, fitted with `../src/lib/model/powerRatings.ts`), for the site's leaderboards, team cards and compare page |
 | `{season}/{scope}/advanced.json` | Per advanced stat: histogram, percentiles and top 10 of each team's best event (lowest DPR / adj DPR) |
 | `{season}/{scope}/backtest.json` | The site's match predictor replayed over every played match: accuracy, skew, calibration, upsets |
-| `proxy.json` | Query proxy usage, rewritten about once a minute by `ftcpanel-api`: requests in the last 24 h / 7 days / all time split into cache hits, FTC Scout requests, shared, stale, errors and invalid; per site page and per query (7 days); hourly counts (24 h); cache size; live events watched and the last re-ingest. Counts live in the `proxy_requests` table (per hour, page and query; 90 days) |
+| `proxy.json` | Query proxy usage, rewritten about once a minute by `ftcpanel-api`: requests in the last 24 h / 7 days / all time split into cache hits, FTC Scout requests, shared, stale, errors and invalid; per site page and per query (7 days); hourly counts (24 h); cache size; live events watched and the last re-ingest. Counts live in the `proxy_requests` table (per hour, page and query; kept forever) |
 | `raw/snapshot.json` | Manifest of the database snapshot: time, size, sha256, schema version, matches per season |
 | `raw/ftcpanel.sqlite.gz` | Gzipped read-only copy of the whole SQLite database (rewritten when a run adds matches, and nightly) |
 
