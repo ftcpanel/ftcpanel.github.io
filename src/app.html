@@ -8,9 +8,9 @@
 		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#0e0e13" media="(prefers-color-scheme: dark)" />
 		<script>
-			// Theme before first paint (src/lib/stores/theme.svelte.ts).
+			// The theme picker is gone (gradient is the only look); drop its old saved choice.
 			try {
-				if (localStorage.getItem('ftcpanel:theme') === 'gradient') document.documentElement.dataset.theme = 'gradient';
+				localStorage.removeItem('ftcpanel:theme');
 			} catch {}
 		</script>
 		<title>FTCPanel</title>
