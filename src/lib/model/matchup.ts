@@ -179,7 +179,8 @@ export function fitEventModel(
 	};
 }
 
-function strengthOf(model: EventModel, team: number): TeamStrength {
+/** A team's modeled strength; teams without data get an even share of the field mean. */
+export function strengthOf(model: EventModel, team: number): TeamStrength {
 	const known = model.strengths.get(team);
 	if (known) return known;
 	const share = model.meanScore / 2 / Math.max(1, model.components.length);

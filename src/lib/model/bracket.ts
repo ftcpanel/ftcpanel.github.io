@@ -6,6 +6,9 @@
 //   4 alliances: M1 1v4, M2 2v3, M3 L1vL2, M4 W1vW2, M5 L4vW3, M6 W4vW5, M7 rematch if W5 won M6.
 //   6 alliances: M1 4v5, M2 3v6, M3 1vW1, M4 2vW2, M5 L3vL2, M6 L4vL1, M7 W3vW4, M8 W6vW5,
 //                M9 L7vW8, M10 W7vW9, M11 rematch if W9 won M10.
+//   8 alliances (competition manual figure 13-2; not seen on FTC Scout yet, so only the alliance
+//   picker uses it): M1 1v8, M2 4v5, M3 2v7, M4 3v6, M5 L1vL2, M6 L3vL4, M7 W1vW2, M8 W3vW4,
+//                M9 L7vW6, M10 L8vW5, M11 W7vW8, M12 W10vW9, M13 L11vW12, M14 W11vW13, M15 rematch.
 // Small events play only a best-of-3 "Finals" series (two alliances).
 //
 // Unplayed slots are projected with the event matchup model; title odds come from Monte Carlo.
@@ -36,7 +39,7 @@ const S = (seed: number): Source => ({ seed });
 const W = (winner: number): Source => ({ winner });
 const L = (loser: number): Source => ({ loser });
 
-export const TEMPLATES: Record<4 | 6, BracketTemplate> = {
+export const TEMPLATES: Record<4 | 6 | 8, BracketTemplate> = {
 	4: {
 		alliances: 4,
 		matches: [
@@ -63,6 +66,26 @@ export const TEMPLATES: Record<4 | 6, BracketTemplate> = {
 			{ series: 9, side: 'lower', column: 2, round: 'lower final', red: L(7), blue: W(8) },
 			{ series: 10, side: 'final', column: 0, round: 'final', red: W(7), blue: W(9) },
 			{ series: 11, side: 'final', column: 0, round: 'final (if needed)', red: W(7), blue: W(9), ifNeeded: true }
+		]
+	},
+	8: {
+		alliances: 8,
+		matches: [
+			{ series: 1, side: 'upper', column: 0, round: 'upper round 1', red: S(1), blue: S(8) },
+			{ series: 2, side: 'upper', column: 0, round: 'upper round 1', red: S(4), blue: S(5) },
+			{ series: 3, side: 'upper', column: 0, round: 'upper round 1', red: S(2), blue: S(7) },
+			{ series: 4, side: 'upper', column: 0, round: 'upper round 1', red: S(3), blue: S(6) },
+			{ series: 5, side: 'lower', column: 0, round: 'lower round 1', red: L(1), blue: L(2) },
+			{ series: 6, side: 'lower', column: 0, round: 'lower round 1', red: L(3), blue: L(4) },
+			{ series: 7, side: 'upper', column: 1, round: 'upper round 2', red: W(1), blue: W(2) },
+			{ series: 8, side: 'upper', column: 1, round: 'upper round 2', red: W(3), blue: W(4) },
+			{ series: 9, side: 'lower', column: 1, round: 'lower round 2', red: L(7), blue: W(6) },
+			{ series: 10, side: 'lower', column: 1, round: 'lower round 2', red: L(8), blue: W(5) },
+			{ series: 11, side: 'upper', column: 2, round: 'upper final', red: W(7), blue: W(8) },
+			{ series: 12, side: 'lower', column: 2, round: 'lower round 3', red: W(10), blue: W(9) },
+			{ series: 13, side: 'lower', column: 3, round: 'lower final', red: L(11), blue: W(12) },
+			{ series: 14, side: 'final', column: 0, round: 'final', red: W(11), blue: W(13) },
+			{ series: 15, side: 'final', column: 0, round: 'final (if needed)', red: W(11), blue: W(13), ifNeeded: true }
 		]
 	}
 };
