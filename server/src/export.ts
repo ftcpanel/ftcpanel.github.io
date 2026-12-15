@@ -1,5 +1,6 @@
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { backtestSummary, predictSeason } from './stats/backtest.ts';
 import { regions, scopeFiles } from './stats/compute.ts';
 import type { SeasonData } from './stats/types.ts';
 
@@ -18,7 +19,8 @@ export function writeJson(path: string, value: unknown): number {
  *   meta.json                         freshness, run status and backend numbers (written by writeMeta, last)
  *   {season}/scopes.json              'all' plus every region code with data
  *   {season}/regions.json             region comparison
- *   {season}/{scope}/weekly.json, opr-distribution.json, margins.json, leaders.json, record-timelines.json
+ *   {season}/{scope}/weekly.json, opr-distribution.json, margins.json, leaders.json, record-timelines.json,
+ *     opr-teams.json, margin-matches.json, backtest.json
  */
 export function exportAll(out: string, data: SeasonData): { files: number; bytes: number } {
 	const seasonDir = join(out, String(data.season));
@@ -30,10 +32,14 @@ export function exportAll(out: string, data: SeasonData): { files: number; bytes
 		bytes += writeJson(path, value);
 		files++;
 	};
+	// Predicted once for the season (events don't depend on each other), then summarized per scope.
+	const predictions = predictSeason(data);
 	for (const scope of scopes) {
 		for (const [name, value] of Object.entries(scopeFiles(data, scope === 'all' ? null : scope))) {
 			write(join(seasonDir, scope, name), value);
 		}
+		const scoped = scope === 'all' ? predictions : predictions.filter((p) => p.region === scope);
+		write(join(seasonDir, scope, 'backtest.json'), backtestSummary(data, scoped));
 	}
 	write(join(seasonDir, 'scopes.json'), scopes);
 	write(join(seasonDir, 'regions.json'), regions(data));
