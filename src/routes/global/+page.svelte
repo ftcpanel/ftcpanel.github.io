@@ -145,19 +145,19 @@
 			<section class="card p-5 sm:p-6" aria-labelledby="trend-h">
 				<h2 id="trend-h" class="text-lg font-semibold tracking-tight">scores through the season</h2>
 				<p class="text-sm text-muted">no-penalty alliance score each week, quals and playoffs.</p>
-				<div class="mt-3"><Chart option={(t) => scoreTrend(t, weeks)} height={280} label="Weekly alliance score: median, middle half, top 10% and best" /></div>
+				<div class="mt-3"><Chart option={(t) => scoreTrend(t, weeks)} height={280} label="weekly alliance score: median, middle half, top 10% and best" /></div>
 			</section>
 
 			<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 				<section class="card p-5 sm:p-6" aria-labelledby="sources-h">
 					<h2 id="sources-h" class="text-lg font-semibold tracking-tight">where the points come from</h2>
 					<p class="text-sm text-muted">average points per alliance by phase, each week.</p>
-					<div class="mt-3"><Chart option={(t) => pointSources(t, weeks, components)} height={240} label="Average auto, teleop and endgame points per week" /></div>
+					<div class="mt-3"><Chart option={(t) => pointSources(t, weeks, components)} height={240} label="average auto, teleop and endgame points per week" /></div>
 				</section>
 				<section class="card p-5 sm:p-6" aria-labelledby="activity-h">
 					<h2 id="activity-h" class="text-lg font-semibold tracking-tight">activity and penalties</h2>
 					<p class="text-sm text-muted">matches played each week, and penalty points given away per alliance.</p>
-					<div class="mt-3"><Chart option={(t) => activity(t, weeks)} height={240} label="Matches per week and penalty points per alliance" /></div>
+					<div class="mt-3"><Chart option={(t) => activity(t, weeks)} height={240} label="matches per week and penalty points per alliance" /></div>
 				</section>
 			</div>
 

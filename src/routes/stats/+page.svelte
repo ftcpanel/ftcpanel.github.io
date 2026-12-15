@@ -124,7 +124,7 @@ Ties in RS are broken by:
 			is the <strong>least-squares</strong> solution, the set of values that makes the total squared error smallest:
 		</p>
 		{@render math(
-			`For each alliance result r, with teams i and j and score s_r:
+			`for each alliance result r, with teams i and j and score s_r:
   OPR_i + OPR_j ≈ s_r
 
 Choose OPR to minimize  Σ_r ( s_r − OPR_i − OPR_j )²
@@ -179,7 +179,7 @@ team (1 if the team was on that alliance, else 0), b holds the scores:
 		{@render part('the math')}
 		<p class="mt-1">the same least-squares fit as OPR, with the opposing alliance's score on the right-hand side:</p>
 		{@render math(
-			`For each alliance result r, with teams i and j, and opponent score o_r:
+			`for each alliance result r, with teams i and j, and opponent score o_r:
   DPR_i + DPR_j ≈ o_r
 
   (AᵀA + εI) · DPR = Aᵀo        (ε = 0.000001)`
@@ -208,7 +208,7 @@ team (1 if the team was on that alliance, else 0), b holds the scores:
 		{@render part('the math')}
 		<p class="mt-1">the same fit again, with the margin on the right-hand side:</p>
 		{@render math(
-			`For each alliance result r:
+			`for each alliance result r:
   CCWM_i + CCWM_j ≈ s_r − o_r
 
   (AᵀA + εI) · CCWM = Aᵀ(s − o)`
@@ -235,7 +235,7 @@ team (1 if the team was on that alliance, else 0), b holds the scores:
 			explained by its own offense plus the opponents' defense:
 		</p>
 		{@render math(
-			`For each alliance result r, own teams i, j and opponents k, l:
+			`for each alliance result r, own teams i, j and opponents k, l:
   o_i + o_j + d_k + d_l ≈ s_r
 
 Choose o and d to minimize
@@ -289,7 +289,7 @@ Adj DPR = d`
 		<p class="mt-1">
 			the matchup page and the match list show how likely each alliance is to win and the expected score. 70% means that out of 10
 			matches like this one, the favorite should win about 7. Upsets are part of the game: a 70% favorite losing is not a broken
-			prediction. "Where it's decided" compares the alliances phase by phase, which tells you where a match can be won or lost.
+			prediction. "where it's decided" compares the alliances phase by phase, which tells you where a match can be won or lost.
 		</p>
 		{@render part('the math')}
 		<p class="mt-1">

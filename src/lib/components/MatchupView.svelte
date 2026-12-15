@@ -245,7 +245,7 @@
 				{#if !wonPhases.length && !lostPhases.length}level in every phase.{/if}
 			</p>
 			<Chart
-				label="Actual points per scoring phase for each alliance"
+				label="actual points per scoring phase for each alliance"
 				height={190}
 				option={(t) => phaseChart(t, { red: season.components.map((c) => result.red.components[c.key]), blue: season.components.map((c) => result.blue.components[c.key]) })}
 			/>
@@ -440,7 +440,7 @@
 				{/if}
 			</p>
 			<Chart
-				label="Predicted points per scoring phase for each alliance"
+				label="predicted points per scoring phase for each alliance"
 				height={190}
 				option={(t) => phaseChart(t, { red: season.components.map((c) => Math.round(p.red.components[c.key] * 10) / 10), blue: season.components.map((c) => Math.round(p.blue.components[c.key] * 10) / 10) })}
 			/>
@@ -471,7 +471,7 @@
 				<a href="/stats#predictions" class="whitespace-nowrap text-accent hover:underline">how predictions work</a>
 			</p>
 			<Chart
-				label="Overlapping predicted score distributions for red and blue"
+				label="overlapping predicted score distributions for red and blue"
 				height={250}
 				option={(t) => {
 					const lo = Math.max(0, Math.min(p.red.total, p.blue.total) - 3 * sd);
@@ -524,7 +524,7 @@
 			<p class="mt-1 mb-4 text-sm text-muted">Each team's estimated points per phase{result ? ' going into the match' : ''}.</p>
 			<div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 				<Chart
-					label="Stacked estimated points per phase for each team"
+					label="stacked estimated points per phase for each team"
 					height={220}
 					option={(t) => ({
 						...baseOption(t),

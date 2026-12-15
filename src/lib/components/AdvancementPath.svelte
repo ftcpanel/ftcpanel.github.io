@@ -18,8 +18,11 @@
 		seasonLabel,
 		type Flow,
 		type FlowEvent,
-		type Level
+		type Level,
+		type PendingReason,
+		pendingAdvancement
 	} from '#lib/model/advancement.ts';
+	import { shortDate } from '#lib/global/charts.ts';
 	import { homeRegion, regionName } from '#lib/regions.ts';
 	import { CURRENT_SEASON } from '#lib/seasons/index.ts';
 	import Segmented from './Segmented.svelte';
@@ -95,7 +98,7 @@
 				key: 'league',
 				title: 'league meets',
 				body: myLeague
-					? "Meets don't advance anyone by themselves: your top 10 meet matches count toward your League Tournament ranking."
+					? "meets don't advance anyone by themselves: your top 10 meet matches count toward your League Tournament ranking."
 					: 'leagues in this region play meets, then a League Tournament. your top 10 meet matches count toward the tournament ranking.',
 				events: at('league')
 			});
@@ -108,7 +111,7 @@
 		out.push({
 			key: 'entry',
 			title: entryTitle,
-			body: `Your first ${ELIGIBLE_ENTRY_EVENTS} of these in ${regionLabel ?? 'your home region'} can advance you. the top teams by advancement points that haven't already advanced take the event's slots.`,
+			body: `your first ${ELIGIBLE_ENTRY_EVENTS} of these in ${regionLabel ?? 'your home region'} can advance you. the top teams by advancement points that haven't already advanced take the event's slots.`,
 			events: []
 		});
 		if (has('sqt') || at('sqt').length) {
@@ -156,7 +159,43 @@
 		return rows;
 	});
 	const offersQualifiers = $derived(has('entry', 'Qualifier'));
+
+	// Zeros this season usually mean "not decided or not published yet", not a dead end.
+	const today = new Date().toLocaleDateString('en-CA');
+	const pending = $derived<PendingReason[]>(
+		shownSeason === CURRENT_SEASON && shown ? pendingAdvancement(shown.regionEvents, shown.flow, myLeague, today) : []
+	);
+	function pendingText(p: PendingReason): string {
+		const on = (e: FlowEvent) => `${e.name} on ${shortDate(e.start)}`;
+		switch (p.kind) {
+			case 'entry-upcoming':
+				if (p.group === 'my-league') return `${groupLabel(p.group)} hasn't played its league tournament yet, so no one from it has advanced. it's decided at ${on(p.next)}.`;
+				if (p.group === 'qualifiers') return `qualifying tournaments here haven't been played yet. the first is ${on(p.next)}.`;
+				return `${
+					p.left === p.total
+						? p.total === 1
+							? "the other league tournament here hasn't"
+							: `none of the ${p.total} other league tournaments here have`
+						: `${p.left} of the ${p.total} other league tournaments here haven't`
+				} been played yet, so those leagues show no one advancing. next up: ${on(p.next)}.`;
+			case 'entry-unpublished':
+				return `${groupLabel(p.group)} shows 0 advancing because advancement hasn't been published yet. ${p.lastPlayed.name} was played ${shortDate(p.lastPlayed.start)}, but none of its teams are on ${p.rcmp ? `${p.rcmp.name}'s` : 'the championship'} team list. advancing teams usually show up once they register for the championship, often within a couple of weeks${p.rcmp ? ` and before it starts on ${shortDate(p.rcmp.start)}` : ''}.`;
+			case 'rcmp-upcoming':
+				return `FIRST Championship and Premier spots are handed out at ${on(p.rcmp)}, so nobody shows there yet.`;
+			case 'rcmp-unpublished':
+				return `FIRST Championship and Premier invitations usually go out about a week after ${p.rcmp.name} (played ${shortDate(p.rcmp.start)}), so those counts fill in after that.`;
+		}
+	}
 </script>
+
+{#snippet pendingNotes()}
+	<div class="mt-4 rounded-2xl bg-warn/10 p-3 text-sm sm:p-4" role="note">
+		<p class="flex items-center gap-2 font-semibold text-warn"><span aria-hidden="true">⚠</span> advancement isn't all published yet</p>
+		<ul class="mt-1.5 list-disc space-y-1 pl-5 text-ink/85">
+			{#each pending as p, i (i)}<li>{pendingText(p)}</li>{/each}
+		</ul>
+	</div>
+{/snippet}
 
 <section class="card p-5 sm:p-6" aria-labelledby="advance-h">
 	<h2 id="advance-h" class="text-lg font-semibold tracking-tight">advancing</h2>
@@ -180,7 +219,7 @@
 									<li class="flex flex-wrap items-baseline justify-between gap-x-3">
 										<a class="min-w-0 hover:text-accent hover:underline" href="/events/{CURRENT_SEASON}/{e.event.code}">{e.event.name}</a>
 										<span class="shrink-0 text-xs font-medium {e.eligible ? 'text-accent' : 'text-muted'}">
-											{e.eligible ? `Can advance · ${statusOf(e.event)}` : e.reason === 'out-of-region' ? 'out of region: not eligible' : `Not eligible: after your first ${ELIGIBLE_ENTRY_EVENTS}`}
+											{e.eligible ? `can advance · ${statusOf(e.event)}` : e.reason === 'out-of-region' ? 'out of region: not eligible' : `not eligible: after your first ${ELIGIBLE_ENTRY_EVENTS}`}
 										</span>
 									</li>
 								{/each}
@@ -256,12 +295,17 @@
 			{:else if !shown}
 				<div class="mt-4 h-72 animate-pulse rounded-2xl bg-surface-2"></div>
 			{:else if shown.flow.links.length === 0}
-				<p class="mt-4 text-sm text-muted">
-					{shownSeason === CURRENT_SEASON
-						? `No one has advanced past the first level in ${regionLabel} yet this season.`
-						: `No advancement recorded for ${regionLabel} in ${seasonLabel(shownSeason)}.`}
-				</p>
+				{#if pending.length}
+					{@render pendingNotes()}
+				{:else}
+					<p class="mt-4 text-sm text-muted">
+						{shownSeason === CURRENT_SEASON
+							? `no one has advanced past the first level in ${regionLabel} yet this season.`
+							: `no advancement recorded for ${regionLabel} in ${seasonLabel(shownSeason)}.`}
+					</p>
+				{/if}
 			{:else}
+				{#if pending.length}{@render pendingNotes()}{/if}
 				{@const flow = shown.flow}
 				<!-- Phones: funnel bars -->
 				<ul class="mt-4 space-y-3 sm:hidden" aria-label="teams from {regionLabel} at each advancement level in {seasonLabel(shownSeason)}">
@@ -285,7 +329,7 @@
 				{/if}
 				<div class="mt-4 hidden sm:block">
 					<Chart
-						label="Teams from {regionLabel} at each advancement level in {seasonLabel(shownSeason)}, flowing from leagues and qualifiers to the championship and beyond"
+						label="teams from {regionLabel} at each advancement level in {seasonLabel(shownSeason)}, flowing from leagues and qualifiers to the championship and beyond"
 						height={320}
 						option={(t) => ({
 							...baseOption(t),
@@ -347,9 +391,9 @@
 					{/each}
 				</ul>
 				<p class="mt-3 text-xs text-muted">
-					From who attended each event on FTC Scout. FIRST Championship and Premier counts include only teams that came through
+					from who attended each event on FTC Scout. FIRST Championship and Premier counts include only teams that came through
 					{groupLabel('rcmp')}.
-					{#if shownSeason === CURRENT_SEASON}This season shows registrations so far.{/if}
+					{#if shownSeason === CURRENT_SEASON}this season shows registrations so far.{/if}
 				</p>
 			{/if}
 		</div>

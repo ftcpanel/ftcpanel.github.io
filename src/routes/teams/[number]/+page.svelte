@@ -9,7 +9,7 @@
 	const raw = $derived(page.params.number ?? '');
 	const number = $derived(/^\d{1,6}$/.test(raw) && Number(raw) > 0 ? Number(raw) : null);
 
-	// Same cache entry TeamOverview reads; used for the title and "Set as my team".
+	// Same cache entry TeamOverview reads; used for the title and "set as my team".
 	const team = createQuery(() => ({ ...teamQueryOptions(number ?? 0), enabled: number !== null }));
 	const t = $derived(team.data?.teamByNumber);
 	const isMine = $derived(number !== null && myTeam.current?.number === number);

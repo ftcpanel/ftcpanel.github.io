@@ -106,8 +106,8 @@
 							<HeroChart
 								values={trend}
 								labels={played.map((m) => m.label)}
-								note="Latest {num(trend.at(-1))} pts"
-								label="Average alliance score per match, in play order"
+								note="latest {num(trend.at(-1))} pts"
+								label="average alliance score per match, in play order"
 							/>
 						{/if}
 						<a

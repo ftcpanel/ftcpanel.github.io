@@ -85,7 +85,7 @@
 			</div>
 		</div>
 		<Chart
-			label="Rank over time; 1 is best"
+			label="rank over time; 1 is best"
 			height={220}
 			option={(t) => ({
 				...baseOption(t),
