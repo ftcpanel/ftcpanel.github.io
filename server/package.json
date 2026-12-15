@@ -1,0 +1,26 @@
+{
+	"name": "ftcpanel-server",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"description": "Stats backend for the Global Breakdown tab: ingests FTC Scout into SQLite and exports precomputed JSON.",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"build": "node build.mjs",
+		"check": "tsc --noEmit -p .",
+		"test": "vitest run",
+		"ingest": "node --enable-source-maps dist/ingest.js"
+	},
+	"dependencies": {
+		"better-sqlite3": "^13.2.0"
+	},
+	"devDependencies": {
+		"@types/better-sqlite3": "^7.6.13",
+		"@types/node": "^24.0.0",
+		"esbuild": "^0.27.0",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.0"
+	}
+}

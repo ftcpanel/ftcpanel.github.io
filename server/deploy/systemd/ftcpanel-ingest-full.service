@@ -1,0 +1,22 @@
+[Unit]
+Description=FTC Panel stats ingest (whole season reconcile; also the first backfill)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ftcpanel
+Group=ftcpanel
+WorkingDirectory=/srv/ftcpanel/app/server
+Environment=NODE_ENV=production
+Environment=FTCPANEL_DB=/srv/ftcpanel/data/stats.db
+Environment=FTCPANEL_OUT=/srv/ftcpanel/public-api/v1
+# Waits for a running quick run (at most a few minutes) instead of skipping.
+ExecStart=/usr/bin/flock --wait 600 /srv/ftcpanel/data/ingest.lock /usr/bin/node --enable-source-maps dist/ingest.js --mode=full
+TimeoutStartSec=2h
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/ftcpanel/data /srv/ftcpanel/public-api

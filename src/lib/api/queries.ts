@@ -428,3 +428,40 @@ export const EventTeamStatsQuery = graphql(`
 		}
 	}
 `);
+
+/**
+ * Stats backend (server/): official events of a season, optionally within a date window, with
+ * the fields the ingest job uses to decide which events to refetch.
+ */
+export const IngestEventsQuery = graphql(`
+	query IngestEvents($season: Int!, $start: Date, $end: Date) {
+		eventsSearch(season: $season, type: Official, start: $start, end: $end) {
+			...EventSummary
+			regionCode
+			leagueCode
+			updatedAt
+		}
+	}
+`);
+
+/** Stats backend (server/): one event's matches and every team's stats there. */
+export const IngestEventQuery = graphql(`
+	query IngestEvent($season: Int!, $code: String!) {
+		eventByCode(season: $season, code: $code) {
+			code
+			updatedAt
+			matches {
+				...MatchFields
+			}
+			teams {
+				teamNumber
+				team {
+					name
+				}
+				stats {
+					...TeamStats
+				}
+			}
+		}
+	}
+`);

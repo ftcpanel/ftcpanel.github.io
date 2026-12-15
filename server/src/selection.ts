@@ -1,0 +1,31 @@
+import type { EventInfo, LocalEvent } from './db.ts';
+
+/** How long after an event's last day we keep refetching it, to catch late score edits. */
+export const AFTER_END_DAYS = 2;
+/** Minimum time between refetches of a recently finished (not ongoing) event. */
+export const FINISHED_REFETCH_MIN = 120;
+
+const DAY = 86_400_000;
+
+/** Calendar date (YYYY-MM-DD, UTC) `days` from `now`. */
+export function isoDate(now: Date, days = 0): string {
+	return new Date(now.getTime() + days * DAY).toISOString().slice(0, 10);
+}
+
+/**
+ * Whether the ingest should (re)fetch an event's matches. FTC Scout has no "changed since" query, so:
+ *   - never-fetched events with matches: yes (this is also the first backfill);
+ *   - ongoing events: every run;
+ *   - FTC Scout's updatedAt moved since our fetch: yes;
+ *   - within AFTER_END_DAYS of the last day: at most every FINISHED_REFETCH_MIN minutes.
+ */
+export function needsRefresh(e: EventInfo, local: LocalEvent | undefined, now: Date, all = false): boolean {
+	if (!e.hasMatches) return false;
+	if (all || !local?.fetchedAt) return true;
+	if (e.ongoing) return true;
+	if (local.fetchedUpdatedAt !== e.updatedAt) return true;
+	if (e.end >= isoDate(now, -AFTER_END_DAYS)) {
+		return now.getTime() - Date.parse(local.fetchedAt) >= FINISHED_REFETCH_MIN * 60_000;
+	}
+	return false;
+}

@@ -4,6 +4,8 @@ Live FTC dashboard: event rankings, matches, and matchup predictions, powered by
 
 Architecture and roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+The Global Breakdown stats backend (SQLite + precomputed JSON on `ftc.hunterdorrill.xyz`) lives in [`server/`](server/README.md).
+
 ## Develop
 
 ```sh

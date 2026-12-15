@@ -10,7 +10,7 @@ Status: v0.1 (2026-11-22). Phases 0–1 built, event matchups built. Season in s
 4. **Analysis** — visualization, comparison, projection, prediction.
 5. **Team Center** — a home screen built around *your* team.
 
-Non-goals for v1: user accounts, a backend server, scouting data entry, re-implementing FTC Scout's raw data browser.
+Non-goals for v1: user accounts, a backend server (since added for season-wide stats only, see `server/README.md`; live data still goes straight to FTC Scout), scouting data entry, re-implementing FTC Scout's raw data browser.
 
 ## 2. Verified constraints
 
