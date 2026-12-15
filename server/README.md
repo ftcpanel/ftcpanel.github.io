@@ -107,6 +107,28 @@ Already done: `A` record for `ftc`, and the `ftcpanel` system user (`sudo adduse
    systemctl list-timers 'ftcpanel*'
    ```
 
+## Locking down the ftcpanel user
+
+The box also holds personal data, so the `ftcpanel` account gets as little as possible:
+
+```sh
+sudo usermod -s /usr/sbin/nologin ftcpanel   # no interactive login
+sudo passwd -l ftcpanel                      # no password
+groups ftcpanel                              # should list only ftcpanel (never sudo, adm, docker, lxd)
+sudo chmod 700 /home/*                       # Ubuntu 22.04 creates homes world-readable (755)
+```
+
+Also `chmod 700` (or `750`) any personal folder outside `/home`, such as data disks under `/mnt` or `/media`.
+That file-permission step is what protects data during the one-time `npm ci` run in setup.
+
+The systemd services are sandboxed on top of that: `ProtectHome=yes` hides `/home`, `/root` and `/run/user`
+entirely; `ProtectSystem=strict` makes the whole OS read-only except `/srv/ftcpanel/data` and
+`/srv/ftcpanel/public-api` (the update service can also write `/srv/ftcpanel`); no capabilities, no setuid,
+no new privileges, no devices, no kernel tunables, network limited to IPv4/IPv6/Unix sockets, 1 GB memory cap.
+To hide another path (for example a data disk), add `InaccessiblePaths=/mnt/data` to each service.
+Check the result with `systemd-analyze security ftcpanel-ingest-quick` (lower is better). Nothing in this setup
+listens on a port: nginx serves the exported files read-only.
+
 ## Updating the code
 
 `ftcpanel-update.timer` runs `deploy/update.sh` at 3:00 AM Central. If `main` moved, it takes the ingest lock,
