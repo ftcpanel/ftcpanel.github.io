@@ -21,12 +21,25 @@ export interface Config {
 }
 
 /** Politeness limits per mode. FTC Scout publishes no rate limit, so stay well under any plausible one. */
-export const LIMITS: Record<Mode, { concurrency: number; spacingMs: number; budget: number; maxFetchMs: number }> = {
-	// Every 5 minutes: only live or just-changed events.
-	quick: { concurrency: 2, spacingMs: 500, budget: 60, maxFetchMs: 3 * 60_000 },
-	// Nightly reconcile and backfills: one request at a time, one per second. The time cap stops fetching
-	// well inside the unit's 2 h timeout so the export still runs; a backfill continues the next night.
-	full: { concurrency: 1, spacingMs: 1000, budget: 5000, maxFetchMs: 100 * 60_000 }
+export interface Limits {
+	concurrency: number;
+	spacingMs: number;
+	budget: number;
+	maxFetchMs: number;
+	/** 429s in a row to wait out (Retry-After or backoff, then slower spacing) before the run stops. */
+	rateLimitRetries: number;
+	/** Longest single wait after a 429. */
+	maxRateLimitWaitMs: number;
+}
+
+export const LIMITS: Record<Mode, Limits> = {
+	// Every 5 minutes: only live or just-changed events. Waits out one short 429; the next run is 5 min away.
+	quick: { concurrency: 2, spacingMs: 500, budget: 60, maxFetchMs: 3 * 60_000, rateLimitRetries: 1, maxRateLimitWaitMs: 60_000 },
+	// Nightly reconcile and backfills: one request at a time, one per second. A 429 pauses for Retry-After
+	// (15 s, 30 s, 60 s ... when absent, up to 5 min) and doubles the spacing for the rest of the run; only
+	// 8 in a row stop it. The time cap stops fetching well inside the unit's 2 h timeout so the export
+	// still runs; a backfill continues with the next run.
+	full: { concurrency: 1, spacingMs: 1000, budget: 5000, maxFetchMs: 100 * 60_000, rateLimitRetries: 8, maxRateLimitWaitMs: 300_000 }
 };
 
 export function loadConfig(argv: string[] = process.argv.slice(2), env = process.env): Config {

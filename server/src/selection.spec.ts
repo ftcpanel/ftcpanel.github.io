@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EventInfo } from './db.ts';
-import { needsRefresh } from './selection.ts';
+import { needsRefresh, refreshReason } from './selection.ts';
 
 const now = new Date('2026-12-12T18:00:00Z');
 const event = (over: Partial<EventInfo> = {}): EventInfo => ({
@@ -49,5 +49,16 @@ describe('needsRefresh', () => {
 	});
 	it('refetches everything with --all', () => {
 		expect(needsRefresh(event(), fetched('2026-11-03T00:00:00Z'), now, true)).toBe(true);
+	});
+});
+
+describe('refreshReason', () => {
+	it('says why, so a resumed backfill reads clearly in the log', () => {
+		expect(refreshReason(event(), undefined, now)).toBe('new');
+		expect(refreshReason(event(), { ...fetched('2026-11-02T01:00:00Z'), missingRp: true }, now, false, true)).toBe('rp-backfill');
+		expect(refreshReason(event(), fetched('2026-11-02T01:00:00Z', 'older'), now)).toBe('changed');
+		expect(refreshReason(event({ ongoing: true }), fetched('2026-11-02T01:00:00Z'), now)).toBe('ongoing');
+		expect(refreshReason(event(), fetched('2026-11-02T01:00:00Z'), now, true)).toBe('forced');
+		expect(refreshReason(event(), fetched('2026-11-02T01:00:00Z'), now)).toBeNull();
 	});
 });

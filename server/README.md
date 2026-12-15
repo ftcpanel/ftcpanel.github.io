@@ -15,7 +15,10 @@ FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ─�
   every season's JSON from the DB without calling FTC Scout.
 - `src/ftcscout.ts`: polite client. Quick runs: 2 requests in flight, 500 ms apart, 60 requests max.
   Full runs: 1 at a time, 1 s apart, at most 5000 requests and 100 minutes of fetching (so the export still runs
-  inside the unit's 2 h timeout). Any 429, budget or time cut stops the run; the next run picks up where it stopped.
+  inside the unit's 2 h timeout). A 429 pauses every request for Retry-After (or 15 s, 30 s, 60 s ... up to 5 min
+  when absent), doubles the spacing for the rest of the run, and retries; 8 in a row (1 in quick runs) stop the run.
+  Each event is committed as it's stored, so a stopped or killed run resumes with the next one: the "to refresh"
+  log line counts only what's left, with the reason for each (new, rp-backfill, changed, ongoing, recent).
 - Exports are per season (`{season}/...`); a run rewrites a season only when it got new data or has no files yet,
   so the site loads only the season someone picked.
 - `src/stats/`: the statistics, pure functions over rows loaded from SQLite.
