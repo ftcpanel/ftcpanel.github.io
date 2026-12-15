@@ -32,10 +32,11 @@
 		}
 	});
 
-	const nav: { href: string; label: string; icon: IconName; match: (path: string) => boolean }[] = [
+	const nav: { href: string; label: string; short?: string; icon: IconName; match: (path: string) => boolean }[] = [
 		{ href: '/', label: 'My Team', icon: 'team', match: (p) => p === '/' },
 		{ href: '/events', label: 'Events', icon: 'calendar', match: (p) => p.startsWith('/events') },
 		{ href: '/teams', label: 'Teams', icon: 'podium', match: (p) => p.startsWith('/teams') || p.startsWith('/compare') },
+		{ href: '/global', label: 'Global Breakdown', short: 'Global', icon: 'globe', match: (p) => p.startsWith('/global') },
 		{ href: '/settings', label: 'Settings', icon: 'settings', match: (p) => p.startsWith('/settings') }
 	];
 	const path = $derived(page.url.pathname);
@@ -131,16 +132,16 @@
 		>
 			{#each nav as item (item.href)}
 				{@const active = item.match(path)}
-				<!-- Icon over label: four tabs fit a 360 px phone. -->
+				<!-- Icon over label: five tabs fit a 360 px phone. -->
 				<a
 					href={item.href}
 					aria-current={active ? 'page' : undefined}
-					class="flex h-14 w-[4.75rem] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition {active
+					class="flex h-14 w-[4.1rem] flex-col sm:w-[4.75rem] items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition {active
 						? 'bg-ink text-bg'
 						: 'text-muted hover:text-ink'}"
 				>
 					<Icon name={item.icon} class="size-5" />
-					{item.label}
+					{item.short ?? item.label}
 				</a>
 			{/each}
 		</nav>

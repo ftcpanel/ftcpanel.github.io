@@ -19,7 +19,8 @@
 		{ href: '#which', label: 'Which to use' },
 		{ href: '#predictions', label: 'Predictions' },
 		{ href: '#playoffs', label: 'Playoff odds' },
-		{ href: '#season', label: 'Season standing' }
+		{ href: '#season', label: 'Season standing' },
+		{ href: '#global', label: 'Global Breakdown' }
 	];
 </script>
 
@@ -368,6 +369,21 @@ P(red wins) = Φ( (μ_red − μ_blue) / (σ · √2) )`
 			On a team's page, "Where you stand" ranks its season OPR (best event OPR, above) against every team in its league, region, nation
 			and the world. "Top 10%" means it ranks in the top tenth of teams with results in that scope. Because it uses each team's
 			best event, a team that has only played one early event may rank lower than its current robot deserves.
+		</p>
+	</section>
+
+	<!-- Global Breakdown -->
+	<section id="global" class="card mt-4 scroll-mt-6 p-5 sm:p-6">
+		<h2 class="text-xl font-semibold tracking-tight">Global Breakdown</h2>
+		<p class="mt-2">
+			The Global Breakdown tab is computed on a separate server, not in your browser. Every 5 minutes it pulls the events that are
+			live or changed from FTC Scout into a database and precomputes every chart, so the tab loads a few small files instead of
+			thousands of matches. Scores are no-penalty alliance scores; weeks start on Monday.
+		</p>
+		<p class="mt-2">
+			Team OPR there counts only events where the team played at least 5 qualification matches, so a small league meet can't produce
+			a fluke record. A record timeline steps up only when a value beats the previous best; ties are noted but don't count. Regions
+			compare the best OPRs of teams at each region's own events, so a team that travels appears in more than one region.
 		</p>
 	</section>
 </div>

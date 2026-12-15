@@ -213,7 +213,7 @@
 		{/if}
 
 		{#if !team.isPending && (played.length > 0 || liveEvent)}
-			<RankChart event={eventRanks} eventName={focus?.event.name ?? null} season={seasonRanks} />
+			<RankChart event={eventRanks} eventName={focus?.event.name ?? null} eventHref={focusCode ? `/events/${CURRENT_SEASON}/${focusCode}` : null} season={seasonRanks} />
 		{/if}
 
 		{#if !team.isPending && t}
