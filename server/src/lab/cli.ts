@@ -33,6 +33,8 @@ const { values: args } = parseArgs({
 		region: { type: 'string' },
 		level: { type: 'string', default: 'all' },
 		since: { type: 'string' },
+		// Only matches where every team had played at least this many matches this season.
+		'min-played': { type: 'string' },
 		until: { type: 'string' },
 		json: { type: 'string' },
 		// Paired Brier / log-loss deltas vs this engine (default: the first one listed).
@@ -69,6 +71,7 @@ function filter(preds: Prediction[]): Prediction[] {
 		(p) =>
 			(args.level === 'all' || (args.level === 'quals' ? p.level === 'Quals' : p.level !== 'Quals')) &&
 			(!args.since || p.date >= args.since) &&
+			(!args['min-played'] || p.minPlayed >= Number(args['min-played'])) &&
 			(!args.until || p.date <= args.until)
 	);
 }

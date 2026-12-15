@@ -71,5 +71,17 @@ describe('prediction backtest', () => {
 		expect(s.favorite.skew).toBeCloseTo(s.favorite.predicted - s.favorite.actual, 1);
 		expect(s.byLevel[0]).toMatchObject({ level: 'quals', matches: s.matches });
 		expect(s.upsets.every((u) => u.chance >= 50)).toBe(true);
+		const [all, experienced] = s.slices;
+		expect(all).toMatchObject({ key: 'all', matches: s.matches, called: s.called });
+		expect(experienced.key).toBe('experienced');
+		expect(experienced.matches).toBeLessThanOrEqual(s.matches);
+	});
+
+	it('counts how many matches the least-played team had before each match', () => {
+		const data = season();
+		const preds = predictSeason(data);
+		expect(preds.every((p) => p.minPlayed >= 0)).toBe(true);
+		// Played counts only go up through an event.
+		expect(preds.at(-1)!.minPlayed).toBeGreaterThanOrEqual(preds[0].minPlayed);
 	});
 });

@@ -49,6 +49,28 @@
 		{/each}
 	</div>
 
+	{#if b.slices?.length}
+		<div class="mt-5">
+			<h3 class="font-semibold">all matches vs experienced teams</h3>
+			<p class="text-sm text-muted">
+				"experienced" = every team on the field had already played {b.slices.find((s) => s.minMatches)?.minMatches ?? 5}+ matches this
+				season (earlier events' quals plus this event so far).
+			</p>
+			<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+				{#each b.slices as s (s.key)}
+					<div class="rounded-2xl bg-surface-2 px-3.5 py-3">
+						<p class="text-xs text-muted">{s.label}</p>
+						<p class="mt-0.5 font-display text-2xl tabular-nums">{s.accuracy != null ? `${s.accuracy}%` : '–'}</p>
+						<p class="mt-0.5 text-xs text-muted tabular-nums">
+							called {n(s.called)} of {n(s.matches)} · brier {s.brier} · win/lose skew {signed(s.favorite.skew)} pts · score off by
+							{s.score.meanAbsError}
+						</p>
+					</div>
+				{/each}
+			</div>
+		</div>
+	{/if}
+
 	<div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
 		<div>
 			<h3 class="font-semibold">is it too sure of itself?</h3>

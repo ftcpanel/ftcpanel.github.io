@@ -95,6 +95,21 @@ margin variance, early σ 0.15 × mean + 5, recentered scores, penalty variance.
 | quals | 13,177 | 73.14% | 73.67% | 0.1759 | 0.1717 | −0.0042 ± 0.0007 | 2.77 | 1.42 |
 | playoffs | 1,413 | 79.19% | 79.41% | 0.1471 | 0.1447 | −0.0025 ± 0.0020 | 4.62 | 3.05 |
 
+### Experienced teams only
+
+`--min-played 5` keeps matches where every team on the field had already played 5+ matches this
+season (earlier events' quals plus this event so far). The Global Breakdown backtest card shows
+the same split.
+
+| slice | matches | v1 acc | v2 acc | v1 Brier | v2 Brier | Δbrier | v1 skew | v2 skew |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| all matches, full season | 14,590 | 73.72% | 74.22% | 0.1731 | 0.1691 | −0.0040 ± 0.0009 | +2.08 | −0.55 |
+| every team 5+, full season | 6,343 | 77.19% | 77.36% | 0.1575 | 0.1539 | −0.0036 ± 0.0012 | +3.36 | +0.25 |
+| every team 5+, December | 4,153 | 77.56% | 77.68% | 0.1572 | 0.1539 | −0.0033 ± 0.0016 | +3.17 | −0.03 |
+
+With known teams, accuracy is ~77% and v2's edge is mostly calibration (v1 is ~3 pp overconfident
+there); its accuracy gain comes from matches with new teams.
+
 ## Conclusions
 
 1. **Teams with no earlier event are weaker than average** (m5). Treating them as field-average was

@@ -25,7 +25,15 @@ export interface Prediction {
 	blueNp: number;
 	winner: 'red' | 'blue' | 'tie';
 	confidence: 'low' | 'medium' | 'high';
+	/**
+	 * Fewest matches any team on the field had played this season before this match (earlier events'
+	 * quals plus this event's earlier matches): how much the model had to go on for its least-known team.
+	 */
+	minPlayed: number;
 }
+
+/** "Experienced" slice of the backtest: every team on the field had played at least this many matches. */
+export const EXPERIENCED_MIN_MATCHES = 5;
 
 function toMatchRows(rows: AllianceRow[]): MatchRow[] {
 	const byMatch = new Map<number, { red?: AllianceRow; blue?: AllianceRow }>();
@@ -111,10 +119,16 @@ export function predictSeason(data: SeasonData, engine: Engine = ENGINES[0], opt
 			history: (team) => (byTeam.get(team) ?? []).filter((e) => e.end < start),
 			seasonBefore: () => seasonBefore(start)
 		});
+		// Matches played before this event (earlier events' quals), then counted up as the event goes.
+		const played = new Map<number, number>(
+			teams.map((t) => [t, (byTeam.get(t) ?? []).filter((e) => e.end < start).reduce((s, e) => s + e.qualPlayed, 0)])
+		);
 		for (let i = 0; i < matches.length; i++) {
 			const m = matches[i];
 			const red = m.red.teams.map((t) => t.number);
 			const blue = m.blue.teams.map((t) => t.number);
+			const minPlayed = Math.min(...[...red, ...blue].map((t) => played.get(t) ?? 0));
+			for (const t of [...red, ...blue]) played.set(t, (played.get(t) ?? 0) + 1);
 			const p = predict(matches.slice(0, i), red, blue);
 			if (!p) continue;
 			out.push({
@@ -131,7 +145,8 @@ export function predictSeason(data: SeasonData, engine: Engine = ENGINES[0], opt
 				redNp: m.red.score!.np,
 				blueNp: m.blue.score!.np,
 				winner: m.winner as Prediction['winner'],
-				confidence: p.confidence ?? 'medium'
+				confidence: p.confidence ?? 'medium',
+				minPlayed
 			});
 		}
 	}
@@ -196,9 +211,34 @@ export function backtestSummary(data: SeasonData, preds: Prediction[]) {
 			date: p.date
 		}));
 
+	// Headline numbers for a subset, so "all matches" and "experienced teams" can sit side by side.
+	const slice = (list: Prediction[]) => {
+		const d = list.filter((p) => p.winner !== 'tie');
+		const e = list.flatMap((p) => [p.redPred - p.redNp, p.bluePred - p.blueNp]);
+		return {
+			...record(list),
+			brier: round(mean(d.map((p) => (p.pRed - (p.winner === 'red' ? 1 : 0)) ** 2)), 3),
+			favorite: {
+				predicted: round(mean(d.map(fav)) * 100, 1),
+				actual: pct(d.filter(called).length, d.length) ?? 0,
+				skew: round(mean(d.map(fav)) * 100 - (pct(d.filter(called).length, d.length) ?? 0), 1)
+			},
+			score: { bias: round(mean(e)), meanAbsError: round(mean(e.map(Math.abs))) }
+		};
+	};
+
 	return {
 		...record(preds),
 		ties: preds.length - decided.length,
+		slices: [
+			{ key: 'all', label: 'all matches', ...slice(preds) },
+			{
+				key: 'experienced',
+				label: `every team ${EXPERIENCED_MIN_MATCHES}+ matches`,
+				minMatches: EXPERIENCED_MIN_MATCHES,
+				...slice(preds.filter((p) => p.minPlayed >= EXPERIENCED_MIN_MATCHES))
+			}
+		],
 		brier: round(brier, 3),
 		// Skew toward win/lose: how sure the model was of its favorite vs how often the favorite won.
 		// Positive = overconfident (predicts wins too strongly), negative = underconfident.
