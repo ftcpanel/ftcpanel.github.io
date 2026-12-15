@@ -60,6 +60,7 @@
 			<Icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
 			<input
 				bind:this={input}
+				data-slash-search
 				bind:value={text}
 				type="search"
 				inputmode="search"
