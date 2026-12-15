@@ -163,7 +163,7 @@
 						<span class="min-w-0">
 							<span class="line-clamp-2 wrap-anywhere"><span class="font-semibold">{r.team}</span> {r.name}</span>
 							<span class="block text-xs break-words text-muted">
-								{[r.location, mode === 'event' && r.eventRank !== null ? `Rank ${r.eventRank}` : '', r.stats ? record(r.stats) : 'no matches']
+								{[r.location, mode === 'event' && r.eventRank !== null ? `rank ${r.eventRank}` : '', r.stats ? record(r.stats) : 'no matches']
 									.filter(Boolean)
 									.join(' · ')}
 							</span>

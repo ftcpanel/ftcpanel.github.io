@@ -139,7 +139,7 @@
 					<p class="mb-2 text-sm text-ink/75">
 						{teams.length === 0
 							? 'pick two to four teams to compare.'
-							: `Add a team to compare with ${teams[0]}.`}
+							: `add a team to compare with ${teams[0]}.`}
 					</p>
 				{/if}
 				<TeamPicker autofocus={adding} onpick={(t) => add(t.number)} />

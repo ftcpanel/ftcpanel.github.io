@@ -166,7 +166,7 @@
 				<p role="alert" class="sr-only">some data failed to load. {snap.hints.join(' ')}</p>
 			{:else}
 				<p role="status" class="sr-only">
-					{snap.finished ? 'loaded.' : `Loading data: ${total - snap.pending} of ${total} requests done.`}
+					{snap.finished ? 'loaded.' : `loading data: ${total - snap.pending} of ${total} requests done.`}
 				</p>
 			{/if}
 		</section>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advancementFlow, entryEvents, leagueName, levelOf, seasonLabel, type FlowEvent } from './advancement.ts';
+import { advancementFlow, entryEvents, leagueName, levelOf, pendingAdvancement, seasonLabel, type FlowEvent } from './advancement.ts';
 
 describe('levelOf', () => {
 	it('maps FTC Scout event types to advancement levels', () => {
@@ -113,5 +113,51 @@ describe('seasonLabel', () => {
 	it('formats seasons', () => {
 		expect(seasonLabel(2025)).toBe('2025–26');
 		expect(seasonLabel(2099)).toBe('2099–00');
+	});
+});
+
+describe('pendingAdvancement', () => {
+	const e = (code: string, type: string, start: string, teams: number[], leagueCode: string | null = null): FlowEvent => ({
+		code,
+		name: code,
+		type,
+		start,
+		leagueCode,
+		teams
+	});
+	const kinds = (region: FlowEvent[], today: string, myLeague: string | null = 'A') =>
+		pendingAdvancement(region, advancementFlow(region, [], [], myLeague), myLeague, today).map((p) =>
+			'group' in p ? `${p.kind}:${p.group}` : p.kind
+		);
+
+	it('explains zeros before tournaments, before results are posted, and before invitations', () => {
+		const region = [
+			e('AM', 'LeagueMeet', '2026-10-01', [1, 2], 'A'),
+			e('AT', 'LeagueTournament', '2027-01-10', [1, 2], 'A'),
+			e('BM', 'LeagueMeet', '2026-10-01', [3, 4], 'B'),
+			e('BT', 'LeagueTournament', '2026-12-05', [3, 4], 'B'),
+			e('CMP', 'Championship', '2027-02-20', [])
+		];
+		expect(kinds(region, '2026-12-14')).toEqual(['entry-upcoming:my-league', 'entry-unpublished:leagues', 'rcmp-upcoming']);
+	});
+
+	it("finds a split league's tournament under its parent code", () => {
+		const region = [e('NUPM1', 'LeagueMeet', '2026-10-01', [1], 'NUPM'), e('NU', 'LeagueTournament', '2027-01-23', [1, 2], 'NU')];
+		expect(kinds(region, '2026-12-14', 'NUPM')).toEqual(['entry-upcoming:my-league']);
+	});
+
+	it('says nothing once teams have moved on', () => {
+		const region = [
+			e('AT', 'LeagueTournament', '2026-12-01', [1, 2], 'A'),
+			e('CMP', 'Championship', '2027-02-20', [1])
+		];
+		expect(kinds(region, '2026-12-14')).toEqual(['rcmp-upcoming']);
+		const flow = advancementFlow(region, [1], [], 'A');
+		expect(pendingAdvancement(region, flow, 'A', '2027-03-01')).toEqual([]);
+	});
+
+	it('flags missing Worlds and Premier invitations after the championship', () => {
+		const region = [e('AT', 'LeagueTournament', '2026-12-01', [1, 2], 'A'), e('CMP', 'Championship', '2027-02-20', [1])];
+		expect(kinds(region, '2027-02-25')).toEqual(['rcmp-unpublished']);
 	});
 });

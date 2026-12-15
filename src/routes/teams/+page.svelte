@@ -347,7 +347,7 @@
 					{scope === 'event'
 						? 'ranked by OPR at this event (non-penalty)'
 						: scope === 'league'
-							? "Ranked by best OPR at the league's meets and tournament (non-penalty)"
+							? "ranked by best OPR at the league's meets and tournament (non-penalty)"
 							: 'ranked by best event OPR (non-penalty)'}
 				</p>
 				{#if scope === 'event' && ev}

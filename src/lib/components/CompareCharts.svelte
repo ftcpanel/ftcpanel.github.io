@@ -82,7 +82,7 @@
 		{:else}
 			{@render legend(withSeason)}
 			<Chart
-				label="Season OPR for {comps.map((c) => c.label).join(', ')}, grouped by team"
+				label="season OPR for {comps.map((c) => c.label).join(', ')}, grouped by team"
 				height={260}
 				option={(t) => ({
 					...baseOption(t),

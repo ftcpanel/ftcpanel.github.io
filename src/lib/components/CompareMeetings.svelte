@@ -21,7 +21,7 @@
 	} = $props();
 
 	const sideText: Record<AllianceColor, string> = { red: 'text-red-al', blue: 'text-blue-al' };
-	/** Matches listed per pair before "Show all". */
+	/** Matches listed per pair before "show all". */
 	const SHOWN = 5;
 	let expanded = $state<Record<string, boolean>>({});
 </script>
@@ -123,7 +123,7 @@
 					</ul>
 					{#if newest.length > SHOWN}
 						<button type="button" class="mt-1 h-10 text-sm font-medium text-accent" onclick={() => (expanded[key] = !expanded[key])}>
-							{expanded[key] ? 'show fewer' : `Show all ${newest.length} matches`}
+							{expanded[key] ? 'show fewer' : `show all ${newest.length} matches`}
 						</button>
 					{/if}
 				</div>

@@ -214,3 +214,59 @@ export function advancementFlow(
 export function seasonLabel(season: number): string {
 	return `${season}–${String((season + 1) % 100).padStart(2, '0')}`;
 }
+
+export type PendingReason =
+	/** The group's League/Qualifying Tournaments haven't been played yet. */
+	| { kind: 'entry-upcoming'; group: string; next: FlowEvent; left: number; total: number }
+	/** Its tournaments were played, but no team from it is on the championship's team list yet. */
+	| { kind: 'entry-unpublished'; group: string; lastPlayed: FlowEvent; rcmp: FlowEvent | null }
+	/** The championship hasn't been played yet, so no one has gone on to Worlds or a Premier Event. */
+	| { kind: 'rcmp-upcoming'; rcmp: FlowEvent }
+	/** The championship was played, but Worlds/Premier invitations aren't out yet. */
+	| { kind: 'rcmp-unpublished'; rcmp: FlowEvent };
+
+/**
+ * Why a level shows zero teams this season when that's because advancement hasn't happened or
+ * hasn't been published yet, rather than a real dead end. `today` is YYYY-MM-DD.
+ */
+export function pendingAdvancement(region: FlowEvent[], flow: Flow, myLeague: string | null, today: string): PendingReason[] {
+	const out: PendingReason[] = [];
+	const played = (e: FlowEvent) => e.start.slice(0, 10) <= today;
+	const byStart = (a: FlowEvent, b: FlowEvent) => a.start.localeCompare(b.start);
+	const rcmps = region.filter((e) => levelOf(e.type) === 'rcmp').sort(byStart);
+	const rcmp = rcmps[0] ?? null;
+	// A league split into sessions (NUAM/NUPM) holds its tournament under the parent code (NU).
+	const isMine = (code: string | null | undefined) => !!myLeague && !!code && myLeague.startsWith(code);
+	const entryOf = (group: string) =>
+		region
+			.filter((e) => levelOf(e.type) === 'entry')
+			.filter((e) =>
+				group === 'qualifiers'
+					? e.type === 'Qualifier'
+					: e.type === 'LeagueTournament' && (group === 'my-league') === isMine(e.leagueCode)
+			)
+			.sort(byStart);
+
+	const groupOrder = ['my-league', 'leagues', 'qualifiers'];
+	const groups = Object.entries(flow.reached).sort(([a], [b]) => groupOrder.indexOf(a) - groupOrder.indexOf(b));
+	for (const [group, r] of groups) {
+		if (r.sqt > 0 || r.rcmp > 0) continue;
+		const events = entryOf(group);
+		if (!events.length) continue;
+		const upcoming = events.filter((e) => !played(e));
+		const done = events.filter(played);
+		if (upcoming.length && (!done.length || group !== 'qualifiers')) {
+			out.push({ kind: 'entry-upcoming', group, next: upcoming[0], left: upcoming.length, total: events.length });
+		} else if (done.length) {
+			out.push({ kind: 'entry-unpublished', group, lastPlayed: done.at(-1)!, rcmp });
+		}
+	}
+
+	const reachedRcmp = Object.values(flow.reached).some((r) => r.rcmp > 0);
+	const beyond = Object.values(flow.reached).some((r) => r.worlds + r.premier > 0);
+	if (rcmp && !beyond) {
+		if (!played(rcmp)) out.push({ kind: 'rcmp-upcoming', rcmp });
+		else if (reachedRcmp) out.push({ kind: 'rcmp-unpublished', rcmp });
+	}
+	return out;
+}

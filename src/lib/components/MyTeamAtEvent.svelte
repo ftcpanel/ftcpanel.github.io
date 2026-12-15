@@ -86,7 +86,7 @@
 					</p>
 				</div>
 				{#if nextWin !== null}
-					<Ring value={nextWin} size={84} stroke={8} color="var(--accent)" label="Win probability {pct(nextWin)}">
+					<Ring value={nextWin} size={84} stroke={8} color="var(--accent)" label="win probability {pct(nextWin)}">
 						<div class="text-center">
 							<p class="font-display text-xl leading-none">{pct(nextWin)}</p>
 							<p class="text-[11px] text-muted">to win</p>
@@ -177,7 +177,7 @@
 			</ul>
 			{#if upcoming.length && upcoming.length < mine.length}
 				<button type="button" class="mt-2 h-9 text-sm font-medium text-accent" onclick={() => (showPlayed = !showPlayed)}>
-					{showPlayed ? 'hide played matches' : `Show ${mine.length - upcoming.length} played`}
+					{showPlayed ? 'hide played matches' : `show ${mine.length - upcoming.length} played`}
 				</button>
 			{/if}
 		{/if}
