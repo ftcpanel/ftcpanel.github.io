@@ -29,9 +29,14 @@ FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ─�
 | `{season}/{scope}/leaders.json` | Top 10 np scores, top 10 OPRs, biggest OPR gains |
 | `{season}/{scope}/record-timelines.json` | Season-high progressions for alliance scores and team OPR: total and each component |
 | `{season}/{scope}/opr-teams.json`, `margin-matches.json` | Rows behind the histograms (drill-down pages) |
+| `{season}/ratings.json` | Every team-event's RS (FTC Scout), RP OPR, DPR, adj DPR and CCWM (quals, fitted with `../src/lib/model/powerRatings.ts`), for the site's leaderboards, team cards and compare page |
+| `{season}/{scope}/advanced.json` | Per advanced stat: histogram, percentiles and top 10 of each team's best event (lowest DPR / adj DPR) |
 | `{season}/{scope}/backtest.json` | The site's match predictor replayed over every played match: accuracy, skew, calibration, upsets |
 | `raw/snapshot.json` | Manifest of the database snapshot: time, size, sha256, schema version, matches per season |
 | `raw/ftcpanel.sqlite.gz` | Gzipped read-only copy of the whole SQLite database (rewritten when a run adds matches, and nightly) |
+
+RP flags and RS were added to the database in schema version 3. Rows stored before that have them NULL; the nightly
+full run refetches those events once (inside its normal budget), and until then their RP OPR and RS are null.
 
 Team OPR only counts from events where the team played at least 5 quals (`MIN_QUALS` in `src/stats/records.ts`).
 

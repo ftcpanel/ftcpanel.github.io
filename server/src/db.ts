@@ -78,6 +78,12 @@ const MIGRATIONS = [
 	ALTER TABLE ingest_runs ADD COLUMN new_matches INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE ingest_runs ADD COLUMN fetch_ms INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE ingest_runs ADD COLUMN compute_ms INTEGER NOT NULL DEFAULT 0;
+	`,
+	// RP flags per alliance (JSON keyed by the season's RP keys) and FTC Scout's ranking score, for
+	// RP OPR and RS. NULL on rows stored before this migration; full runs refetch those events.
+	`
+	ALTER TABLE alliances ADD COLUMN rp TEXT;
+	ALTER TABLE team_event_stats ADD COLUMN rs REAL;
 	`
 ];
 
@@ -115,13 +121,21 @@ export interface EventInfo {
 export interface LocalEvent {
 	fetchedAt: string | null;
 	fetchedUpdatedAt: string | null;
+	/** Stored before RP flags / ranking score were kept (refetched once by a full run). */
+	missingRp?: boolean;
 }
 
 export function localEvents(db: DB, season: number): Map<string, LocalEvent> {
 	const rows = db
-		.prepare('SELECT code, fetched_at, fetched_updated_at FROM events WHERE season = ?')
-		.all(season) as { code: string; fetched_at: string | null; fetched_updated_at: string | null }[];
-	return new Map(rows.map((r) => [r.code, { fetchedAt: r.fetched_at, fetchedUpdatedAt: r.fetched_updated_at }]));
+		.prepare(
+			`SELECT code, fetched_at, fetched_updated_at,
+			   EXISTS (SELECT 1 FROM alliances a WHERE a.season = e.season AND a.event_code = e.code AND a.rp IS NULL) AS missing_rp
+			 FROM events e WHERE season = ?`
+		)
+		.all(season) as { code: string; fetched_at: string | null; fetched_updated_at: string | null; missing_rp: number }[];
+	return new Map(
+		rows.map((r) => [r.code, { fetchedAt: r.fetched_at, fetchedUpdatedAt: r.fetched_updated_at, missingRp: !!r.missing_rp }])
+	);
 }
 
 export function upsertEvents(db: DB, events: EventInfo[]) {
@@ -164,12 +178,12 @@ export function storeEvent(db: DB, e: EventData) {
 	const delAlliances = db.prepare('DELETE FROM alliances WHERE season = ? AND event_code = ?');
 	const delStats = db.prepare('DELETE FROM team_event_stats WHERE season = ? AND event_code = ?');
 	const insAlliance = db.prepare(`
-		INSERT INTO alliances (season, event_code, match_id, color, level, label, played_at, teams, total, np, penalty_by_opp, components, opp_total)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO alliances (season, event_code, match_id, color, level, label, played_at, teams, total, np, penalty_by_opp, components, opp_total, rp)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`);
 	const insStats = db.prepare(`
-		INSERT INTO team_event_stats (season, event_code, team, rank, wins, losses, ties, qual_played, opr_np, opr_components, avg_np)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO team_event_stats (season, event_code, team, rank, wins, losses, ties, qual_played, opr_np, opr_components, avg_np, rs)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`);
 	const upTeam = db.prepare(
 		'INSERT INTO teams (number, name) VALUES (?, ?) ON CONFLICT (number) DO UPDATE SET name = excluded.name'
@@ -201,7 +215,8 @@ export function storeEvent(db: DB, e: EventData) {
 					s.np,
 					s.penaltyByOpp,
 					JSON.stringify(s.components),
-					opp.score!.total
+					opp.score!.total,
+					JSON.stringify(s.rp)
 				);
 			}
 		}
@@ -220,7 +235,8 @@ export function storeEvent(db: DB, e: EventData) {
 				s.played,
 				s.oprNp,
 				JSON.stringify(s.opr),
-				s.avgNp
+				s.avgNp,
+				Number.isFinite(s.rs) ? s.rs : null
 			);
 		}
 		markFetched.run(e.fetchedAt, e.updatedAt, e.season, e.code);

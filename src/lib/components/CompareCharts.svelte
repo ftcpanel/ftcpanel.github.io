@@ -1,11 +1,19 @@
 <script lang="ts">
 	import Chart from '#lib/charts/Chart.svelte';
 	import { axisStyle, baseOption } from '#lib/charts/theme.ts';
+	import type { RatingsIndex } from '#lib/api/ratings.ts';
 	import { dateRange, num } from '#lib/format.ts';
+	import { ADV_METRICS } from '#lib/model/advanced.ts';
 	import { slotColor, type CompareTeam } from '#lib/model/compare.ts';
 	import type { SeasonInfo } from '#lib/seasons/index.ts';
 
-	let { teams, season }: { teams: CompareTeam[]; season: SeasonInfo } = $props();
+	let { teams, season, ratings = null }: { teams: CompareTeam[]; season: SeasonInfo; ratings?: RatingsIndex | null } = $props();
+
+	/** RS and the backend's power ratings at one event, for the tooltip. */
+	function advLine(team: number, e: CompareTeam['events'][number]): string {
+		const adv = ratings?.get(team, e.code);
+		return ADV_METRICS.map((m) => `${m.label} <b>${num(m.key === 'rs' ? e.stats.rs : adv?.[m.key], m.digits)}</b>`).join(' · ');
+	}
 
 	const withEvents = $derived(teams.filter((t) => t.events.length > 0));
 	const withSeason = $derived(teams.filter((t) => t.season));
@@ -44,7 +52,7 @@
 						formatter: (p: { seriesIndex: number; dataIndex: number }) => {
 							const team = withEvents[p.seriesIndex];
 							const e = team.events[p.dataIndex];
-							return `<b>${team.number}</b> · ${e.name}<br/>${dateRange(e.start, e.start)} · OPR <b>${num(e.stats.oprNp)}</b>`;
+							return `<b>${team.number}</b> · ${e.name}<br/>${dateRange(e.start, e.start)} · OPR <b>${num(e.stats.oprNp)}</b><br/>${advLine(team.number, e)}`;
 						}
 					},
 					grid: { left: 4, right: 16, top: 12, bottom: 4, containLabel: true },

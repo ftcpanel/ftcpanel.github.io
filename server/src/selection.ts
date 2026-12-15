@@ -17,11 +17,13 @@ export function isoDate(now: Date, days = 0): string {
  *   - never-fetched events with matches: yes (this is also the first backfill);
  *   - ongoing events: every run;
  *   - FTC Scout's updatedAt moved since our fetch: yes;
- *   - within AFTER_END_DAYS of the last day: at most every FINISHED_REFETCH_MIN minutes.
+ *   - within AFTER_END_DAYS of the last day: at most every FINISHED_REFETCH_MIN minutes;
+ *   - full runs only: stored before RP flags were kept (a one-time backfill, inside the full-run budget).
  */
-export function needsRefresh(e: EventInfo, local: LocalEvent | undefined, now: Date, all = false): boolean {
+export function needsRefresh(e: EventInfo, local: LocalEvent | undefined, now: Date, all = false, full = false): boolean {
 	if (!e.hasMatches) return false;
 	if (all || !local?.fetchedAt) return true;
+	if (full && local.missingRp) return true;
 	if (e.ongoing) return true;
 	if (local.fetchedUpdatedAt !== e.updatedAt) return true;
 	if (e.end >= isoDate(now, -AFTER_END_DAYS)) {

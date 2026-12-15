@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { query } from '#lib/api/client.ts';
 	import { fetchLeagues, leagueBoardOptions, leagueRank } from '#lib/api/league.ts';
+	import { ratingsQueryOptions } from '#lib/api/ratings.ts';
 	import type { LeaderboardQuery as LeaderboardData, RegionOption } from '#lib/api/gql/graphql.ts';
 	import { EventLiveQuery, LeaderboardQuery } from '#lib/api/queries.ts';
 	import Icon from '#lib/components/Icon.svelte';
@@ -180,7 +181,17 @@
 	});
 	const eventRanked = $derived(eventRows.filter((r) => r.rank !== null).length);
 
-	const rows = $derived(scope === 'event' ? eventRows : scope === 'league' ? leagueRows : boardRows);
+	// Advanced stats at each row's event (season lists: the best-OPR event; event list: that event).
+	const ratings = createQuery(() => ratingsQueryOptions(CURRENT_SEASON));
+	const rows = $derived.by(() => {
+		const base = scope === 'event' ? eventRows : scope === 'league' ? leagueRows : boardRows;
+		const idx = ratings.data;
+		if (!idx) return base;
+		return base.map((r) => {
+			const code = r.event?.code ?? (scope === 'event' ? eventCode : null);
+			return code ? { ...r, adv: idx.get(r.team, code) } : r;
+		});
+	});
 	const scopeName = $derived(
 		scope === 'global'
 			? 'world'
@@ -347,8 +358,8 @@
 					{scope === 'event'
 						? 'ranked by OPR at this event (non-penalty)'
 						: scope === 'league'
-							? "ranked by best OPR at the league's meets and tournament (non-penalty)"
-							: 'ranked by best event OPR (non-penalty)'}
+							? "ranked by best OPR at the league's meets and tournament (non-penalty). other stats are from that same event"
+							: 'ranked by best event OPR (non-penalty). other stats are from that same event'}
 				</p>
 				{#if scope === 'event' && ev}
 					<a

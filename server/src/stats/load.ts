@@ -34,7 +34,8 @@ export function loadSeason(db: DB, season: number): SeasonData {
 		penaltyByOpp: r.penalty_by_opp,
 		components: JSON.parse(r.components),
 		oppTotal: r.opp_total,
-		region: r.region_code
+		region: r.region_code,
+		rp: r.rp == null ? null : JSON.parse(r.rp)
 	}));
 
 	const teamEvents: TeamEventRow[] = (
@@ -52,7 +53,8 @@ export function loadSeason(db: DB, season: number): SeasonData {
 		region: r.region_code,
 		qualPlayed: r.qual_played,
 		oprNp: r.opr_np,
-		opr: JSON.parse(r.opr_components)
+		opr: JSON.parse(r.opr_components),
+		rs: r.rs ?? null
 	}));
 
 	const teamNames = new Map<number, string>();

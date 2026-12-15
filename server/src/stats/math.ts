@@ -44,7 +44,7 @@ export function weekStart(iso: string): string {
 }
 
 /** A round bin width (1, 2, 5, 10, 20, …) giving roughly 25–40 bins over the bulk of the values. */
-export function niceWidth(values: number[], bins = 30): number {
+export function niceWidth(values: number[], bins = 30, min = 0.5): number {
 	if (!values.length) return 1;
 	const sorted = [...values].sort((a, b) => a - b);
 	const span = quantile(sorted, 0.99) - Math.min(0, sorted[0]);
@@ -52,5 +52,5 @@ export function niceWidth(values: number[], bins = 30): number {
 	if (!(raw > 0)) return 1;
 	const exp = 10 ** Math.floor(Math.log10(raw));
 	const step = [1, 2, 5, 10].find((m) => m * exp >= raw)! * exp;
-	return Math.max(step, 0.5);
+	return Math.max(step, min);
 }

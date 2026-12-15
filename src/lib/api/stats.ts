@@ -202,6 +202,21 @@ export interface MarginMatchesFile {
 	rows: [string, string, string, number[], number[], number, number][];
 }
 
+/** One advanced stat's spread across teams' best events (server/src/stats/ratings.ts). */
+export interface AdvancedHistogram {
+	teams: number;
+	binWidth: number;
+	bins: { from: number; count: number }[];
+	percentiles: Record<'p1' | 'p10' | 'p25' | 'p50' | 'p75' | 'p90' | 'p99', number | null>;
+	top: OprLeader[];
+}
+
+/** `{season}/{scope}/advanced.json`: RS, RP OPR, DPR, adj DPR and CCWM, keyed by metric. */
+export interface AdvancedSummary {
+	minQuals: number;
+	metrics: Record<string, AdvancedHistogram>;
+}
+
 export interface ScopeStats {
 	weekly: WeekRow[];
 	opr: OprDistribution;

@@ -54,7 +54,8 @@ describe('SQLite store and load', () => {
 		storeEvent(db, { ...base, matches: [match(1, 100, 80)], teams });
 		storeEvent(db, { ...base, matches: [match(1, 100, 80), match(2, 60, 120)], teams });
 
-		expect(localEvents(db, 2026).get('E1')).toEqual({ fetchedAt: '2026-11-08T00:00:00Z', fetchedUpdatedAt: 'u1' });
+		expect(localEvents(db, 2026).get('E1')).toEqual({ fetchedAt: '2026-11-08T00:00:00Z', fetchedUpdatedAt: 'u1', missingRp: false });
+		expect(loadSeason(db, 2026).alliances.every((a) => a.rp !== null)).toBe(true);
 		const data = loadSeason(db, 2026);
 		expect(data.alliances).toHaveLength(4);
 		// No-show teams are left off the alliance.
