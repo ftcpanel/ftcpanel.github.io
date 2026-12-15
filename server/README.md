@@ -20,7 +20,7 @@ FTC Scout GraphQL ──(ingest: only live/changed events)──▶ SQLite ─�
 
 | Path | Contents |
 | --- | --- |
-| `meta.json` | `generatedAt`, season, match/team/event counts, last run status |
+| `meta.json` | `generatedAt`, season counts; `lastRun` (mode, requests, events refreshed, new matches, fetch and compute ms, error); `backend` (matches in DB, DB size, export files and bytes, FTC Scout's own match/team counts); `last24h` (runs, failures, new matches, requests, average run time, last full run) |
 | `{season}/scopes.json` | `"all"` plus every region code with data |
 | `{season}/regions.json` | Median and p90 best OPR per region |
 | `{season}/{scope}/weekly.json` | Per week: matches, events, teams, np score p25–p90/max, component averages, penalties |

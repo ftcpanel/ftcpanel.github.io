@@ -66,3 +66,23 @@ describe('SQLite store and load', () => {
 		expect(files['record-timelines.json'].matches.total.map((s: { value: number }) => s.value)).toEqual([100, 120]);
 	});
 });
+
+describe('run history', () => {
+	it('counts runs, new matches and real failures', async () => {
+		const { finishRun, runHistory, startRun } = await import('./db.ts');
+		const db = openDb(':memory:');
+		const base = { requests: 5, eventsRefreshed: 1, fetchMs: 100, computeMs: 50 };
+		finishRun(db, startRun(db, 'quick', '2026-12-15T00:00:00Z'), { ...base, at: '2026-12-15T00:00:01Z', newMatches: 10, error: null });
+		finishRun(db, startRun(db, 'quick', '2026-12-15T00:05:00Z'), { ...base, at: '2026-12-15T00:05:01Z', newMatches: 3, error: 'Request budget of 60 used up' });
+		finishRun(db, startRun(db, 'full', '2026-12-15T00:10:00Z'), { ...base, at: '2026-12-15T00:30:00Z', newMatches: 0, error: 'boom' });
+		expect(runHistory(db, '2026-12-14T00:00:00Z')).toEqual({
+			runs: 3,
+			failed: 1,
+			newMatches: 13,
+			requests: 15,
+			avgRunMs: 150,
+			lastFullRunAt: '2026-12-15T00:30:00Z',
+			trackingSince: '2026-12-15T00:00:00Z'
+		});
+	});
+});
