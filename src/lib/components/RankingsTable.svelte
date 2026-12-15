@@ -18,12 +18,13 @@
 		ratings?: Map<number, PowerRatings>;
 	} = $props();
 
-	type RatingKey = 'dpr' | 'adjDpr' | 'ccwm';
+	type RatingKey = 'rpOpr' | 'dpr' | 'adjDpr' | 'ccwm';
 	type SortKey = 'rank' | 'team' | 'rs' | 'oprNp' | 'avgNp' | 'maxNp' | RatingKey | `opr.${string}`;
 	/** Keys whose best value is the smallest: the first click sorts these ascending. */
 	const LOWER_IS_BETTER = new Set<SortKey>(['rank', 'team', 'dpr', 'adjDpr']);
 
 	const ratingColumns: { key: RatingKey; label: string; title: string }[] = [
+		{ key: 'rpOpr', label: 'RP OPR', title: 'ranking points this team adds to its alliance per qual match (win/tie RP plus bonus RPs), fitted like OPR.' },
 		{ key: 'dpr', label: 'DPR', title: 'defensive power rating: estimated opponent points allowed (no penalties). lower is better.' },
 		{ key: 'adjDpr', label: 'adj DPR', title: 'opponent points allowed beyond what their OPR predicts. negative is better.' },
 		{ key: 'ccwm', label: 'CCWM', title: 'calculated contribution to winning margin (no penalties).' }
@@ -33,7 +34,7 @@
 
 	function value(r: RankingRow, key: SortKey): number {
 		if (key === 'team') return r.team;
-		if (key === 'dpr' || key === 'adjDpr' || key === 'ccwm') return ratings.get(r.team)?.[key] ?? NaN;
+		if (key === 'rpOpr' || key === 'dpr' || key === 'adjDpr' || key === 'ccwm') return ratings.get(r.team)?.[key] ?? NaN;
 		const s = r.stats;
 		if (!s) return NaN;
 		if (key.startsWith('opr.')) return s.opr[key.slice(4)];
@@ -144,7 +145,7 @@
 							<td class="px-2 py-3">{@render oprBar(r.stats?.oprNp)}</td>
 							{#each ratingColumns as col (col.key)}
 								<td class="px-2.5 py-3 text-right whitespace-nowrap {col.key === sortKey ? 'font-semibold text-ink' : 'text-muted'}">
-									{num(value(r, col.key))}
+									{num(value(r, col.key), col.key === 'rpOpr' ? 2 : 1)}
 								</td>
 							{/each}
 							{#each columns as col (col.key)}
@@ -196,7 +197,7 @@
 							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">high</dt><dd class="mt-0.5 font-display text-lg">{num(r.stats.maxNp, 0)}</dd></div>
 							<div class="rounded-2xl bg-surface p-3"><dt class="text-xs text-muted">played</dt><dd class="mt-0.5 font-display text-lg">{r.stats.played}</dd></div>
 							{#each ratingColumns as col (col.key)}
-								<div class="rounded-2xl bg-surface p-3" title={col.title}><dt class="text-xs text-muted">{col.label}</dt><dd class="mt-0.5 font-display text-lg">{num(value(r, col.key))}</dd></div>
+								<div class="rounded-2xl bg-surface p-3" title={col.title}><dt class="text-xs text-muted">{col.label}</dt><dd class="mt-0.5 font-display text-lg">{num(value(r, col.key), col.key === 'rpOpr' ? 2 : 1)}</dd></div>
 							{/each}
 							{#each season.rps as rp (rp.key)}
 								<div class="rounded-2xl bg-surface p-3"><dt class="text-xs break-words text-muted">{rp.label} RP</dt><dd class="mt-0.5 font-display text-lg">{pct(r.stats.rpRate[rp.key])}</dd></div>

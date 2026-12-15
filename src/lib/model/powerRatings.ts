@@ -12,6 +12,7 @@
 //   OPR  b = own alliance score          (local check only; the UI shows FTC Scout's OPR)
 //   DPR  b = opposing alliance score     (points allowed; lower is better)
 //   CCWM b = own − opposing score        (= OPR − DPR, since the fit is linear in b)
+//   RP OPR b = ranking points the alliance earned (win/tie RP + bonus RPs), when a season is given
 //
 // Adjusted DPR is a joint offense/defense fit with 2n unknowns (o_1..o_n, d_1..d_n), one row per
 // alliance per match:
@@ -22,8 +23,10 @@
 // singular by one degree of freedom. Ridge on the d block only (ADJ_DPR_LAMBDA) resolves it: d is
 // pulled toward 0, so it reads as points allowed relative to an average defender. Negative = good.
 
+import type { SeasonInfo } from '#lib/seasons/index.ts';
 import type { MatchRow } from '#lib/types.ts';
 import { solveSpd } from './linalg.ts';
+import { allianceRp } from './rankings.ts';
 
 /** Diagonal jitter for the plain fits: keeps AᵀA positive definite without visibly biasing results. */
 const EPSILON = 1e-6;
@@ -43,6 +46,8 @@ export interface PowerRatings {
 	ccwm: number;
 	/** Opponent points allowed beyond what their offense predicts. Negative is better. */
 	adjDpr: number;
+	/** Ranking points this team adds to its alliance per match (quals). NaN without a season. */
+	rpOpr: number;
 	/** Alliance results this team appeared in. */
 	matches: number;
 }
@@ -58,9 +63,11 @@ interface Row {
 	opp: number[];
 	ownNp: number;
 	oppNp: number;
+	/** Ranking points the own alliance earned (NaN without a season). */
+	ownRp: number;
 }
 
-function playedRows(matches: MatchRow[], set: MatchSet): Row[] {
+function playedRows(matches: MatchRow[], set: MatchSet, season?: SeasonInfo): Row[] {
 	const rows: Row[] = [];
 	// No-shows stay in their alliance's row: FTC Scout's OPR counts them, and matching it is the point.
 	const present = (side: MatchRow['red']) => side.teams.map((t) => t.number);
@@ -70,8 +77,9 @@ function playedRows(matches: MatchRow[], set: MatchSet): Row[] {
 		if (!red.score || !blue.score) continue;
 		const r = present(red);
 		const b = present(blue);
-		if (r.length) rows.push({ own: r, opp: b, ownNp: red.score.np, oppNp: blue.score.np });
-		if (b.length) rows.push({ own: b, opp: r, ownNp: blue.score.np, oppNp: red.score.np });
+		const rp = (own: typeof red.score, opp: typeof red.score) => (season ? allianceRp(own, opp, season) : NaN);
+		if (r.length) rows.push({ own: r, opp: b, ownNp: red.score.np, oppNp: blue.score.np, ownRp: rp(red.score, blue.score) });
+		if (b.length) rows.push({ own: b, opp: r, ownNp: blue.score.np, oppNp: red.score.np, ownRp: rp(blue.score, red.score) });
 	}
 	return rows;
 }
@@ -80,14 +88,15 @@ export function computePowerRatings(
 	matches: MatchRow[],
 	teams: number[],
 	set: MatchSet = 'quals',
-	lambdaD = ADJ_DPR_LAMBDA
+	lambdaD = ADJ_DPR_LAMBDA,
+	season?: SeasonInfo
 ): Map<number, PowerRatings> {
-	const rows = playedRows(matches, set);
+	const rows = playedRows(matches, set, season);
 	const ids = [...new Set([...teams, ...rows.flatMap((r) => [...r.own, ...r.opp])])];
 	const index = new Map(ids.map((t, i) => [t, i]));
 	const n = ids.length;
 	const out = new Map<number, PowerRatings>();
-	const blank = { oprNp: NaN, dpr: NaN, ccwm: NaN, adjDpr: NaN, matches: 0 };
+	const blank = { oprNp: NaN, dpr: NaN, ccwm: NaN, adjDpr: NaN, rpOpr: NaN, matches: 0 };
 	if (!rows.length) {
 		for (const t of ids) out.set(t, { ...blank });
 		return out;
@@ -98,6 +107,7 @@ export function computePowerRatings(
 	const bOpr = new Float64Array(n);
 	const bDpr = new Float64Array(n);
 	const bCcwm = new Float64Array(n);
+	const bRp = new Float64Array(n);
 	const played = new Float64Array(n);
 	for (let i = 0; i < n; i++) M[i * n + i] = EPSILON;
 
@@ -119,6 +129,7 @@ export function computePowerRatings(
 			bOpr[i] += r.ownNp;
 			bDpr[i] += r.oppNp;
 			bCcwm[i] += r.ownNp - r.oppNp;
+			bRp[i] += r.ownRp;
 		}
 		for (const i of cols) {
 			for (const j of cols) J[i * N + j] += 1;
@@ -126,14 +137,14 @@ export function computePowerRatings(
 		}
 	}
 
-	const [opr, dpr, ccwm] = solveSpd(M, n, [bOpr, bDpr, bCcwm]);
+	const [opr, dpr, ccwm, rpOpr] = solveSpd(M, n, [bOpr, bDpr, bCcwm, bRp]);
 	const [joint] = solveSpd(J, N, [bJ]);
 
 	ids.forEach((team, i) => {
 		out.set(
 			team,
 			played[i] > 0
-				? { oprNp: opr[i], dpr: dpr[i], ccwm: ccwm[i], adjDpr: joint[n + i], matches: played[i] }
+				? { oprNp: opr[i], dpr: dpr[i], ccwm: ccwm[i], adjDpr: joint[n + i], rpOpr: rpOpr[i], matches: played[i] }
 				: { ...blank }
 		);
 	});
